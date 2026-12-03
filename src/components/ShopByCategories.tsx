@@ -127,10 +127,10 @@ export default function ShopByCategories({
                   <Link
                     href={href}
                     onClick={(e) => handleCategoryClick(e, cat.slug)}
-                    className="group flex flex-col justify-between h-full rounded-2xl overflow-hidden bg-white border-2 border-[#D4C7B4] hover:border-[#C9A84C] shadow-[0_4px_18px_rgba(0,0,0,0.07)] hover:shadow-[0_10px_28px_rgba(0,0,0,0.12)] active:scale-[0.98] transition-all duration-300 card-hover-lift select-none"
+                    className="group flex flex-col h-full rounded-2xl overflow-hidden bg-white border-2 border-[#D4C7B4] hover:border-[#C9A84C] shadow-[0_4px_18px_rgba(0,0,0,0.07)] hover:shadow-[0_10px_28px_rgba(0,0,0,0.12)] active:scale-[0.98] transition-all duration-300 card-hover-lift select-none"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden bg-[#F7F4EE]">
+                    <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden bg-[#F7F4EE]">
                       <img
                         src={cat.image || '/images/categories/cat-premium-jewellery.jpg'}
                         alt={cat.title || 'Category'}
@@ -139,14 +139,14 @@ export default function ShopByCategories({
                       />
                     </div>
 
-                    <div className="px-3.5 py-3 sm:px-5 sm:py-4 bg-white border-t-2 border-[#D4C7B4] flex flex-col items-center gap-1.5">
+                    <div className="flex-1 px-3.5 py-3 sm:px-5 sm:py-4 bg-white border-t-2 border-[#D4C7B4] flex flex-col justify-between items-center gap-1.5">
                       <h3
                         style={{ fontFamily: 'Georgia, serif' }}
-                        className="text-[#121212] font-bold text-[15px] sm:text-[18px] md:text-[20px] leading-tight text-center"
+                        className="text-[#121212] font-bold text-[15px] sm:text-[18px] md:text-[20px] leading-tight text-center my-auto"
                       >
                         {cat.title || 'Category'}
                       </h3>
-                      <div className="w-full pt-1.5 border-t border-[#EAE3D8] flex items-center justify-center">
+                      <div className="w-full pt-1.5 border-t border-[#EAE3D8] flex items-center justify-center shrink-0">
                         <span className="text-[18px] sm:text-[20px] font-bold text-[#C9A84C] group-hover:text-[#9A7E2E] group-hover:translate-x-1 transition-all duration-200 leading-none">
                           &rarr;
                         </span>
