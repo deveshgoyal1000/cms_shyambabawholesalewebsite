@@ -5,6 +5,7 @@ import { Puck, type Data, usePuck } from '@measured/puck'
 import '@measured/puck/puck.css'
 import { puckConfig, type ComponentProps } from '@/puck.config'
 import { DEFAULT_CATEGORIES } from '@/components/ShopByCategories'
+import { DEFAULT_JEWELLERY_COLLECTIONS } from '@/components/JewelleryCollections'
 import { DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import { DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
 import { DEFAULT_PROCESS_STEPS } from '@/components/ManufacturingProcess'
@@ -74,6 +75,14 @@ const defaultHomeData: Data<ComponentProps> = {
         buttonLink: '/collections/all',
         cardButtonText: 'View Catalogue',
         categories: DEFAULT_CATEGORIES,
+      },
+    },
+    {
+      type: 'JewelleryCollectionsBlock',
+      props: {
+        id: 'jewellery-collections-block',
+        heading: 'Jewellery Collections',
+        collections: DEFAULT_JEWELLERY_COLLECTIONS,
       },
     },
     {
@@ -262,6 +271,11 @@ export default function EditorPage() {
             if (block.type === 'ShopByCategoriesBlock') {
               if (!mergedProps.categories || mergedProps.categories.length === 0) {
                 mergedProps.categories = DEFAULT_CATEGORIES
+              }
+            }
+            if (block.type === 'JewelleryCollectionsBlock') {
+              if (!mergedProps.collections || mergedProps.collections.length === 0) {
+                mergedProps.collections = DEFAULT_JEWELLERY_COLLECTIONS
               }
             }
             if (block.type === 'InternationalWholesaleBlock') {

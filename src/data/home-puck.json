@@ -69,6 +69,105 @@
       }
     },
     {
+      "type": "JewelleryCollectionsBlock",
+      "props": {
+        "id": "jewellery-collections-block",
+        "heading": "Jewellery Collections",
+        "collections": [
+          {
+            "title": "Necklaces",
+            "link": "/collections/necklaces",
+            "image": "/images/categories/cat-premium-jewellery.jpg"
+          },
+          {
+            "title": "Earrings",
+            "link": "/collections/earrings",
+            "image": "/images/categories/cat-premium-earrings.jpg"
+          },
+          {
+            "title": "Bangles",
+            "link": "/collections/bangles",
+            "image": "/images/catalog/bangles/american-diamond-bangles/american-diamond-bangles-001.jpg"
+          },
+          {
+            "title": "Kundan Chokers",
+            "link": "/collections/kundan-choker",
+            "image": "/images/catalog/necklaces/kundan-choker/kundan-choker-001.jpg"
+          },
+          {
+            "title": "Tikkas",
+            "link": "/collections/kundan-tika",
+            "image": "/images/catalog/kundan-tika/kundan-tika-001.jpg"
+          },
+          {
+            "title": "Ear Chains",
+            "link": "/collections/kanchain",
+            "image": "/images/categories/cat-ear-chain.jpg"
+          },
+          {
+            "title": "Kundan Pendants",
+            "link": "/collections/kundan-pendants",
+            "image": "/images/catalog/kundan-pendants/kundan-pendants-001.jpg"
+          },
+          {
+            "title": "Mangalsutra",
+            "link": "/collections/mangalsutra",
+            "image": "/images/catalog/mangalsutra/mangalsutra-001.jpg"
+          },
+          {
+            "title": "Kundan",
+            "link": "/collections/kundan",
+            "image": "/images/categories/cat-kundan.jpg"
+          },
+          {
+            "title": "Rajwadi",
+            "link": "/collections/rajwadi",
+            "image": "/images/categories/cat-rajwadi.jpg"
+          },
+          {
+            "title": "Victorian Sets",
+            "link": "/collections/victoria-necklace",
+            "image": "/images/catalog/necklaces/victoria-necklace/victoria-necklace-001.jpg"
+          },
+          {
+            "title": "Studs",
+            "link": "/collections/kundan-studs",
+            "image": "/images/categories/cat-studs.jpg"
+          },
+          {
+            "title": "Bracelets",
+            "link": "/collections/bracelets",
+            "image": "/images/catalog/bracelets/diamond-bracelets/diamond-bracelets-001.jpg"
+          },
+          {
+            "title": "Party Necklaces",
+            "link": "/collections/party-wear-necklace",
+            "image": "/images/catalog/necklaces/party-wear-necklace/party-wear-necklace-001.jpg"
+          },
+          {
+            "title": "Finger Rings",
+            "link": "/collections/rings",
+            "image": "/images/catalog/rings/kundan-rings/kundan-rings-001.jpg"
+          },
+          {
+            "title": "Tika Combo",
+            "link": "/collections/tika-earrings-combo",
+            "image": "/images/catalog/tika-earrings-combo/tika-earrings-combo-001.jpg"
+          },
+          {
+            "title": "Meenakari",
+            "link": "/collections/meenakari-earrings",
+            "image": "/images/catalog/earrings/meenakari-earrings/meenakari-earrings-001.jpg"
+          },
+          {
+            "title": "Antique Bangles",
+            "link": "/collections/antique-bangles",
+            "image": "/images/catalog/bangles/antique-bangles/antique-bangles-001.jpg"
+          }
+        ]
+      }
+    },
+    {
       "type": "GallerySectionBlock",
       "props": {
         "id": "gallery-block",

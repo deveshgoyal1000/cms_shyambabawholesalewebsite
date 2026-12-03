@@ -16,6 +16,10 @@ import ImageUploadField from '@/components/puck/ImageUploadField'
 import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import ShopByCategories, { CategoryItem, DEFAULT_CATEGORIES } from '@/components/ShopByCategories'
+import JewelleryCollections, {
+  CollectionCircleItem,
+  DEFAULT_JEWELLERY_COLLECTIONS,
+} from '@/components/JewelleryCollections'
 import GallerySection from '@/components/GallerySection'
 import InternationalWholesale, { CountryItem, DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import ManufacturerComparison, { ComparisonRow, DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
@@ -63,6 +67,10 @@ export type ComponentProps = {
     buttonLink?: string
     cardButtonText?: string
     categories: CategoryItem[]
+  }
+  JewelleryCollectionsBlock: {
+    heading: string
+    collections?: CollectionCircleItem[]
   }
   GallerySectionBlock: {
     heading: string
@@ -446,6 +454,42 @@ export const puckConfig: Config<ComponentProps> = {
           cardButtonText={cardButtonText}
           categories={categories}
         />
+      ),
+    },
+
+    // 3b. Jewellery Collections (Circle Grid)
+    JewelleryCollectionsBlock: {
+      label: '3b. Jewellery Collections (Circle Grid)',
+      fields: {
+        heading: { type: 'text', label: 'Section Heading' },
+        collections: {
+          type: 'array',
+          label: 'Collections (Circles, Names & Links)',
+          getItemSummary: (item: any, idx?: number) =>
+            item?.title || `Collection ${(idx ?? 0) + 1}`,
+          defaultItemProps: {
+            title: 'New Collection',
+            link: '/collections/all',
+            image: '/images/categories/cat-premium-jewellery.jpg',
+          },
+          arrayFields: {
+            title: { type: 'text', label: 'Collection Label (e.g. Necklaces)' },
+            link: { type: 'text', label: 'Collection URL (e.g. /collections/necklaces)' },
+            image: {
+              type: 'custom',
+              render: ({ value, onChange }) => (
+                <ImageUploadField label="Circle Image" value={value} onChange={onChange} />
+              ),
+            },
+          },
+        },
+      },
+      defaultProps: {
+        heading: 'Jewellery Collections',
+        collections: DEFAULT_JEWELLERY_COLLECTIONS,
+      },
+      render: ({ heading, collections }) => (
+        <JewelleryCollections heading={heading} collections={collections} />
       ),
     },
 

@@ -11,6 +11,7 @@ import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import HeroBanner from '@/components/HeroBanner'
 import ShopByCategories from '@/components/ShopByCategories'
+import JewelleryCollections from '@/components/JewelleryCollections'
 import GallerySection from '@/components/GallerySection'
 import InternationalWholesale from '@/components/InternationalWholesale'
 import ManufacturerComparison from '@/components/ManufacturerComparison'
@@ -194,6 +195,9 @@ export default async function HomePage() {
 
         {/* 4. Shop By Categories Grid + "View Full Catalog" button */}
         <ShopByCategories />
+
+        {/* 4b. Jewellery Collections (3-Row Circle Grid) */}
+        <JewelleryCollections />
 
         {/* 5. Explore Gallery (The Art Of Adornment video cards) - Exactly following categories */}
         <GallerySection />
