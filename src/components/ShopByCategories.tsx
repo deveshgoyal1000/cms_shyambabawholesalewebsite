@@ -139,18 +139,15 @@ export default function ShopByCategories({
                       />
                     </div>
 
-                    <div className="px-3.5 py-3 sm:px-5 sm:py-4 bg-white border-t-2 border-[#D4C7B4] flex flex-col gap-2">
+                    <div className="px-3.5 py-3 sm:px-5 sm:py-4 bg-white border-t-2 border-[#D4C7B4] flex flex-col items-center gap-1.5">
                       <h3
                         style={{ fontFamily: 'Georgia, serif' }}
                         className="text-[#121212] font-bold text-[15px] sm:text-[18px] md:text-[20px] leading-tight text-center"
                       >
                         {cat.title || 'Category'}
                       </h3>
-                      <div className="w-full pt-2 border-t border-[#EAE3D8] flex items-center justify-between text-[#195799] group-hover:text-[#124378] transition-colors">
-                        <span className="text-[11px] sm:text-[13px] font-semibold tracking-wide">
-                          {cardButtonText || 'View Catalogue'}
-                        </span>
-                        <span className="text-[16px] sm:text-[18px] font-bold text-[#C9A84C] group-hover:text-[#9A7E2E] group-hover:translate-x-1.5 transition-all duration-200">
+                      <div className="w-full pt-1.5 border-t border-[#EAE3D8] flex items-center justify-center">
+                        <span className="text-[18px] sm:text-[20px] font-bold text-[#C9A84C] group-hover:text-[#9A7E2E] group-hover:translate-x-1 transition-all duration-200 leading-none">
                           &rarr;
                         </span>
                       </div>
