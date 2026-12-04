@@ -28,9 +28,13 @@ function InstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
 
 export interface HeaderProps {
   brandName?: string
+  tagline?: string
 }
 
-export default function Header({ brandName = 'ShyamBabaWholesale' }: HeaderProps) {
+export default function Header({
+  brandName = 'ShyamBabaWholesale',
+  tagline = "We Don't Source · We Are Manufacture",
+}: HeaderProps) {
   const [mounted, setMounted] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -112,7 +116,7 @@ export default function Header({ brandName = 'ShyamBabaWholesale' }: HeaderProps
     >
       {/* Top Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[82px] sm:h-24 md:h-28">
+        <div className="flex items-center justify-between pt-1.5 pb-2 sm:pt-2 sm:pb-2.5 min-h-[76px] sm:min-h-[88px]">
           {/* Left: Mobile Hamburger Menu Button */}
           <div className="flex items-center w-9 sm:w-12 lg:hidden">
             <button
@@ -128,11 +132,11 @@ export default function Header({ brandName = 'ShyamBabaWholesale' }: HeaderProps
           {/* Desktop Left Spacer to balance layout */}
           <div className="hidden lg:flex items-center w-24" />
 
-          {/* Center: Brand Name dynamically rendered with exact Georgia font */}
+          {/* Center: Brand Name & Tagline moved cleanly toward top */}
           <div className="flex-1 flex justify-center text-center px-1">
             <Link
               href="/"
-              className="flex flex-col items-center justify-center select-none py-1 group"
+              className="flex flex-col items-center justify-start select-none group"
               style={{ WebkitTapHighlightColor: 'transparent' }}
             >
               {(() => {
@@ -141,13 +145,13 @@ export default function Header({ brandName = 'ShyamBabaWholesale' }: HeaderProps
                     <>
                       <span
                         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-                        className="text-[26px] xs:text-[30px] sm:text-[36px] md:text-[40px] font-normal tracking-tight text-[#111111] leading-none group-hover:text-[#195799] transition-colors duration-200 block"
+                        className="text-[25px] xs:text-[29px] sm:text-[34px] md:text-[38px] font-normal tracking-tight text-[#111111] leading-none group-hover:text-[#195799] transition-colors duration-200 block"
                       >
                         ShyamBaba
                       </span>
                       <span
                         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-                        className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[17px] font-normal tracking-[0.28em] uppercase text-[#333333] leading-none group-hover:text-[#195799] transition-colors duration-200 block mt-1.5"
+                        className="text-[11px] xs:text-[13px] sm:text-[15px] md:text-[16px] font-normal tracking-[0.28em] uppercase text-[#333333] leading-none group-hover:text-[#195799] transition-colors duration-200 block mt-1"
                       >
                         Wholesale
                       </span>
@@ -162,13 +166,13 @@ export default function Header({ brandName = 'ShyamBabaWholesale' }: HeaderProps
                     <>
                       <span
                         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-                        className="text-[26px] xs:text-[30px] sm:text-[36px] md:text-[40px] font-normal tracking-tight text-[#111111] leading-none group-hover:text-[#195799] transition-colors duration-200 block"
+                        className="text-[25px] xs:text-[29px] sm:text-[34px] md:text-[38px] font-normal tracking-tight text-[#111111] leading-none group-hover:text-[#195799] transition-colors duration-200 block"
                       >
                         {parts[0]}
                       </span>
                       <span
                         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-                        className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[17px] font-normal tracking-[0.28em] uppercase text-[#333333] leading-none group-hover:text-[#195799] transition-colors duration-200 block mt-1.5"
+                        className="text-[11px] xs:text-[13px] sm:text-[15px] md:text-[16px] font-normal tracking-[0.28em] uppercase text-[#333333] leading-none group-hover:text-[#195799] transition-colors duration-200 block mt-1"
                       >
                         {parts.slice(1).join(' ')}
                       </span>
@@ -186,6 +190,18 @@ export default function Header({ brandName = 'ShyamBabaWholesale' }: HeaderProps
                   </span>
                 )
               })()}
+
+              {tagline !== '' && (
+                <span
+                  style={{
+                    fontFamily:
+                      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                  }}
+                  className="text-[10.5px] sm:text-[12px] font-semibold tracking-wide text-[#9A7E2E] leading-snug mt-1 block whitespace-nowrap"
+                >
+                  {tagline || "We Don't Source · We Are Manufacture"}
+                </span>
+              )}
             </Link>
           </div>
 

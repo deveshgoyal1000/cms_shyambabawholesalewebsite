@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { Globe, ShieldCheck, PackageCheck, ChevronRight, Plane } from 'lucide-react'
+import { ChevronRight, Plane } from 'lucide-react'
 import ScrollReveal from '@/components/ScrollReveal'
 
 export interface CountryItem {
@@ -50,12 +50,6 @@ export interface InternationalWholesaleProps {
   subheading?: string
   buttonText?: string
   buttonLink?: string
-  badge1Title?: string
-  badge1Subtitle?: string
-  badge2Title?: string
-  badge2Subtitle?: string
-  badge3Title?: string
-  badge3Subtitle?: string
   countries?: CountryItem[]
 }
 
@@ -64,12 +58,6 @@ export default function InternationalWholesale({
   subheading = 'Delivering Premium Jewellery to Your Country',
   buttonText = '& MORE — We Ship to 50+ Countries Worldwide →',
   buttonLink = 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.',
-  badge1Title = '50+ Countries',
-  badge1Subtitle = 'Direct Export',
-  badge2Title = '100% Insured',
-  badge2Subtitle = 'Air Cargo',
-  badge3Title = 'Customs Clear',
-  badge3Subtitle = 'Documentation',
   countries = DEFAULT_COUNTRIES,
 }: InternationalWholesaleProps = {}) {
   const displayed = countries && countries.length > 0 ? countries : DEFAULT_COUNTRIES
@@ -157,49 +145,6 @@ export default function InternationalWholesale({
             <span>{buttonText || '& MORE — We Ship to 50+ Countries Worldwide →'}</span>
           </a>
         </div>
-
-        {/* Vibrant International Trust Bar */}
-        <ScrollReveal direction="none" distance={0} delay={100} duration={600}>
-          <div className="mt-6 sm:mt-9 bg-gradient-to-r from-[#124378] via-[#195799] to-[#124378] rounded-2xl p-4 sm:p-6 text-white shadow-lg border-2 border-[#C9A84C]/45">
-            <div className="grid grid-cols-3 gap-2 text-center divide-x divide-white/25">
-              <div className="px-1 sm:px-3 flex flex-col items-center justify-center">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/15 border border-white/25 flex items-center justify-center mb-1.5 sm:mb-2 shadow-inner">
-                  <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-[#FFD700]" />
-                </div>
-                <span className="text-[12.5px] sm:text-[15px] font-bold text-white block tracking-tight leading-tight">
-                  {badge1Title || '50+ Countries'}
-                </span>
-                <span className="text-[10.5px] sm:text-[12px] font-medium text-white/95 block mt-0.5">
-                  {badge1Subtitle || 'Direct Export'}
-                </span>
-              </div>
-
-              <div className="px-1 sm:px-3 flex flex-col items-center justify-center">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/15 border border-white/25 flex items-center justify-center mb-1.5 sm:mb-2 shadow-inner">
-                  <PackageCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[#FFD700]" />
-                </div>
-                <span className="text-[12.5px] sm:text-[15px] font-bold text-white block tracking-tight leading-tight">
-                  {badge2Title || '100% Insured'}
-                </span>
-                <span className="text-[10.5px] sm:text-[12px] font-medium text-white/95 block mt-0.5">
-                  {badge2Subtitle || 'Air Cargo'}
-                </span>
-              </div>
-
-              <div className="px-1 sm:px-3 flex flex-col items-center justify-center">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/15 border border-white/25 flex items-center justify-center mb-1.5 sm:mb-2 shadow-inner">
-                  <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[#FFD700]" />
-                </div>
-                <span className="text-[12.5px] sm:text-[15px] font-bold text-white block tracking-tight leading-tight">
-                  {badge3Title || 'Customs Clear'}
-                </span>
-                <span className="text-[10.5px] sm:text-[12px] font-medium text-white/95 block mt-0.5">
-                  {badge3Subtitle || 'Documentation'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </ScrollReveal>
       </div>
     </section>
   )

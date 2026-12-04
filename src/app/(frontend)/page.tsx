@@ -15,7 +15,6 @@ import GallerySection from '@/components/GallerySection'
 import InternationalWholesale from '@/components/InternationalWholesale'
 import ManufacturerComparison from '@/components/ManufacturerComparison'
 import FactoryStory from '@/components/FactoryStory'
-import ManufacturingProcess from '@/components/ManufacturingProcess'
 import VideoShoppingCTA from '@/components/VideoShoppingCTA'
 import Testimonials from '@/components/Testimonials'
 import FAQSection from '@/components/FAQSection'
@@ -213,10 +212,7 @@ export default async function HomePage() {
         {/* 10. What Our Retailers Say (Testimonials) */}
         <Testimonials />
 
-        {/* 11. Manufacturing Pipeline: From Sketch To Stunning Jewellery */}
-        <ManufacturingProcess />
-
-        {/* 12. Frequently Asked Questions (FAQ Accordion) */}
+        {/* 11. Frequently Asked Questions (FAQ Accordion) */}
         <FAQSection />
 
         {/* 13. Wholesale Lead Capture / Partner Banner */}

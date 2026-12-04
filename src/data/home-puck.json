@@ -9,7 +9,8 @@
       "type": "HeaderBlock",
       "props": {
         "id": "header-block",
-        "brandName": "ShyamBabaWholesale"
+        "brandName": "ShyamBabaWholesale",
+        "tagline": "We Don't Source · We Are Manufacture"
       }
     },
     {
@@ -174,12 +175,6 @@
         "subheading": "Delivering Premium Jewellery to Your Country",
         "buttonText": "✈ & MORE — We Ship to 50+ Countries Worldwide →",
         "buttonLink": "https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.",
-        "badge1Title": "50+ Countries",
-        "badge1Subtitle": "Direct Export",
-        "badge2Title": "100% Insured",
-        "badge2Subtitle": "Air Cargo",
-        "badge3Title": "Customs Clear",
-        "badge3Subtitle": "Documentation",
         "countries": [
           {
             "country": "USA",
@@ -280,46 +275,6 @@
         "badge3": "100% Quality",
         "buttonText": "Visit Factory",
         "buttonLink": "https://wa.me/919680865791?text=Hello%20Shyambaba%20Wholesale%2C%20I%20want%20to%20visit%20your%20Jaipur%20manufacturing%20unit."
-      }
-    },
-    {
-      "type": "ManufacturingProcessBlock",
-      "props": {
-        "id": "proc-block",
-        "heading": "Jaipur Craftsmanship",
-        "subheading": "Our 5-Step Precision Manufacturing Pipeline",
-        "steps": [
-          {
-            "num": 1,
-            "title": "Concept & Sketch",
-            "desc": "We start with your vision and create detailed sketches.",
-            "image": "/images/process/step-1-final.png"
-          },
-          {
-            "num": 2,
-            "title": "CAD Design",
-            "desc": "Transforming ideas into precise 3D CAD designs.",
-            "image": "/images/process/step-2-final.png"
-          },
-          {
-            "num": 3,
-            "title": "Sample Checking",
-            "desc": "We craft a sample piece for approval before bulk production.",
-            "image": "/images/process/step-3-final.png"
-          },
-          {
-            "num": 4,
-            "title": "Quality Check",
-            "desc": "Every piece undergoes rigorous quality inspection.",
-            "image": "/images/process/step-4-final.png"
-          },
-          {
-            "num": 5,
-            "title": "Order processing",
-            "desc": "Our stunning earrings are ready to deliver.",
-            "image": "/images/process/step-5-final.png"
-          }
-        ]
       }
     },
     {

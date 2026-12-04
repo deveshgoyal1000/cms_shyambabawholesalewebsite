@@ -23,7 +23,6 @@ import JewelleryCollections, {
 import GallerySection from '@/components/GallerySection'
 import InternationalWholesale, { CountryItem, DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import ManufacturerComparison, { ComparisonRow, DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
-import ManufacturingProcess, { ProcessStep, DEFAULT_PROCESS_STEPS } from '@/components/ManufacturingProcess'
 import VideoShoppingCTA from '@/components/VideoShoppingCTA'
 import Testimonials from '@/components/Testimonials'
 import FAQSection from '@/components/FAQSection'
@@ -38,6 +37,7 @@ export type ComponentProps = {
   }
   HeaderBlock: {
     brandName: string
+    tagline?: string
   }
   HeroBannerBlock: {
     preheading?: string
@@ -82,12 +82,6 @@ export type ComponentProps = {
     subheading?: string
     buttonText?: string
     buttonLink?: string
-    badge1Title?: string
-    badge1Subtitle?: string
-    badge2Title?: string
-    badge2Subtitle?: string
-    badge3Title?: string
-    badge3Subtitle?: string
     countries?: CountryItem[]
   }
   ManufacturerComparisonBlock: {
@@ -107,11 +101,6 @@ export type ComponentProps = {
     badge3: string
     buttonText: string
     buttonLink?: string
-  }
-  ManufacturingProcessBlock: {
-    heading: string
-    subheading?: string
-    steps?: ProcessStep[]
   }
   VideoShoppingCTABlock: {
     heading: string
@@ -162,11 +151,13 @@ export const puckConfig: Config<ComponentProps> = {
       label: '2. Header (Logo & Nav)',
       fields: {
         brandName: { type: 'text', label: 'Brand Name' },
+        tagline: { type: 'text', label: 'Tagline Below Logo' },
       },
       defaultProps: {
         brandName: 'ShyamBabaWholesale',
+        tagline: "We Don't Source · We Are Manufacture",
       },
-      render: ({ brandName }) => <Header brandName={brandName} />,
+      render: ({ brandName, tagline }) => <Header brandName={brandName} tagline={tagline} />,
     },
 
     // 3. Exact Krishaz Style Full-Bleed Hero
@@ -548,12 +539,6 @@ export const puckConfig: Config<ComponentProps> = {
         subheading: { type: 'text', label: 'Subheading' },
         buttonText: { type: 'text', label: 'Bottom Button Label' },
         buttonLink: { type: 'text', label: 'Bottom Button Link / WhatsApp URL' },
-        badge1Title: { type: 'text', label: 'Trust Badge 1 Title (e.g. 50+ Countries)' },
-        badge1Subtitle: { type: 'text', label: 'Trust Badge 1 Subtitle (e.g. Direct Export)' },
-        badge2Title: { type: 'text', label: 'Trust Badge 2 Title (e.g. 100% Insured)' },
-        badge2Subtitle: { type: 'text', label: 'Trust Badge 2 Subtitle (e.g. Air Cargo)' },
-        badge3Title: { type: 'text', label: 'Trust Badge 3 Title (e.g. Customs Clear)' },
-        badge3Subtitle: { type: 'text', label: 'Trust Badge 3 Subtitle (e.g. Documentation)' },
         countries: {
           type: 'array',
           label: 'Country Cards (Names & Flags)',
@@ -575,12 +560,6 @@ export const puckConfig: Config<ComponentProps> = {
         subheading: 'Delivering Premium Jewellery to Your Country',
         buttonText: '& MORE — We Ship to 50+ Countries Worldwide →',
         buttonLink: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.',
-        badge1Title: '50+ Countries',
-        badge1Subtitle: 'Direct Export',
-        badge2Title: '100% Insured',
-        badge2Subtitle: 'Air Cargo',
-        badge3Title: 'Customs Clear',
-        badge3Subtitle: 'Documentation',
         countries: DEFAULT_COUNTRIES,
       },
       render: ({
@@ -588,12 +567,6 @@ export const puckConfig: Config<ComponentProps> = {
         subheading,
         buttonText,
         buttonLink,
-        badge1Title,
-        badge1Subtitle,
-        badge2Title,
-        badge2Subtitle,
-        badge3Title,
-        badge3Subtitle,
         countries,
       }) => (
         <InternationalWholesale
@@ -601,12 +574,6 @@ export const puckConfig: Config<ComponentProps> = {
           subheading={subheading}
           buttonText={buttonText}
           buttonLink={buttonLink}
-          badge1Title={badge1Title}
-          badge1Subtitle={badge1Subtitle}
-          badge2Title={badge2Title}
-          badge2Subtitle={badge2Subtitle}
-          badge3Title={badge3Title}
-          badge3Subtitle={badge3Subtitle}
           countries={countries}
         />
       ),
@@ -765,46 +732,7 @@ export const puckConfig: Config<ComponentProps> = {
       ),
     },
 
-    // 8. Manufacturing Process Steps
-    ManufacturingProcessBlock: {
-      label: '8. Manufacturing Process Steps',
-      fields: {
-        heading: { type: 'text', label: 'Section Heading' },
-        subheading: { type: 'text', label: 'Subheading' },
-        steps: {
-          type: 'array',
-          label: 'Manufacturing Process Steps',
-          getItemSummary: (item: any, idx?: number) => item?.title || `Step ${(idx ?? 0) + 1}`,
-          defaultItemProps: {
-            num: 1,
-            title: 'New Step',
-            desc: 'Step details and description.',
-            image: '/images/process/step-1-final.png',
-          },
-          arrayFields: {
-            num: { type: 'number', label: 'Step Number' },
-            title: { type: 'text', label: 'Step Title' },
-            desc: { type: 'textarea', label: 'Step Description' },
-            image: {
-              type: 'custom',
-              render: ({ value, onChange }) => (
-                <ImageUploadField label="Step Image" value={value} onChange={onChange} />
-              ),
-            },
-          },
-        },
-      },
-      defaultProps: {
-        heading: 'Jaipur Craftsmanship',
-        subheading: 'Our 5-Step Precision Manufacturing Pipeline',
-        steps: DEFAULT_PROCESS_STEPS,
-      },
-      render: ({ heading, subheading, steps }) => (
-        <ManufacturingProcess heading={heading} subheading={subheading} steps={steps} />
-      ),
-    },
-
-    // 9. Video Shopping CTA
+    // 8. Video Shopping CTA
     VideoShoppingCTABlock: {
       label: '9. Live Video Call Shopping CTA',
       fields: {

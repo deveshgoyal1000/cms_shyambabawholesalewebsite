@@ -8,7 +8,6 @@ import { DEFAULT_CATEGORIES } from '@/components/ShopByCategories'
 import { DEFAULT_JEWELLERY_COLLECTIONS } from '@/components/JewelleryCollections'
 import { DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import { DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
-import { DEFAULT_PROCESS_STEPS } from '@/components/ManufacturingProcess'
 import CollectionPageEditor from '@/components/cms/CollectionPageEditor'
 import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
@@ -36,6 +35,7 @@ const defaultHomeData: Data<ComponentProps> = {
       props: {
         id: 'header-block',
         brandName: 'ShyamBabaWholesale',
+        tagline: "We Don't Source · We Are Manufacture",
       },
     },
     {
@@ -92,12 +92,6 @@ const defaultHomeData: Data<ComponentProps> = {
         subheading: 'Delivering Premium Jewellery to Your Country',
         buttonText: '& MORE — We Ship to 50+ Countries Worldwide →',
         buttonLink: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.',
-        badge1Title: '50+ Countries',
-        badge1Subtitle: 'Direct Export',
-        badge2Title: '100% Insured',
-        badge2Subtitle: 'Air Cargo',
-        badge3Title: 'Customs Clear',
-        badge3Subtitle: 'Documentation',
         countries: DEFAULT_COUNTRIES,
       },
     },
@@ -126,15 +120,6 @@ const defaultHomeData: Data<ComponentProps> = {
         badge3: '100% Quality Inspection',
         buttonText: 'Visit Our Manufacturing Unit',
         buttonLink: 'https://wa.me/919680865791?text=Hello%20Shyambaba%20Wholesale%2C%20I%20want%20to%20visit%20your%20Jaipur%20manufacturing%20unit.',
-      },
-    },
-    {
-      type: 'ManufacturingProcessBlock',
-      props: {
-        id: 'process-block',
-        heading: 'Jaipur Craftsmanship',
-        subheading: 'Our 5-Step Precision Manufacturing Pipeline',
-        steps: DEFAULT_PROCESS_STEPS,
       },
     },
     {
@@ -277,11 +262,6 @@ export default function EditorPage() {
             if (block.type === 'ManufacturerComparisonBlock') {
               if (!mergedProps.rows || mergedProps.rows.length === 0) {
                 mergedProps.rows = DEFAULT_COMPARISON_ROWS
-              }
-            }
-            if (block.type === 'ManufacturingProcessBlock') {
-              if (!mergedProps.steps || mergedProps.steps.length === 0) {
-                mergedProps.steps = DEFAULT_PROCESS_STEPS
               }
             }
 
