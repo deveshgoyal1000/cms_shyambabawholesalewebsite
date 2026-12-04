@@ -3,7 +3,6 @@ import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
-import InternationalVideoPlayer from '@/components/InternationalVideoPlayer'
 import CountryWholesaleTerms from '@/components/CountryWholesaleTerms'
 import {
   internationalCountries,
@@ -97,16 +96,7 @@ export default async function CountryWholesalePage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* 2. Process Explainer Video Player - Clean, no fake overlay badges */}
-          <div className="mb-7 sm:mb-9">
-            <InternationalVideoPlayer
-              videoUrl={country.videoUrl}
-              posterUrl={country.videoPoster}
-              countryName={country.country}
-            />
-          </div>
-
-          {/* 3. Official Wholesale Terms & Conditions adapted for each country */}
+          {/* 2. Official Wholesale Terms & Conditions adapted for each country */}
           <CountryWholesaleTerms country={country} />
 
         </div>

@@ -78,19 +78,7 @@ export default function WholesaleLeadCTA({
         </ScrollReveal>
       </div>
 
-      {/* 2. On-Model Jewellery Photo matching Krishaz */}
-      <ScrollReveal direction="none" distance={0} delay={100} duration={650}>
-        <div className="w-full max-w-4xl mx-auto overflow-hidden bg-[#FAF8F5]">
-          <img
-            src="/images/cta/model_jewellery_perfect.png"
-            alt="Shyambaba Wholesale Premium Jewellery Model"
-            className="w-full h-auto object-cover"
-            loading="lazy"
-          />
-        </div>
-      </ScrollReveal>
-
-      {/* 3. Contact Us Box matching Krishaz */}
+      {/* 2. Contact Us Box matching Krishaz */}
       <div className="bg-white py-7 sm:py-8 px-4 text-center border-t border-[#EAE4DA]">
         <h3
           style={{ fontFamily: 'Georgia, serif' }}

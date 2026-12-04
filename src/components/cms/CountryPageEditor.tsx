@@ -16,7 +16,6 @@ import {
   Building2,
 } from 'lucide-react'
 import CountryWholesaleTerms from '@/components/CountryWholesaleTerms'
-import InternationalVideoPlayer from '@/components/InternationalVideoPlayer'
 import { CountryWholesaleInfo, getCountryBySlug } from '@/data/internationalCountries'
 
 interface CountryPageEditorProps {
@@ -235,16 +234,7 @@ export default function CountryPageEditor({
               </div>
             </div>
 
-            {/* 2. Process Explainer Video Player Preview */}
-            <div className="mb-8">
-              <InternationalVideoPlayer
-                videoUrl={countryData.videoUrl}
-                posterUrl={countryData.videoPoster}
-                countryName={countryData.country}
-              />
-            </div>
-
-            {/* 3. Official Country Wholesale Terms Preview */}
+            {/* 2. Official Country Wholesale Terms Preview */}
             <CountryWholesaleTerms country={countryData} />
           </div>
         </div>
@@ -362,36 +352,6 @@ export default function CountryPageEditor({
           </div>
 
           {/* Section: Video Showcase */}
-          <div className="space-y-3 pt-4 border-t border-neutral-200">
-            <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider">
-              Video Explainer
-            </label>
-
-            <div>
-              <label className="block text-[11px] font-medium text-neutral-600 mb-1">
-                Video URL (MP4)
-              </label>
-              <input
-                type="text"
-                value={countryData.videoUrl}
-                onChange={(e) => handleFieldChange('videoUrl', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-medium text-neutral-600 mb-1">
-                Video Poster Image URL
-              </label>
-              <input
-                type="text"
-                value={countryData.videoPoster}
-                onChange={(e) => handleFieldChange('videoPoster', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
-              />
-            </div>
-          </div>
-
           {/* Section: Overview Text */}
           <div className="space-y-3 pt-4 border-t border-neutral-200">
             <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider">
