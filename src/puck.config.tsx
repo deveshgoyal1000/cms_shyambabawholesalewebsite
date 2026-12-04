@@ -412,8 +412,8 @@ export const puckConfig: Config<ComponentProps> = {
         },
         heading: { type: 'text', label: 'Section Heading' },
         subheading: { type: 'text', label: 'Subheading' },
-        buttonText: { type: 'text', label: 'Catalog Button Label (e.g. VIEW FULL CATALOG →)' },
-        buttonLink: { type: 'text', label: 'Catalog Button Link (e.g. /collections/all)' },
+        buttonText: { type: 'text', label: 'Bottom Pill Label (e.g. MANUFACTURER & WHOLESALER)' },
+        buttonLink: { type: 'text', label: 'Bottom Pill Link (Leave empty for no link)' },
         cardButtonText: { type: 'text', label: 'Category Card Link Text (e.g. View Catalogue)' },
         categories: {
           type: 'array',
@@ -440,8 +440,8 @@ export const puckConfig: Config<ComponentProps> = {
       defaultProps: {
         heading: 'Shop By Categories',
         subheading: 'Explore our premium brass jewellery collections',
-        buttonText: 'View Full Catalog →',
-        buttonLink: '/collections/all',
+        buttonText: 'MANUFACTURER & WHOLESALER',
+        buttonLink: '',
         cardButtonText: 'View Catalogue',
         categories: DEFAULT_CATEGORIES,
       },

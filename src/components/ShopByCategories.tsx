@@ -36,8 +36,8 @@ export default function ShopByCategories({
   heading = 'Explore Catalog',
   subheading = 'Explore our premium brass jewellery collections',
   categories = DEFAULT_CATEGORIES,
-  buttonText = 'View Full Catalog →',
-  buttonLink = '/collections/all',
+  buttonText = 'MANUFACTURER & WHOLESALER',
+  buttonLink = '',
   cardButtonText = 'View Catalogue',
 }: ShopByCategoriesProps) {
   const displayCategories =
@@ -159,16 +159,22 @@ export default function ShopByCategories({
           })}
         </div>
 
-        {/* "View Full Catalog" Pill Button - Expanded width matching the two categories' end points */}
+        {/* Bottom Banner Pill (Non-clickable by default when no link is set) */}
         <ScrollReveal direction="up" distance={18} delay={100} duration={800} threshold={0.15}>
           <div className="mt-8 sm:mt-12 text-center w-full">
-            <Link
-              href={buttonLink || '/collections/all'}
-              className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center py-4 sm:py-4.5 px-8 sm:px-14 rounded-full bg-[#195799] hover:bg-[#124378] text-white font-bold text-[15px] sm:text-[16px] tracking-wider uppercase shadow-lg hover:shadow-xl active:scale-[0.98] transition-all text-center"
-              style={{ WebkitTapHighlightColor: 'transparent' }}
-            >
-              {buttonText || 'View Full Catalog →'}
-            </Link>
+            {buttonLink && buttonLink.trim() !== '' ? (
+              <Link
+                href={buttonLink}
+                className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center py-4 sm:py-4.5 px-8 sm:px-14 rounded-full bg-[#195799] hover:bg-[#124378] text-white font-bold text-[15px] sm:text-[16px] tracking-wider uppercase shadow-lg hover:shadow-xl active:scale-[0.98] transition-all text-center"
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+              >
+                {buttonText || 'MANUFACTURER & WHOLESALER'}
+              </Link>
+            ) : (
+              <div className="w-full sm:w-auto inline-flex items-center justify-center py-4 sm:py-4.5 px-8 sm:px-14 rounded-full bg-[#195799] text-white font-bold text-[15px] sm:text-[16px] tracking-wider uppercase shadow-lg text-center select-none">
+                {buttonText || 'MANUFACTURER & WHOLESALER'}
+              </div>
+            )}
           </div>
         </ScrollReveal>
       </div>
