@@ -56,12 +56,12 @@
         "cardButtonText": "View Catalogue",
         "categories": [
           {
-            "title": "Premium Jewellery",
+            "title": "PREMIUM NECKLACE",
             "slug": "premium-jewellery",
             "image": "/images/categories/cat-premium-jewellery.jpg"
           },
           {
-            "title": "Normal Jewellery",
+            "title": "NORMAL - AFFORDABLE NECKLACE",
             "slug": "normal-jewellery",
             "image": "/images/categories/cat-normal-jewellery.jpg"
           }

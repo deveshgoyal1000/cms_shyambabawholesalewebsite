@@ -12,12 +12,12 @@ export interface CategoryItem {
 
 export const DEFAULT_CATEGORIES: CategoryItem[] = [
   {
-    title: 'Premium Jewellery',
+    title: 'PREMIUM NECKLACE',
     slug: 'premium-jewellery',
     image: '/images/categories/cat-premium-jewellery.jpg',
   },
   {
-    title: 'Normal Jewellery',
+    title: 'NORMAL - AFFORDABLE NECKLACE',
     slug: 'normal-jewellery',
     image: '/images/categories/cat-normal-jewellery.jpg',
   },
@@ -77,7 +77,7 @@ export default function ShopByCategories({
 
   return (
     <section id="categories" className="py-10 md:py-16 bg-[#FAF8F5]">
-      <div className="max-w-2xl lg:max-w-6xl mx-auto px-3 sm:px-6">
+      <div className="max-w-5xl lg:max-w-6xl mx-auto px-2 sm:px-6">
         {/* Section Heading & Subtitle matching Krishaz Wholesale exactly */}
         <ScrollReveal direction="up" distance={20} duration={850} threshold={0.15}>
           <div className="text-center mb-6 sm:mb-9">
@@ -100,12 +100,12 @@ export default function ShopByCategories({
           </div>
         </ScrollReveal>
 
-        {/* Categories Grid: Centered 2-column layout when 2 categories, responsive grid otherwise */}
+        {/* Categories Grid: Larger 2-column showcase when 2 categories, responsive grid otherwise */}
         <div
           className={
             displayCategories.length === 2
-              ? 'grid grid-cols-2 max-w-3xl mx-auto gap-3.5 sm:gap-6'
-              : 'grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5'
+              ? 'grid grid-cols-2 max-w-5xl mx-auto gap-2 sm:gap-6'
+              : 'grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-5'
           }
         >
           {displayCategories.map((cat, idx) => {
@@ -130,7 +130,7 @@ export default function ShopByCategories({
                     className="group flex flex-col h-full rounded-2xl overflow-hidden bg-white border-2 border-[#D4C7B4] hover:border-[#C9A84C] shadow-[0_4px_18px_rgba(0,0,0,0.07)] hover:shadow-[0_10px_28px_rgba(0,0,0,0.12)] active:scale-[0.98] transition-all duration-300 card-hover-lift select-none"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
-                    <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden bg-[#F7F4EE]">
+                    <div className="relative aspect-[3/4] w-full shrink-0 overflow-hidden bg-[#F7F4EE]">
                       <img
                         src={cat.image || '/images/categories/cat-premium-jewellery.jpg'}
                         alt={cat.title || 'Category'}
@@ -139,10 +139,10 @@ export default function ShopByCategories({
                       />
                     </div>
 
-                    <div className="flex-1 px-3.5 py-3 sm:px-5 sm:py-4 bg-white border-t-2 border-[#D4C7B4] flex flex-col justify-between items-center gap-1.5">
+                    <div className="flex-1 px-2.5 py-2.5 sm:px-5 sm:py-4 bg-white border-t-2 border-[#D4C7B4] flex flex-col justify-between items-center gap-1.5">
                       <h3
                         style={{ fontFamily: 'Georgia, serif' }}
-                        className="text-[#121212] font-bold text-[15px] sm:text-[18px] md:text-[20px] leading-tight text-center my-auto"
+                        className="text-[#121212] font-bold text-[13px] sm:text-[17px] md:text-[19px] leading-snug tracking-wide text-center my-auto"
                       >
                         {cat.title || 'Category'}
                       </h3>
