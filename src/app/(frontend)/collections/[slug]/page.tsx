@@ -2,7 +2,6 @@ import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
-import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
@@ -43,7 +42,6 @@ export default async function CollectionPage({
     const allCategories = getAllCategories()
     return (
       <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#121212]">
-        <AnnouncementBar />
         <Header />
 
         {/* Title Banner with Theme Blue Background */}
@@ -120,7 +118,6 @@ export default async function CollectionPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#121212]">
-      <AnnouncementBar />
       <Header />
 
       {/* Title Banner with Theme Blue Background */}

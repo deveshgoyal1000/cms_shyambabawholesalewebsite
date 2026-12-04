@@ -32,15 +32,6 @@ import {
 const defaultHomeData: Data<ComponentProps> = {
   content: [
     {
-      type: 'AnnouncementBarBlock',
-      props: {
-        id: 'announcement-block',
-        highlight: 'Low MOV ₹3,000 / $50',
-        subtext: 'Direct Jaipur Manufacturer Wholesale Pricing',
-        phoneNumber: '+91 96808 65791',
-      },
-    },
-    {
       type: 'HeaderBlock',
       props: {
         id: 'header-block',
