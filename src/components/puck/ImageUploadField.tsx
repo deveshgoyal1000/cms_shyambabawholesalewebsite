@@ -7,12 +7,14 @@ interface ImageUploadFieldProps {
   value: string
   onChange: (value: string) => void
   label?: string
+  mediaType?: 'image' | 'video'
 }
 
 export default function ImageUploadField({
   value,
   onChange,
   label = 'Image',
+  mediaType = 'image',
 }: ImageUploadFieldProps) {
   const [uploading, setUploading] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState(false)
@@ -56,12 +58,16 @@ export default function ImageUploadField({
       {/* Preview Thumbnail */}
       {value ? (
         <div className="relative w-full h-24 rounded-lg overflow-hidden border border-neutral-700 bg-neutral-900 flex items-center justify-center">
-          <img src={value} alt="Preview" className="w-full h-full object-contain" />
+          {mediaType === 'video' ? (
+            <video src={value} muted playsInline className="w-full h-full object-contain" />
+          ) : (
+            <img src={value} alt="Preview" className="w-full h-full object-contain" />
+          )}
         </div>
       ) : (
         <div className="w-full h-16 rounded-lg border border-dashed border-neutral-700 bg-neutral-900/50 flex items-center justify-center text-neutral-500 text-xs gap-1.5">
           <ImageIcon className="w-4 h-4" />
-          <span>No image selected</span>
+          <span>{mediaType === 'video' ? 'No video uploaded' : 'No image selected'}</span>
         </div>
       )}
 
@@ -86,7 +92,7 @@ export default function ImageUploadField({
           )}
           <input
             type="file"
-            accept="image/*"
+            accept={mediaType === 'video' ? 'video/mp4,video/webm,video/quicktime,video/*' : 'image/*'}
             className="hidden"
             disabled={uploading}
             onChange={handleFileChange}
@@ -98,7 +104,7 @@ export default function ImageUploadField({
       <input
         type="text"
         value={value || ''}
-        placeholder="/images/example.jpg or https://"
+        placeholder={mediaType === 'video' ? '/videos/reel.mp4 or https://' : '/images/example.jpg or https://'}
         onChange={(e) => onChange(e.target.value)}
         className="w-full text-xs px-2.5 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 focus:outline-none focus:border-[#195799]"
       />

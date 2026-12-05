@@ -16,6 +16,7 @@ import InternationalWholesale from '@/components/InternationalWholesale'
 import ManufacturerComparison from '@/components/ManufacturerComparison'
 import FactoryStory from '@/components/FactoryStory'
 import VideoShoppingCTA from '@/components/VideoShoppingCTA'
+import InfluencerCollaborations from '@/components/InfluencerCollaborations'
 import Testimonials from '@/components/Testimonials'
 import FAQSection from '@/components/FAQSection'
 import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
@@ -208,6 +209,9 @@ export default async function HomePage() {
 
         {/* 9. Factory Story: We Don't Source. We Are Manufacture. */}
         <FactoryStory />
+
+        {/* 9b. Collaboration with Influencers */}
+        <InfluencerCollaborations />
 
         {/* 10. What Our Retailers Say (Testimonials) */}
         <Testimonials />

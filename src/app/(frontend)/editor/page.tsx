@@ -9,6 +9,7 @@ import { DEFAULT_JEWELLERY_COLLECTIONS } from '@/components/JewelleryCollections
 import { DEFAULT_GALLERY_ITEMS } from '@/components/GallerySection'
 import { DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import { DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
+import { DEFAULT_INFLUENCER_COLLABS } from '@/components/InfluencerCollaborations'
 import CollectionPageEditor from '@/components/cms/CollectionPageEditor'
 import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
@@ -136,6 +137,15 @@ const defaultHomeData: Data<ComponentProps> = {
         subheading: 'See products in real before ordering',
         buttonText: 'Book Now →',
         buttonLink: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20would%20like%20to%20Book%20a%20Live%20Video%20Call%20shopping%20session%20now.',
+      },
+    },
+    {
+      type: 'InfluencerCollaborationsBlock',
+      props: {
+        id: 'influencer-collab-block',
+        eyebrow: 'INFLUENCER COLLABORATIONS',
+        heading: 'Collaboration with Influencers',
+        items: DEFAULT_INFLUENCER_COLLABS,
       },
     },
     {
@@ -291,6 +301,11 @@ export default function EditorPage() {
             if (block.type === 'ManufacturerComparisonBlock') {
               if (!mergedProps.rows || mergedProps.rows.length === 0) {
                 mergedProps.rows = DEFAULT_COMPARISON_ROWS
+              }
+            }
+            if (block.type === 'InfluencerCollaborationsBlock') {
+              if (!mergedProps.items || mergedProps.items.length === 0) {
+                mergedProps.items = DEFAULT_INFLUENCER_COLLABS
               }
             }
 

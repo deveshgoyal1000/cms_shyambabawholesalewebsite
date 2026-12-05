@@ -30,6 +30,10 @@ import GallerySection, {
 import InternationalWholesale, { CountryItem, DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import ManufacturerComparison, { ComparisonRow, DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
 import VideoShoppingCTA from '@/components/VideoShoppingCTA'
+import InfluencerCollaborations, {
+  InfluencerCollabItem,
+  DEFAULT_INFLUENCER_COLLABS,
+} from '@/components/InfluencerCollaborations'
 import Testimonials from '@/components/Testimonials'
 import FAQSection from '@/components/FAQSection'
 import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
@@ -119,6 +123,11 @@ export type ComponentProps = {
     subheading: string
     buttonText?: string
     buttonLink?: string
+  }
+  InfluencerCollaborationsBlock: {
+    eyebrow?: string
+    heading: string
+    items?: InfluencerCollabItem[]
   }
   TestimonialsBlock: {
     heading: string
@@ -842,6 +851,51 @@ export const puckConfig: Config<ComponentProps> = {
           buttonText={buttonText}
           buttonLink={buttonLink}
         />
+      ),
+    },
+
+    // 9b. Collaboration with Influencers (Kaushalya-style video carousel)
+    InfluencerCollaborationsBlock: {
+      label: '9b. Collaboration with Influencers',
+      fields: {
+        eyebrow: { type: 'text', label: 'Eyebrow Label (e.g. INFLUENCER COLLABORATIONS)' },
+        heading: { type: 'text', label: 'Section Heading' },
+        items: {
+          type: 'array',
+          label: 'Influencer Collaboration Reels / Videos',
+          getItemSummary: (item: any, idx?: number) =>
+            item?.creatorName || `Collaboration ${(idx ?? 0) + 1}`,
+          defaultItemProps: {
+            creatorName: 'Influencer Collaboration',
+            caption: 'Jaipur Jewellery Showcase',
+            reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
+            videoUrl: '',
+          },
+          arrayFields: {
+            creatorName: { type: 'text', label: 'Influencer / Creator Name' },
+            caption: { type: 'text', label: 'Short Subtitle' },
+            reelUrl: { type: 'text', label: 'Instagram Reel URL' },
+            videoUrl: {
+              type: 'custom',
+              render: ({ value, onChange }) => (
+                <ImageUploadField
+                  label="MP4 Video File (optional, for instant autoplay)"
+                  mediaType="video"
+                  value={value || ''}
+                  onChange={onChange}
+                />
+              ),
+            },
+          },
+        },
+      },
+      defaultProps: {
+        eyebrow: 'INFLUENCER COLLABORATIONS',
+        heading: 'Collaboration with Influencers',
+        items: DEFAULT_INFLUENCER_COLLABS,
+      },
+      render: ({ eyebrow, heading, items }) => (
+        <InfluencerCollaborations eyebrow={eyebrow} heading={heading} items={items} />
       ),
     },
 
