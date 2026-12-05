@@ -16,19 +16,19 @@ export const DEFAULT_INFLUENCER_COLLABS: InfluencerCollabItem[] = [
     creatorName: 'Anisha Jain · Jaipur Creator',
     caption: 'Factory Jewellery Showcase',
     reelUrl: 'https://www.instagram.com/reel/C42d9kmtRJ8/?evlk=c2p1dWFydjNpeDB2',
-    videoUrl: '',
+    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/collab-1.mp4',
   },
   {
     creatorName: 'Shyam Baba Wholesale',
     caption: 'Direct Manufacturing Collection',
     reelUrl: 'https://www.instagram.com/reel/Deb_2Qvzf-V/?lqvp=ZGR4dmlmYnc3d21q',
-    videoUrl: '',
+    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/collab-2.mp4',
   },
   {
     creatorName: 'Anshika Vijay · Stylist',
     caption: 'Best Imitation Jewellery in Jaipur',
     reelUrl: 'https://www.instagram.com/reel/DC6lU02t--k/?lqvp=OW96NW9yNjFpYno=',
-    videoUrl: '',
+    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/collab-3.mp4',
   },
 ]
 
