@@ -155,20 +155,20 @@ export default function JewelleryCollections({
   return (
     <section
       id="jewellery-collections"
-      className="bg-white pt-6 pb-7 md:pt-8 md:pb-9 border-t border-b border-neutral-100"
+      className="bg-white pt-8 pb-9 md:pt-12 md:pb-12 border-t border-b border-[#EFE9DF]"
     >
       <div className="max-w-[1264px] mx-auto px-4 md:px-5">
-        <h2
-          style={{
-            fontFamily:
-              '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-          }}
-          className="text-[22px] md:text-[32px] font-bold text-[#333333] text-center leading-[1.2] mb-3.5 md:mb-5 tracking-normal"
-        >
-          {heading || 'Jewellery Collections'}
-        </h2>
+        <div className="text-center mb-5 sm:mb-7">
+          <h2
+            style={{ fontFamily: 'Georgia, serif' }}
+            className="text-[28px] sm:text-[34px] md:text-[42px] font-normal text-[#121212] tracking-[0.5px] leading-tight text-center"
+          >
+            {heading || 'Jewellery Collections'}
+          </h2>
+          <div className="w-[60px] sm:w-[80px] h-[2px] bg-[#C9A84C] mx-auto mt-2.5 sm:mt-3.5" />
+        </div>
 
-        <div className="space-y-2 md:space-y-3">
+        <div className="space-y-3 md:space-y-4">
           {rows.map((rowItems, rowIdx) => (
             <div key={`row-${rowIdx}`} className="jc-row">
               {rowItems.map((item, idx) => {
@@ -181,7 +181,7 @@ export default function JewelleryCollections({
                     className="jc-item group flex flex-col items-center text-center no-underline select-none"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
-                    <div className="w-full aspect-square rounded-full overflow-hidden bg-[#F7F4EE] shrink-0">
+                    <div className="w-full aspect-square rounded-full overflow-hidden bg-[#F7F4EE] border border-[#E5DAC1] group-hover:border-[#C9A84C] shadow-xs transition-colors shrink-0">
                       <img
                         src={item.image || '/images/categories/cat-premium-jewellery.jpg'}
                         alt={item.title || 'Collection'}
@@ -190,11 +190,8 @@ export default function JewelleryCollections({
                       />
                     </div>
                     <p
-                      style={{
-                        fontFamily:
-                          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-                      }}
-                      className="mt-1.5 text-[13.5px] sm:text-[14.5px] md:text-[15.5px] font-normal text-[#333333] group-hover:text-[#195799] leading-[1.35] text-center w-full transition-colors line-clamp-2"
+                      style={{ fontFamily: 'Georgia, serif' }}
+                      className="mt-2 text-[13px] sm:text-[14.5px] md:text-[15.5px] font-medium text-[#121212] group-hover:text-[#195799] leading-[1.35] tracking-[0.2px] text-center w-full transition-colors line-clamp-2"
                     >
                       {item.title || 'Collection'}
                     </p>
