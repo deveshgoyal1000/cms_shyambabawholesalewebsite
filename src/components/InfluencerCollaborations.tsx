@@ -184,15 +184,15 @@ export default function InfluencerCollaborations({
       className="w-full py-10 md:py-16 bg-[#FFF1F1] overflow-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Kaushalya-style Single Large Headline keeping original INFLUENCER COLLABORATIONS font */}
+        {/* Clean Compact Luxury Heading */}
         <ScrollReveal direction="up" distance={16} duration={650}>
-          <div className="text-left mb-6 sm:mb-8">
+          <div className="text-left mb-4 sm:mb-6">
             <h2
               style={{
                 fontFamily:
-                  'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                  '"Plus Jakarta Sans", "Assistant", -apple-system, BlinkMacSystemFont, sans-serif',
               }}
-              className="text-[26px] sm:text-[34px] md:text-[40px] font-semibold tracking-[2px] uppercase leading-[1.15] text-[#956025]"
+              className="text-[16px] sm:text-[20px] md:text-[22px] font-semibold tracking-[0.14em] uppercase leading-snug text-[#956025]"
             >
               {heading || eyebrow || 'INFLUENCER COLLABORATIONS'}
             </h2>
