@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
             access: 'public',
             addRandomSuffix: false,
             allowOverwrite: true,
+            cacheControlMaxAge: 0,
           })
           blobUrl = blob.url
         } catch (blobErr: any) {
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest) {
             access: 'public',
             addRandomSuffix: false,
             allowOverwrite: true,
+            cacheControlMaxAge: 0,
           })
         } catch (blobCatErr: any) {
           console.warn('Vercel Blob sync error for catalog:', blobCatErr)
@@ -83,6 +85,7 @@ export async function POST(request: NextRequest) {
             access: 'public',
             addRandomSuffix: false,
             allowOverwrite: true,
+            cacheControlMaxAge: 0,
           })
         } catch (blobCountryErr: any) {
           console.warn('Vercel Blob sync error for country overrides:', blobCountryErr)
