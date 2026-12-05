@@ -6,6 +6,7 @@ import '@measured/puck/puck.css'
 import { puckConfig, type ComponentProps } from '@/puck.config'
 import { DEFAULT_CATEGORIES } from '@/components/ShopByCategories'
 import { DEFAULT_JEWELLERY_COLLECTIONS } from '@/components/JewelleryCollections'
+import { DEFAULT_GALLERY_ITEMS } from '@/components/GallerySection'
 import { DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import { DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
 import CollectionPageEditor from '@/components/cms/CollectionPageEditor'
@@ -80,8 +81,11 @@ const defaultHomeData: Data<ComponentProps> = {
       type: 'GallerySectionBlock',
       props: {
         id: 'gallery-block',
-        heading: 'Trending Wholesale Jewellery',
-        subheading: 'Jaipur Factory Finished Brass & Oxidised Silver Pieces',
+        heading: 'Trending Wholesale',
+        subheading: 'Factory Finished Reels & Craftsmanship',
+        ctaText: 'Follow @shreeshyambabajewellers →',
+        instagramUrl: 'https://www.instagram.com/shreeshyambabajewellers/',
+        items: DEFAULT_GALLERY_ITEMS,
       },
     },
     {
@@ -252,6 +256,11 @@ export default function EditorPage() {
             if (block.type === 'JewelleryCollectionsBlock') {
               if (!mergedProps.collections || mergedProps.collections.length === 0) {
                 mergedProps.collections = DEFAULT_JEWELLERY_COLLECTIONS
+              }
+            }
+            if (block.type === 'GallerySectionBlock') {
+              if (!mergedProps.items || mergedProps.items.length === 0) {
+                mergedProps.items = DEFAULT_GALLERY_ITEMS
               }
             }
             if (block.type === 'InternationalWholesaleBlock') {

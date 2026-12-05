@@ -20,7 +20,7 @@ import JewelleryCollections, {
   CollectionCircleItem,
   DEFAULT_JEWELLERY_COLLECTIONS,
 } from '@/components/JewelleryCollections'
-import GallerySection from '@/components/GallerySection'
+import GallerySection, { GalleryReelItem, DEFAULT_GALLERY_ITEMS } from '@/components/GallerySection'
 import InternationalWholesale, { CountryItem, DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import ManufacturerComparison, { ComparisonRow, DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
 import VideoShoppingCTA from '@/components/VideoShoppingCTA'
@@ -75,6 +75,9 @@ export type ComponentProps = {
   GallerySectionBlock: {
     heading: string
     subheading: string
+    ctaText?: string
+    instagramUrl?: string
+    items?: GalleryReelItem[]
   }
   InternationalWholesaleBlock: {
     enterCountryPages?: any
@@ -484,19 +487,52 @@ export const puckConfig: Config<ComponentProps> = {
       ),
     },
 
-    // 4. Trending Gallery Section
+    // 4. Trending Gallery / Instagram Reels Section
     GallerySectionBlock: {
-      label: '4. Wholesale Gallery (Product Showcase)',
+      label: '4. Instagram Reels & Video Showcase',
       fields: {
         heading: { type: 'text', label: 'Section Heading' },
         subheading: { type: 'text', label: 'Subheading' },
+        ctaText: { type: 'text', label: 'Bottom Instagram Button Label' },
+        instagramUrl: { type: 'text', label: 'Instagram Profile URL' },
+        items: {
+          type: 'array',
+          label: 'Reels / Video Cards',
+          getItemSummary: (item: any, idx?: number) => item?.title || `Reel ${(idx ?? 0) + 1}`,
+          defaultItemProps: {
+            title: 'New Reel Showcase',
+            image: '/images/categories/cat-premium-jewellery.jpg',
+            reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
+            videoUrl: '',
+          },
+          arrayFields: {
+            title: { type: 'text', label: 'Reel Title' },
+            image: {
+              type: 'custom',
+              render: ({ value, onChange }) => (
+                <ImageUploadField label="Cover / Poster Image" value={value} onChange={onChange} />
+              ),
+            },
+            reelUrl: { type: 'text', label: 'Instagram Reel URL (opens if no MP4 set)' },
+            videoUrl: { type: 'text', label: 'Direct MP4 Video URL (optional, plays inline)' },
+          },
+        },
       },
       defaultProps: {
-        heading: 'Trending Wholesale Jewellery',
-        subheading: 'Jaipur Factory Finished Brass & Oxidised Silver Pieces',
+        heading: 'Trending Wholesale',
+        subheading: 'Factory Finished Reels & Craftsmanship',
+        ctaText: 'Follow @shreeshyambabajewellers →',
+        instagramUrl: 'https://www.instagram.com/shreeshyambabajewellers/',
+        items: DEFAULT_GALLERY_ITEMS,
       },
-      render: ({ heading, subheading }) => (
-        <GallerySection heading={heading} subheading={subheading} />
+      render: ({ heading, subheading, ctaText, instagramUrl, items }) => (
+        <GallerySection
+          heading={heading}
+          subheading={subheading}
+          ctaText={ctaText}
+          instagramUrl={instagramUrl}
+          items={items}
+        />
       ),
     },
 
