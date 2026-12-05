@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useRef, useState, useEffect, useMemo } from 'react'
 import {
   Play,
   Pause,
@@ -18,6 +18,13 @@ import ScrollReveal from '@/components/ScrollReveal'
 
 export type GalleryPostType = 'reel' | 'short' | 'post' | 'video' | 'carousel'
 export type GalleryCardFormat = 'reels' | 'posts' | 'square'
+export type GallerySortBy =
+  | 'recent'
+  | 'most_viewed'
+  | 'most_liked'
+  | 'most_commented'
+  | 'reels_first'
+  | 'custom'
 
 export interface GalleryReelItem {
   title: string
@@ -25,6 +32,10 @@ export interface GalleryReelItem {
   image: string
   reelUrl?: string
   videoUrl?: string
+  viewsCount?: number
+  likesCount?: number
+  commentsCount?: number
+  postedAt?: string
 }
 
 export const DEFAULT_GALLERY_ITEMS: GalleryReelItem[] = [
@@ -55,6 +66,7 @@ export interface GallerySectionProps {
   heading?: string
   subheading?: string
   cardFormat?: GalleryCardFormat
+  sortBy?: GallerySortBy
   ctaText?: string
   instagramUrl?: string
   items?: GalleryReelItem[]
@@ -305,10 +317,35 @@ function ReelVideoCard({
   )
 }
 
+function sortGalleryItems(list: GalleryReelItem[], sortBy: GallerySortBy): GalleryReelItem[] {
+  if (sortBy === 'custom' || list.length <= 1) return list
+  const copy = [...list]
+  switch (sortBy) {
+    case 'most_viewed':
+      return copy.sort((a, b) => (b.viewsCount ?? 0) - (a.viewsCount ?? 0) || (b.likesCount ?? 0) - (a.likesCount ?? 0))
+    case 'most_liked':
+      return copy.sort((a, b) => (b.likesCount ?? 0) - (a.likesCount ?? 0) || (b.viewsCount ?? 0) - (a.viewsCount ?? 0))
+    case 'most_commented':
+      return copy.sort((a, b) => (b.commentsCount ?? 0) - (a.commentsCount ?? 0) || (b.likesCount ?? 0) - (a.likesCount ?? 0))
+    case 'reels_first': {
+      const rank = (t?: GalleryPostType) => (t === 'reel' || t === 'video' ? 0 : t === 'carousel' ? 1 : 2)
+      return copy.sort((a, b) => rank(a.postType) - rank(b.postType))
+    }
+    case 'recent':
+    default:
+      return copy.sort((a, b) => {
+        const ta = a.postedAt ? Date.parse(a.postedAt) : 0
+        const tb = b.postedAt ? Date.parse(b.postedAt) : 0
+        return (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta)
+      })
+  }
+}
+
 export default function GallerySection({
   heading = 'Trending Wholesale',
   subheading = 'Factory Finished Reels & Craftsmanship',
   cardFormat = 'reels',
+  sortBy = 'recent',
   ctaText = 'Follow @shreeshyambabajewellers →',
   instagramUrl = 'https://www.instagram.com/shreeshyambabajewellers/',
   items = DEFAULT_GALLERY_ITEMS,
@@ -316,7 +353,8 @@ export default function GallerySection({
   const carouselRef = useRef<HTMLDivElement>(null)
   const [activeIdx, setActiveIdx] = useState(0)
 
-  const displayItems = items && items.length > 0 ? items : DEFAULT_GALLERY_ITEMS
+  const rawItems = items && items.length > 0 ? items : DEFAULT_GALLERY_ITEMS
+  const displayItems = useMemo(() => sortGalleryItems(rawItems, sortBy), [rawItems, sortBy])
 
   const scrollToIdx = (idx: number) => {
     if (!carouselRef.current) return

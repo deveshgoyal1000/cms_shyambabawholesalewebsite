@@ -508,16 +508,28 @@ export const puckConfig: Config<ComponentProps> = {
           type: 'select',
           label: 'Card Aspect Ratio (Reels / Posts / Square)',
           options: [
-            { label: 'Reels / Shorts (9:15 Vertical)', value: 'reels' },
+            { label: 'Reels (9:15 Vertical)', value: 'reels' },
             { label: 'Instagram Posts (4:5 Portrait)', value: 'posts' },
             { label: 'Square Feed (1:1)', value: 'square' },
+          ],
+        },
+        sortBy: {
+          type: 'select',
+          label: 'Sort Instagram Posts By',
+          options: [
+            { label: 'Most Recent (Newest First)', value: 'recent' },
+            { label: 'Highest Views', value: 'most_viewed' },
+            { label: 'Most Liked', value: 'most_liked' },
+            { label: 'Most Commented', value: 'most_commented' },
+            { label: 'Reels First', value: 'reels_first' },
+            { label: 'Manual Order', value: 'custom' },
           ],
         },
         ctaText: { type: 'text', label: 'Bottom Instagram Button Label' },
         instagramUrl: { type: 'text', label: 'Instagram Profile URL' },
         items: {
           type: 'array',
-          label: 'Reels, Posts & Shorts Cards',
+          label: 'Instagram Reels & Posts Cards',
           getItemSummary: (item: any, idx?: number) => {
             const tag = item?.postType ? `[${String(item.postType).toUpperCase()}] ` : ''
             return `${tag}${item?.title || `Item ${(idx ?? 0) + 1}`}`
@@ -532,13 +544,12 @@ export const puckConfig: Config<ComponentProps> = {
           arrayFields: {
             postType: {
               type: 'select',
-              label: 'Content Type (Reel / Short / Post / Video / Carousel)',
+              label: 'Instagram Content Type',
               options: [
                 { label: 'Instagram Reel', value: 'reel' },
-                { label: 'YouTube Short', value: 'short' },
                 { label: 'Instagram Post (Photo)', value: 'post' },
-                { label: 'Factory Video (MP4)', value: 'video' },
-                { label: 'Carousel Post', value: 'carousel' },
+                { label: 'Instagram Carousel', value: 'carousel' },
+                { label: 'Instagram Video', value: 'video' },
               ],
             },
             title: { type: 'text', label: 'Card Title' },
@@ -548,7 +559,7 @@ export const puckConfig: Config<ComponentProps> = {
                 <ImageUploadField label="Cover / Poster Image" value={value} onChange={onChange} />
               ),
             },
-            reelUrl: { type: 'text', label: 'Instagram Reel / Post / YouTube Short URL' },
+            reelUrl: { type: 'text', label: 'Instagram Reel / Post URL' },
             videoUrl: { type: 'text', label: 'Direct MP4 Video URL (optional, plays inline)' },
           },
         },
@@ -557,15 +568,17 @@ export const puckConfig: Config<ComponentProps> = {
         heading: 'Trending Wholesale',
         subheading: 'Factory Finished Reels & Craftsmanship',
         cardFormat: 'reels',
+        sortBy: 'recent',
         ctaText: 'Follow @shreeshyambabajewellers →',
         instagramUrl: 'https://www.instagram.com/shreeshyambabajewellers/',
         items: DEFAULT_GALLERY_ITEMS,
       },
-      render: ({ heading, subheading, cardFormat, ctaText, instagramUrl, items }) => (
+      render: ({ heading, subheading, cardFormat, sortBy, ctaText, instagramUrl, items }) => (
         <GallerySection
           heading={heading}
           subheading={subheading}
           cardFormat={cardFormat}
+          sortBy={sortBy}
           ctaText={ctaText}
           instagramUrl={instagramUrl}
           items={items}

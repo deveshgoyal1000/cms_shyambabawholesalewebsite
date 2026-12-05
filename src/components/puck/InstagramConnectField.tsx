@@ -29,6 +29,7 @@ export default function InstagramConnectField() {
   const galleryIdx = contentList.findIndex((b: any) => b.type === 'GallerySectionBlock')
   const galleryBlock = galleryIdx >= 0 ? contentList[galleryIdx] : null
   const currentIgUrl = galleryBlock?.props?.instagramUrl || 'https://www.instagram.com/shreeshyambabajewellers/'
+  const currentSortBy = galleryBlock?.props?.sortBy || 'recent'
 
   const parsedHandleMatch = currentIgUrl.match(/instagram\.com\/([^/?#]+)/i)
   const initialHandle = parsedHandleMatch?.[1] || 'shreeshyambabajewellers'
@@ -38,11 +39,19 @@ export default function InstagramConnectField() {
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [savingHandle, setSavingHandle] = useState(false)
 
-  // Quick add URL / Post Type
-  const [quickType, setQuickType] = useState<'reel' | 'short' | 'post' | 'video' | 'carousel'>('reel')
+  // Quick add Instagram URL / Type (Instagram-only, no external platforms)
+  const [quickType, setQuickType] = useState<'reel' | 'post' | 'carousel' | 'video'>('reel')
   const [quickUrl, setQuickUrl] = useState('')
   const [quickTitle, setQuickTitle] = useState('')
   const [addingItem, setAddingItem] = useState(false)
+
+  const handleSortChange = (nextSort: string) => {
+    updateGalleryProps((props) => ({
+      ...props,
+      sortBy: nextSort,
+    }))
+    setStatusMsg({ type: 'ok', text: `Sorted Instagram feed by ${nextSort.replace('_', ' ')}` })
+  }
 
   // Optional Meta Graph API Token Sync
   const [showTokenSync, setShowTokenSync] = useState(false)
@@ -127,7 +136,7 @@ export default function InstagramConnectField() {
 
   const handleQuickAdd = async () => {
     if (!quickUrl.trim()) {
-      setStatusMsg({ type: 'err', text: 'Paste an Instagram Reel, Post, YouTube Short, or MP4 link' })
+      setStatusMsg({ type: 'err', text: 'Paste an Instagram Reel or Post URL' })
       return
     }
     setAddingItem(true)
@@ -251,11 +260,30 @@ export default function InstagramConnectField() {
         </div>
       </div>
 
-      {/* Quick Add Post / Reel / Short */}
+      {/* Sort Instagram Posts */}
+      <div className="pt-2.5 border-t border-neutral-100 space-y-1.5">
+        <label className="block text-[11px] font-bold text-neutral-800">
+          Sort Instagram Posts By
+        </label>
+        <select
+          value={currentSortBy}
+          onChange={(e) => handleSortChange(e.target.value)}
+          className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 text-xs text-neutral-900 bg-neutral-50 focus:bg-white focus:border-[#195799] outline-none"
+        >
+          <option value="recent">Most Recent (Newest First)</option>
+          <option value="most_viewed">Highest Views</option>
+          <option value="most_liked">Most Liked</option>
+          <option value="most_commented">Most Commented</option>
+          <option value="reels_first">Reels First</option>
+          <option value="custom">Manual Order</option>
+        </select>
+      </div>
+
+      {/* Quick Add Instagram Reel / Post */}
       <div className="pt-2.5 border-t border-neutral-100 space-y-2">
         <p className="text-[11px] font-bold text-neutral-800 flex items-center gap-1">
           <Link2 className="w-3 h-3 text-[#195799]" />
-          <span>Quick Add Reel / Post / Short</span>
+          <span>Add Instagram Post / Reel</span>
         </p>
 
         <div className="grid grid-cols-2 gap-1.5">
@@ -265,10 +293,9 @@ export default function InstagramConnectField() {
             className="px-2 py-1.5 rounded-lg border border-neutral-300 text-xs text-neutral-900 bg-neutral-50 focus:bg-white outline-none"
           >
             <option value="reel">Instagram Reel</option>
-            <option value="short">YouTube Short</option>
             <option value="post">Instagram Post</option>
-            <option value="video">Factory Video (MP4)</option>
-            <option value="carousel">Carousel Post</option>
+            <option value="carousel">Instagram Carousel</option>
+            <option value="video">Instagram Video</option>
           </select>
 
           <input
@@ -285,7 +312,7 @@ export default function InstagramConnectField() {
             type="text"
             value={quickUrl}
             onChange={(e) => setQuickUrl(e.target.value)}
-            placeholder="Paste IG Reel / Post / YT Short / MP4 URL..."
+            placeholder="Paste Instagram Reel / Post URL..."
             className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-neutral-300 text-xs text-neutral-900 bg-neutral-50 focus:bg-white outline-none"
           />
           <button

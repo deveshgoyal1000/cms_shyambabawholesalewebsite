@@ -84,6 +84,7 @@ const defaultHomeData: Data<ComponentProps> = {
         heading: 'Trending Wholesale',
         subheading: 'Factory Finished Reels & Craftsmanship',
         cardFormat: 'reels',
+        sortBy: 'recent',
         ctaText: 'Follow @shreeshyambabajewellers →',
         instagramUrl: 'https://www.instagram.com/shreeshyambabajewellers/',
         items: DEFAULT_GALLERY_ITEMS,

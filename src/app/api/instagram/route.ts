@@ -96,7 +96,7 @@ function extractYouTubeId(url: string): string | null {
 }
 
 async function fetchGraphInstagramMedia(token: string) {
-  const apiUrl = `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=9&access_token=${encodeURIComponent(token)}`
+  const apiUrl = `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count&limit=12&access_token=${encodeURIComponent(token)}`
   const res = await fetch(apiUrl, { cache: 'no-store' })
   const json = await res.json()
 
@@ -115,10 +115,13 @@ async function fetchGraphInstagramMedia(token: string) {
       title: firstLine,
       postType: isVideo ? 'reel' : isCarousel ? 'carousel' : 'post',
       image: isVideo
-        ? m.thumbnail_url || '/images/categories/cat-premium-jewellery.jpg'
+        ? m.thumbnail_url || ''
         : m.media_url || '/images/categories/cat-premium-jewellery.jpg',
       videoUrl: isVideo ? m.media_url || '' : '',
       reelUrl: m.permalink || 'https://www.instagram.com/shreeshyambabajewellers/reels/',
+      likesCount: typeof m.like_count === 'number' ? m.like_count : 0,
+      commentsCount: typeof m.comments_count === 'number' ? m.comments_count : 0,
+      postedAt: m.timestamp || undefined,
     }
   })
 }
