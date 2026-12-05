@@ -6,6 +6,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
 import CatalogImageGallery from '@/components/CatalogImageGallery'
+import CollectionNavPills, { NavPillItem } from '@/components/CollectionNavPills'
 import { getSubcategory, getAllCategories } from '@/lib/catalog'
 
 export async function generateStaticParams() {
@@ -41,6 +42,20 @@ export default async function SubcategoryPage({
 
   const { category, subcategory } = result
 
+  const navPills: NavPillItem[] = [
+    { label: 'All', href: '/collections/all', isActive: false },
+    {
+      label: `All ${category.name}`,
+      href: `/collections/${category.slug}`,
+      isActive: false,
+    },
+    ...(category.subcategories || []).map((sub) => ({
+      label: sub.name,
+      href: `/collections/${category.slug}/${sub.slug}`,
+      isActive: sub.slug === subcategory.slug,
+    })),
+  ]
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#121212]">
       <Header />
@@ -64,8 +79,11 @@ export default async function SubcategoryPage({
         </div>
       </div>
 
-      <main className="flex-1 py-6 sm:py-10">
+      <main className="flex-1 py-5 sm:py-8">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+          {/* Subcategory Quick Navigation Pills */}
+          <CollectionNavPills pills={navPills} ariaLabel={`${category.name} subcategories`} />
+
           {/* 2-in-one-row Images Gallery */}
           <CatalogImageGallery
             images={subcategory.images}

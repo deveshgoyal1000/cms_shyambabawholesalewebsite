@@ -6,6 +6,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
 import CatalogImageGallery from '@/components/CatalogImageGallery'
+import CollectionNavPills, { NavPillItem } from '@/components/CollectionNavPills'
 import { findCategoryOrSubcategory, getAllCategories } from '@/lib/catalog'
 
 export async function generateStaticParams() {
@@ -40,6 +41,15 @@ export default async function CollectionPage({
   // View for /collections/all
   if (slug === 'all') {
     const allCategories = getAllCategories()
+    const mainCategoryPills: NavPillItem[] = [
+      { label: 'All', href: '/collections/all', isActive: true },
+      ...allCategories.map((c) => ({
+        label: c.name,
+        href: `/collections/${c.slug}`,
+        isActive: false,
+      })),
+    ]
+
     return (
       <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#121212]">
         <Header />
@@ -63,8 +73,11 @@ export default async function CollectionPage({
           </div>
         </div>
 
-        <main className="flex-1 py-6 sm:py-10">
+        <main className="flex-1 py-5 sm:py-8">
           <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+            {/* Category Quick Navigation Pills */}
+            <CollectionNavPills pills={mainCategoryPills} ariaLabel="All categories" />
+
             {/* Grid of Main Categories */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-5">
               {allCategories.map((cat, idx) => (
@@ -115,6 +128,31 @@ export default async function CollectionPage({
 
   const { type, category, subcategory } = result
   const displayName = type === 'subcategory' ? subcategory?.name : category.name
+  const allCategories = getAllCategories()
+
+  const navPills: NavPillItem[] =
+    category.subcategories && category.subcategories.length > 0
+      ? [
+          { label: 'All', href: '/collections/all', isActive: false },
+          {
+            label: `All ${category.name}`,
+            href: `/collections/${category.slug}`,
+            isActive: type === 'category-with-subs',
+          },
+          ...category.subcategories.map((sub) => ({
+            label: sub.name,
+            href: `/collections/${category.slug}/${sub.slug}`,
+            isActive: type === 'subcategory' && subcategory?.slug === sub.slug,
+          })),
+        ]
+      : [
+          { label: 'All', href: '/collections/all', isActive: false },
+          ...allCategories.map((c) => ({
+            label: c.name,
+            href: `/collections/${c.slug}`,
+            isActive: c.slug === category.slug,
+          })),
+        ]
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#121212]">
@@ -124,7 +162,7 @@ export default async function CollectionPage({
       <div className="w-full bg-[#195799] border-b-2 border-[#C9A84C] py-3.5 sm:py-5 px-4 text-center shadow-sm relative">
         <div className="max-w-7xl mx-auto flex items-center justify-center relative">
           <Link
-            href="/#categories"
+            href={type === 'subcategory' ? `/collections/${category.slug}` : '/collections/all'}
             className="absolute left-0 inline-flex items-center gap-1 text-white/90 hover:text-white transition-colors py-1 px-2 rounded-lg hover:bg-white/10 text-xs sm:text-sm font-semibold select-none"
           >
             <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -139,8 +177,10 @@ export default async function CollectionPage({
         </div>
       </div>
 
-      <main className="flex-1 py-6 sm:py-10">
+      <main className="flex-1 py-5 sm:py-8">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+          {/* Category / Subcategory Quick Navigation Pills */}
+          <CollectionNavPills pills={navPills} ariaLabel={`${category.name} subcategories`} />
           {/* VIEW 1: Main Category with Subcategories -> Subcategories Grid */}
           {type === 'category-with-subs' && category.subcategories && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-5">
