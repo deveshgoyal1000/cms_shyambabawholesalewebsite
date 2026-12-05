@@ -33,7 +33,7 @@ export interface HeaderProps {
 
 export default function Header({
   brandName = 'ShyamBabaWholesale',
-  tagline = "We Don't Source · We Are Manufacture",
+  tagline = "We Don't Source\nWe Are Manufacture",
 }: HeaderProps) {
   const [mounted, setMounted] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -116,7 +116,7 @@ export default function Header({
     >
       {/* Top Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between pt-1.5 pb-2 sm:pt-2 sm:pb-2.5 min-h-[76px] sm:min-h-[88px]">
+        <div className="flex items-center justify-between pt-2 pb-2.5 sm:pt-2.5 sm:pb-3 min-h-[84px] sm:min-h-[96px]">
           {/* Left: Mobile Hamburger Menu Button */}
           <div className="flex items-center w-9 sm:w-12 lg:hidden">
             <button
@@ -197,9 +197,9 @@ export default function Header({
                     fontFamily:
                       '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
                   }}
-                  className="text-[10.5px] sm:text-[12px] font-semibold tracking-wide text-[#9A7E2E] leading-snug mt-1 block whitespace-nowrap"
+                  className="text-[12.5px] sm:text-[14px] md:text-[15px] font-semibold tracking-wide text-[#111111] leading-[1.3] mt-1.5 block text-center whitespace-pre-line"
                 >
-                  {tagline || "We Don't Source · We Are Manufacture"}
+                  {(tagline || "We Don't Source\nWe Are Manufacture").replace(/\s*·\s*/g, '\n')}
                 </span>
               )}
             </Link>

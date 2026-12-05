@@ -36,7 +36,7 @@ const defaultHomeData: Data<ComponentProps> = {
       props: {
         id: 'header-block',
         brandName: 'ShyamBabaWholesale',
-        tagline: "We Don't Source · We Are Manufacture",
+        tagline: "We Don't Source\nWe Are Manufacture",
       },
     },
     {

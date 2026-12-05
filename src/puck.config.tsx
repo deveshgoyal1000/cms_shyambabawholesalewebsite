@@ -161,11 +161,11 @@ export const puckConfig: Config<ComponentProps> = {
       label: '2. Header (Logo & Nav)',
       fields: {
         brandName: { type: 'text', label: 'Brand Name' },
-        tagline: { type: 'text', label: 'Tagline Below Logo' },
+        tagline: { type: 'textarea', label: 'Tagline Below Logo' },
       },
       defaultProps: {
         brandName: 'ShyamBabaWholesale',
-        tagline: "We Don't Source · We Are Manufacture",
+        tagline: "We Don't Source\nWe Are Manufacture",
       },
       render: ({ brandName, tagline }) => <Header brandName={brandName} tagline={tagline} />,
     },
