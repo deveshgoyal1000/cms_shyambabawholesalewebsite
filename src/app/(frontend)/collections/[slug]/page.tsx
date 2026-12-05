@@ -1,7 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
@@ -57,13 +56,6 @@ export default async function CollectionPage({
         {/* Title Banner with Theme Blue Background */}
         <div className="w-full bg-[#195799] border-b-2 border-[#C9A84C] py-3.5 sm:py-5 px-4 text-center shadow-sm relative">
           <div className="max-w-7xl mx-auto flex items-center justify-center relative">
-            <Link
-              href="/#categories"
-              className="absolute left-0 inline-flex items-center gap-1 text-white/90 hover:text-white transition-colors py-1 px-2 rounded-lg hover:bg-white/10 text-xs sm:text-sm font-semibold select-none"
-            >
-              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span>Back</span>
-            </Link>
             <h1
               style={{ fontFamily: 'Georgia, serif' }}
               className="fade-in-stagger text-[20px] sm:text-[26px] md:text-[30px] font-bold text-white tracking-wide"
@@ -161,13 +153,6 @@ export default async function CollectionPage({
       {/* Title Banner with Theme Blue Background */}
       <div className="w-full bg-[#195799] border-b-2 border-[#C9A84C] py-3.5 sm:py-5 px-4 text-center shadow-sm relative">
         <div className="max-w-7xl mx-auto flex items-center justify-center relative">
-          <Link
-            href={type === 'subcategory' ? `/collections/${category.slug}` : '/collections/all'}
-            className="absolute left-0 inline-flex items-center gap-1 text-white/90 hover:text-white transition-colors py-1 px-2 rounded-lg hover:bg-white/10 text-xs sm:text-sm font-semibold select-none"
-          >
-            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>Back</span>
-          </Link>
           <h1
             style={{ fontFamily: 'Georgia, serif' }}
             className="fade-in-stagger text-[20px] sm:text-[26px] md:text-[30px] font-bold text-white tracking-wide"
