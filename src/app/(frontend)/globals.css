@@ -370,21 +370,24 @@ h1, h2, h3, h4, .font-serif {
    ========================================================================== */
 
 /* Fix Puck layout height when nested inside custom navigation hub (56px header) */
+div.Puck,
+div[class*="_Puck_"],
+div[class*="_PuckLayout_"],
 div[class*="_PuckLayout-inner"] {
   height: 100% !important;
   max-height: 100% !important;
   min-height: 0 !important;
 }
 
-div[class*="_Puck_"] {
-  height: 100% !important;
-  max-height: 100% !important;
+div[class*="_PuckLayout-inner"] {
+  grid-template-rows: min-content minmax(0, 1fr) !important;
 }
 
-/* Ensure left sidebar (Components & Outline) can scroll completely to the bottom */
+/* Ensure sidebars stay viewport-bounded and scroll cleanly */
 div[class*="_Sidebar_"] {
-  height: 100% !important;
-  max-height: 100% !important;
+  height: calc(100dvh - 120px) !important;
+  max-height: calc(100dvh - 120px) !important;
+  min-height: 0 !important;
   overflow-y: auto !important;
   overscroll-behavior: contain !important;
 }
@@ -404,29 +407,27 @@ div[class*="_Sidebar--left"] [class*="_Drawer_"] {
   padding-bottom: 80px !important;
 }
 
-/* Ensure right sidebar (Inspector) can also scroll completely to the bottom */
 div[class*="_Sidebar--right"] {
   overflow-y: auto !important;
   scrollbar-gutter: stable;
-  padding-bottom: 140px !important;
 }
 
-div[class*="_Sidebar--right"] [class*="_SidebarSection-content_"] {
-  padding-bottom: 120px !important;
-}
-
-/* Custom luxury gold scrollbar for editor sidebars so user always sees the scroll track */
-div[class*="_Sidebar_"]::-webkit-scrollbar {
+/* Custom luxury gold scrollbar for editor sidebars & fields wrapper */
+div[class*="_Sidebar_"]::-webkit-scrollbar,
+.puck-fields-scroll::-webkit-scrollbar {
   width: 9px !important;
 }
-div[class*="_Sidebar_"]::-webkit-scrollbar-track {
+div[class*="_Sidebar_"]::-webkit-scrollbar-track,
+.puck-fields-scroll::-webkit-scrollbar-track {
   background: #f5f0e8 !important;
 }
-div[class*="_Sidebar_"]::-webkit-scrollbar-thumb {
+div[class*="_Sidebar_"]::-webkit-scrollbar-thumb,
+.puck-fields-scroll::-webkit-scrollbar-thumb {
   background: #c9a84c !important;
   border-radius: 9999px !important;
 }
-div[class*="_Sidebar_"]::-webkit-scrollbar-thumb:hover {
+div[class*="_Sidebar_"]::-webkit-scrollbar-thumb:hover,
+.puck-fields-scroll::-webkit-scrollbar-thumb:hover {
   background: #9a7e2e !important;
 }
 

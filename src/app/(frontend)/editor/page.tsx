@@ -178,6 +178,24 @@ const defaultHomeData: Data<ComponentProps> = {
   },
 }
 
+function PuckFieldsWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      className="puck-fields-scroll"
+      style={{
+        height: 'calc(100dvh - 200px)',
+        maxHeight: 'calc(100dvh - 200px)',
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        overscrollBehavior: 'contain',
+        paddingBottom: '140px',
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
 export default function EditorPage() {
   const [currentView, setCurrentView] = useState<'home' | 'collection' | 'country'>('home')
   const [activeCollectionSlug, setActiveCollectionSlug] = useState<string>('premium-jewellery')
@@ -637,8 +655,8 @@ export default function EditorPage() {
                 overflow: hidden !important;
               }
               div[class*="_Sidebar_"] {
-                height: 100% !important;
-                max-height: 100% !important;
+                height: calc(100dvh - 120px) !important;
+                max-height: calc(100dvh - 120px) !important;
                 min-height: 0 !important;
                 overflow-y: auto !important;
                 overflow-x: hidden !important;
@@ -658,22 +676,22 @@ export default function EditorPage() {
               div[class*="_Sidebar--right"] {
                 overflow-y: auto !important;
                 scrollbar-gutter: stable;
-                padding-bottom: 140px !important;
               }
-              div[class*="_Sidebar--right"] [class*="_SidebarSection-content_"] {
-                padding-bottom: 120px !important;
-              }
-              div[class*="_Sidebar_"]::-webkit-scrollbar {
+              div[class*="_Sidebar_"]::-webkit-scrollbar,
+              .puck-fields-scroll::-webkit-scrollbar {
                 width: 9px !important;
               }
-              div[class*="_Sidebar_"]::-webkit-scrollbar-track {
+              div[class*="_Sidebar_"]::-webkit-scrollbar-track,
+              .puck-fields-scroll::-webkit-scrollbar-track {
                 background: #f5f0e8 !important;
               }
-              div[class*="_Sidebar_"]::-webkit-scrollbar-thumb {
+              div[class*="_Sidebar_"]::-webkit-scrollbar-thumb,
+              .puck-fields-scroll::-webkit-scrollbar-thumb {
                 background: #c9a84c !important;
                 border-radius: 9999px !important;
               }
-              div[class*="_Sidebar_"]::-webkit-scrollbar-thumb:hover {
+              div[class*="_Sidebar_"]::-webkit-scrollbar-thumb:hover,
+              .puck-fields-scroll::-webkit-scrollbar-thumb:hover {
                 background: #9a7e2e !important;
               }
               nextjs-portal,
@@ -690,6 +708,7 @@ export default function EditorPage() {
               onPublish={handlePuckPublish}
               overrides={{
                 headerActions: PuckHeaderActions,
+                fields: PuckFieldsWrapper,
               }}
             />
           </div>
