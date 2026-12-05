@@ -194,44 +194,32 @@ export default function CountryPageEditor({
       <div className="flex-1 flex overflow-hidden">
         {/* Left: Real-time Live Country Page Preview */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-[#FAF8F5]">
-          <div className="max-w-3xl mx-auto">
-            {/* 1. Country Header Banner Preview */}
-            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden mb-8 text-center shadow-md border border-neutral-200">
-              <img
-                src={countryData.flag.replace('/w80/', '/w1280/')}
-                alt={`${countryData.country} Flag`}
-                className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black/70 pointer-events-none" />
-
-              <div className="relative z-10 py-8 sm:py-12 px-4 sm:px-8 text-white">
-                <div className="inline-flex items-center justify-center gap-2 mb-3 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 shadow-xs">
-                  <div className="w-5 h-3.5 rounded-xs overflow-hidden border border-white/50 shadow-2xs">
-                    <img
-                      src={countryData.flag}
-                      alt={countryData.country}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <span className="text-[11px] sm:text-xs font-bold text-white tracking-wider uppercase">
-                    {countryData.shortName || countryData.country} Direct Export
-                  </span>
-                </div>
-
-                <h1
-                  style={{ fontFamily: 'Georgia, serif' }}
-                  className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight drop-shadow-md"
-                >
-                  Wholesale Jewellery for {countryData.country}
-                </h1>
-
-                <div className="w-16 h-[2.5px] bg-[#C9A84C] mx-auto my-3 rounded-full shadow-xs"></div>
-
-                <p className="text-xs sm:text-sm md:text-base font-medium text-white/95 max-w-xl mx-auto leading-relaxed drop-shadow-sm">
-                  Direct factory supply from our Jaipur manufacturing unit to your shop or boutique in{' '}
-                  {countryData.country}.
-                </p>
+          <div className="max-w-2xl mx-auto">
+            {/* 1. Clean Minimal Country Header Card */}
+            <div className="bg-white border border-[#E6E0D6] rounded-2xl p-6 sm:p-8 mb-5 text-center shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+              <div className="inline-flex items-center justify-center gap-2 mb-3.5 px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E6E0D6]">
+                <img
+                  src={countryData.flag}
+                  alt={countryData.country}
+                  className="w-5 h-3.5 rounded-xs object-cover border border-neutral-200"
+                />
+                <span className="text-[12px] font-semibold text-[#3F3F46] tracking-wide uppercase">
+                  {countryData.shortName || countryData.country} &bull; Direct Factory Export
+                </span>
               </div>
+
+              <h1
+                style={{ fontFamily: 'Georgia, serif' }}
+                className="text-[24px] sm:text-[32px] font-bold text-[#111111] tracking-tight leading-tight"
+              >
+                Wholesale Jewellery for {countryData.country}
+              </h1>
+
+              <div className="w-12 h-[2px] bg-[#C9A84C] mx-auto my-3.5 rounded-full" />
+
+              <p className="text-[14.5px] sm:text-[16px] text-[#3F3F46] max-w-lg mx-auto leading-[1.65]">
+                Direct Jaipur manufacturing supply (est. 1998) to boutiques, retailers &amp; resellers across {countryData.country}.
+              </p>
             </div>
 
             {/* 2. Official Country Wholesale Terms Preview */}
