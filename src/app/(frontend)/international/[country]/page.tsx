@@ -1,6 +1,4 @@
 import React from 'react'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
@@ -42,17 +40,6 @@ export default async function CountryWholesalePage({ params }: PageProps) {
 
       <main className="flex-1 py-6 sm:py-10">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-5">
-          {/* Subtle back link */}
-          <div>
-            <Link
-              href="/#international"
-              className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#52525B] hover:text-[#195799] transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Back to Home</span>
-            </Link>
-          </div>
-
           {/* Clean, Minimal Country Header Card */}
           <div className="bg-white border border-[#E6E0D6] rounded-2xl p-6 sm:p-8 text-center shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
             <div className="inline-flex items-center justify-center gap-2 mb-3.5 px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E6E0D6]">
