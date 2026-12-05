@@ -24,6 +24,7 @@ import JewelleryCollections, {
 import GallerySection, {
   GalleryReelItem,
   GalleryCardFormat,
+  GallerySortBy,
   DEFAULT_GALLERY_ITEMS,
 } from '@/components/GallerySection'
 import InternationalWholesale, { CountryItem, DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
@@ -82,6 +83,7 @@ export type ComponentProps = {
     heading: string
     subheading: string
     cardFormat?: GalleryCardFormat
+    sortBy?: GallerySortBy
     ctaText?: string
     instagramUrl?: string
     items?: GalleryReelItem[]
