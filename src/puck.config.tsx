@@ -737,9 +737,9 @@ export const puckConfig: Config<ComponentProps> = {
       ),
     },
 
-    // 7. Factory Story ("We Don't Source. We Are Manufacture.")
+    // 7. Factory Story
     FactoryStoryBlock: {
-      label: '7. Factory Story (We Don\'t Source. We Are Manufacture.)',
+      label: '7. Factory Story (Jaipur Manufacturing Unit)',
       fields: {
         headlineLine1: { type: 'text', label: 'Headline Line 1' },
         headlineLine2: { type: 'text', label: 'Headline Line 2' },
@@ -751,8 +751,8 @@ export const puckConfig: Config<ComponentProps> = {
         buttonLink: { type: 'text', label: 'Button Link / URL' },
       },
       defaultProps: {
-        headlineLine1: "We Don't Source.",
-        headlineLine2: 'We Are Manufacture.',
+        headlineLine1: '',
+        headlineLine2: '',
         description:
           'From our manufacturing unit in Jaipur, every piece is designed, crafted and quality-checked by our skilled artisans.',
         badge1: 'In-house Manufacturing',
@@ -773,15 +773,18 @@ export const puckConfig: Config<ComponentProps> = {
       }) => (
         <section id="about" className="py-10 md:py-16 bg-[#FAF8F5]">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
-            <h2
-              style={{ fontFamily: 'Georgia, serif' }}
-              className="text-[28px] sm:text-[36px] md:text-[42px] font-normal text-[#121212] leading-[1.22] mb-2.5 tracking-[0.5px]"
-            >
-              <span className="block">{headlineLine1}</span>
-              <span className="block font-medium">{headlineLine2}</span>
-            </h2>
-
-            <div className="w-[60px] sm:w-[80px] h-[2.5px] bg-[#C9A84C] mx-auto my-3 sm:my-4" />
+            {(headlineLine1?.trim() || headlineLine2?.trim()) ? (
+              <>
+                <h2
+                  style={{ fontFamily: 'Georgia, serif' }}
+                  className="text-[28px] sm:text-[36px] md:text-[42px] font-normal text-[#121212] leading-[1.22] mb-2.5 tracking-[0.5px]"
+                >
+                  {headlineLine1?.trim() ? <span className="block">{headlineLine1}</span> : null}
+                  {headlineLine2?.trim() ? <span className="block font-medium">{headlineLine2}</span> : null}
+                </h2>
+                <div className="w-[60px] sm:w-[80px] h-[2.5px] bg-[#C9A84C] mx-auto my-3 sm:my-4" />
+              </>
+            ) : null}
 
             <p className="text-[14.5px] sm:text-[16px] text-[#1a1a1a] max-w-lg mx-auto mb-7 font-normal leading-relaxed">
               {description}

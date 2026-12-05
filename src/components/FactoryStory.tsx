@@ -10,20 +10,8 @@ export default function FactoryStory() {
   return (
     <section id="about" className="py-10 md:py-16 bg-[#FAF8F5]">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
-        {/* Main Heading - Bigger on Mobile */}
+        {/* Subtitle - Bigger & Clearer on mobile */}
         <ScrollReveal direction="none" distance={0} duration={650}>
-          <h2
-            style={{ fontFamily: 'Georgia, serif' }}
-            className="text-[28px] sm:text-[36px] md:text-[42px] font-normal text-[#121212] leading-[1.22] mb-2.5 tracking-[0.5px]"
-          >
-            <span className="block">We Don&apos;t Source.</span>
-            <span className="block font-medium">We Are Manufacture.</span>
-          </h2>
-
-          {/* Gold Accent Divider Bar matching Krishaz */}
-          <div className="w-[60px] sm:w-[80px] h-[2.5px] bg-[#C9A84C] mx-auto my-3 sm:my-4"></div>
-
-          {/* Subtitle - Bigger & Clearer on mobile */}
           <p
             style={{
               fontFamily:

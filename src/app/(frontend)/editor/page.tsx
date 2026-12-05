@@ -118,8 +118,8 @@ const defaultHomeData: Data<ComponentProps> = {
       type: 'FactoryStoryBlock',
       props: {
         id: 'factory-story-block',
-        headlineLine1: "We Don't Source.",
-        headlineLine2: 'We Are Manufacture.',
+        headlineLine1: '',
+        headlineLine2: '',
         description:
           'From our manufacturing unit in Jaipur, every piece is designed, crafted and quality-checked by our skilled artisans.',
         badge1: 'In-house Manufacturing',
