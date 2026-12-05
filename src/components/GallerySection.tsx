@@ -1,11 +1,27 @@
 'use client'
 
 import React, { useRef, useState } from 'react'
-import { Play, Pause, Volume2, VolumeX, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react'
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  Film,
+  Image as ImageIcon,
+  Layers,
+  Video as VideoIcon,
+} from 'lucide-react'
 import ScrollReveal from '@/components/ScrollReveal'
+
+export type GalleryPostType = 'reel' | 'short' | 'post' | 'video' | 'carousel'
+export type GalleryCardFormat = 'reels' | 'posts' | 'square'
 
 export interface GalleryReelItem {
   title: string
+  postType?: GalleryPostType
   image: string
   reelUrl?: string
   videoUrl?: string
@@ -14,18 +30,21 @@ export interface GalleryReelItem {
 export const DEFAULT_GALLERY_ITEMS: GalleryReelItem[] = [
   {
     title: 'Bridal Kundan Choker Sets',
+    postType: 'reel',
     image: '/images/categories/cat-premium-jewellery.jpg',
     reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
     videoUrl: '',
   },
   {
     title: 'Jaipur Rajwadi Craftsmanship',
+    postType: 'reel',
     image: '/images/categories/cat-rajwadi.jpg',
     reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
     videoUrl: '',
   },
   {
     title: 'Signature Kundan Chandbalis',
+    postType: 'reel',
     image: '/images/categories/cat-kundan.jpg',
     reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
     videoUrl: '',
@@ -35,6 +54,7 @@ export const DEFAULT_GALLERY_ITEMS: GalleryReelItem[] = [
 export interface GallerySectionProps {
   heading?: string
   subheading?: string
+  cardFormat?: GalleryCardFormat
   ctaText?: string
   instagramUrl?: string
   items?: GalleryReelItem[]
@@ -58,27 +78,92 @@ function InstagramMark({ className = 'w-3.5 h-3.5' }: { className?: string }) {
   )
 }
 
-function ReelVideoCard({ item, idx }: { item: GalleryReelItem; idx: number }) {
+function extractYouTubeId(url: string): string | null {
+  const patterns = [
+    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+    /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+  ]
+  for (const re of patterns) {
+    const m = url.match(re)
+    if (m && m[1]) return m[1]
+  }
+  return null
+}
+
+const POST_TYPE_META: Record<
+  GalleryPostType,
+  { label: string; isVideoType: boolean }
+> = {
+  reel: { label: 'Reel', isVideoType: true },
+  short: { label: 'Short', isVideoType: true },
+  video: { label: 'Video', isVideoType: true },
+  post: { label: 'Post', isVideoType: false },
+  carousel: { label: 'Carousel', isVideoType: false },
+}
+
+function getBadgeIcon(type: GalleryPostType) {
+  switch (type) {
+    case 'short':
+      return <Film className="w-3 h-3 text-white" />
+    case 'video':
+      return <VideoIcon className="w-3 h-3 text-white" />
+    case 'post':
+      return <ImageIcon className="w-3 h-3 text-white" />
+    case 'carousel':
+      return <Layers className="w-3 h-3 text-white" />
+    default:
+      return <InstagramMark className="w-3 h-3 text-white" />
+  }
+}
+
+function ReelVideoCard({
+  item,
+  idx,
+  cardFormat,
+}: {
+  item: GalleryReelItem
+  idx: number
+  cardFormat: GalleryCardFormat
+}) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(true)
+  const [playingYt, setPlayingYt] = useState(false)
 
-  const hasVideo = Boolean(item.videoUrl && item.videoUrl.trim() !== '')
+  const postType: GalleryPostType = item.postType || 'reel'
+  const meta = POST_TYPE_META[postType] || POST_TYPE_META.reel
+  const hasMp4 = Boolean(item.videoUrl && item.videoUrl.trim() !== '')
   const targetUrl =
-    (item.reelUrl && item.reelUrl.trim() !== ''
+    item.reelUrl && item.reelUrl.trim() !== ''
       ? item.reelUrl
-      : 'https://www.instagram.com/shreeshyambabajewellers/reels/')
+      : 'https://www.instagram.com/shreeshyambabajewellers/reels/'
+  const ytId = extractYouTubeId(targetUrl)
+
+  const aspectClass =
+    cardFormat === 'posts'
+      ? 'aspect-[4/5]'
+      : cardFormat === 'square'
+      ? 'aspect-square'
+      : 'aspect-[9/15]'
 
   const togglePlay = (e: React.MouseEvent) => {
-    if (!hasVideo || !videoRef.current) return
-    e.preventDefault()
-    e.stopPropagation()
-    if (videoRef.current.paused) {
-      videoRef.current.play()
-      setIsPlaying(true)
-    } else {
-      videoRef.current.pause()
-      setIsPlaying(false)
+    if (hasMp4 && videoRef.current) {
+      e.preventDefault()
+      e.stopPropagation()
+      if (videoRef.current.paused) {
+        videoRef.current.play()
+        setIsPlaying(true)
+      } else {
+        videoRef.current.pause()
+        setIsPlaying(false)
+      }
+      return
+    }
+    if (ytId) {
+      e.preventDefault()
+      e.stopPropagation()
+      setPlayingYt(true)
     }
   }
 
@@ -91,9 +176,21 @@ function ReelVideoCard({ item, idx }: { item: GalleryReelItem; idx: number }) {
     setIsMuted(next)
   }
 
+  const showPlayOverlay = (hasMp4 || meta.isVideoType) && !playingYt && (!hasMp4 || !isPlaying)
+
   const cardInner = (
-    <div className="relative aspect-[9/15] rounded-2xl overflow-hidden bg-[#141416] border border-[#E5DAC1] shadow-[0_6px_22px_rgba(0,0,0,0.08)] group-hover:shadow-[0_12px_30px_rgba(0,0,0,0.14)] group-hover:border-[#C9A84C] transition-all duration-300 select-none">
-      {hasVideo ? (
+    <div
+      className={`relative ${aspectClass} rounded-2xl overflow-hidden bg-[#141416] border border-[#E5DAC1] shadow-[0_6px_22px_rgba(0,0,0,0.08)] group-hover:shadow-[0_12px_30px_rgba(0,0,0,0.14)] group-hover:border-[#C9A84C] transition-all duration-300 select-none`}
+    >
+      {playingYt && ytId ? (
+        <iframe
+          src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1`}
+          title={item.title || 'YouTube Short'}
+          className="w-full h-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      ) : hasMp4 ? (
         <video
           ref={videoRef}
           src={item.videoUrl}
@@ -107,65 +204,78 @@ function ReelVideoCard({ item, idx }: { item: GalleryReelItem; idx: number }) {
       ) : (
         <img
           src={item.image || '/images/categories/cat-premium-jewellery.jpg'}
-          alt={item.title || `Reel ${idx + 1}`}
+          alt={item.title || `Showcase ${idx + 1}`}
           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
         />
       )}
 
-      {/* Refined bottom gradient scrim for typography contrast */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/20 pointer-events-none" />
+      {!playingYt && (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/20 pointer-events-none" />
 
-      {/* Top Subtle Instagram Reels Badge */}
-      <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[11px] font-medium tracking-wide border border-white/15">
-        <InstagramMark className="w-3 h-3 text-white" />
-        <span>Reel</span>
-      </div>
-
-      {/* Top-right Mute/Unmute toggle when video playback is active */}
-      {hasVideo && (
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/45 backdrop-blur-md text-white flex items-center justify-center border border-white/15 hover:bg-black/65 transition-colors cursor-pointer"
-        >
-          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-        </button>
-      )}
-
-      {/* Center Play / Pause Button */}
-      {(!hasVideo || !isPlaying) && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-white/95 backdrop-blur-sm text-[#195799] flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.28)] group-hover:scale-110 transition-transform duration-300">
-            {hasVideo && isPlaying ? (
-              <Pause className="w-5 h-5 fill-current" />
-            ) : (
-              <Play className="w-5 h-5 fill-current ml-0.5" />
-            )}
+          {/* Top-left Content Type Pill */}
+          <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-[11px] font-medium tracking-wide border border-white/15">
+            {getBadgeIcon(postType)}
+            <span>{meta.label}</span>
           </div>
-        </div>
-      )}
 
-      {/* Bottom Title & Action Hint */}
-      <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white pointer-events-none">
-        <p
-          style={{ fontFamily: 'Georgia, serif' }}
-          className="text-[14px] sm:text-[15.5px] font-medium leading-snug tracking-wide drop-shadow-sm line-clamp-2"
-        >
-          {item.title || 'Collection Showcase'}
-        </p>
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/85 mt-1">
-          <span>{hasVideo ? (isPlaying ? 'Tap to pause' : 'Play video') : 'Watch on Instagram'}</span>
-          {!hasVideo && <ArrowUpRight className="w-3 h-3" />}
-        </span>
-      </div>
+          {/* Mute toggle when inline MP4 is present */}
+          {hasMp4 && (
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center border border-white/15 hover:bg-black/70 transition-colors cursor-pointer"
+            >
+              {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            </button>
+          )}
+
+          {/* Play Overlay for video / reel / short */}
+          {showPlayOverlay && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-white/95 backdrop-blur-sm text-[#195799] flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.28)] group-hover:scale-110 transition-transform duration-300">
+                {hasMp4 && isPlaying ? (
+                  <Pause className="w-5 h-5 fill-current" />
+                ) : (
+                  <Play className="w-5 h-5 fill-current ml-0.5" />
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Title & Action Hint */}
+          <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white pointer-events-none">
+            <p
+              style={{ fontFamily: 'Georgia, serif' }}
+              className="text-[14px] sm:text-[15.5px] font-medium leading-snug tracking-wide drop-shadow-sm line-clamp-2"
+            >
+              {item.title || 'Collection Showcase'}
+            </p>
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/85 mt-1">
+              <span>
+                {hasMp4
+                  ? isPlaying
+                    ? 'Tap to pause'
+                    : 'Play video'
+                  : ytId
+                  ? 'Play short'
+                  : meta.isVideoType
+                  ? 'Watch on Instagram'
+                  : 'View post'}
+              </span>
+              {!hasMp4 && !ytId && <ArrowUpRight className="w-3 h-3" />}
+            </span>
+          </div>
+        </>
+      )}
     </div>
   )
 
   return (
     <div className="gallery-card-item flex-shrink-0 w-[64vw] max-w-[240px] sm:w-auto snap-center group">
-      {hasVideo ? (
+      {hasMp4 || ytId ? (
         <div onClick={togglePlay} className="cursor-pointer block">
           {cardInner}
         </div>
@@ -186,7 +296,8 @@ function ReelVideoCard({ item, idx }: { item: GalleryReelItem; idx: number }) {
 
 export default function GallerySection({
   heading = 'Trending Wholesale',
-  subheading = 'Factory Finished',
+  subheading = 'Factory Finished Reels & Craftsmanship',
+  cardFormat = 'reels',
   ctaText = 'Follow @shreeshyambabajewellers →',
   instagramUrl = 'https://www.instagram.com/shreeshyambabajewellers/',
   items = DEFAULT_GALLERY_ITEMS,
@@ -223,7 +334,6 @@ export default function GallerySection({
   return (
     <section id="reels" className="py-10 md:py-14 bg-[#FAF8F5]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading & Subtitle */}
         <ScrollReveal direction="up" distance={20} duration={800}>
           <div className="text-center mb-6 sm:mb-8">
             <h2
@@ -247,7 +357,6 @@ export default function GallerySection({
           </div>
         </ScrollReveal>
 
-        {/* Horizontal Reels Strip on Mobile, Balanced 3-Col Showcase on Desktop */}
         <div
           ref={carouselRef}
           onScroll={handleScroll}
@@ -258,18 +367,22 @@ export default function GallerySection({
           }}
         >
           {displayItems.map((item, idx) => (
-            <ReelVideoCard key={`${item.title || 'reel'}-${idx}`} item={item} idx={idx} />
+            <ReelVideoCard
+              key={`${item.title || 'reel'}-${item.postType || 'reel'}-${idx}`}
+              item={item}
+              idx={idx}
+              cardFormat={cardFormat}
+            />
           ))}
         </div>
 
-        {/* Mobile Dot & Arrow Navigation */}
         <div className="flex sm:hidden items-center justify-center gap-3.5 mt-4">
           <button
             type="button"
             onClick={() => scrollToIdx(Math.max(0, activeIdx - 1))}
             disabled={activeIdx === 0}
             className="w-8 h-8 rounded-full bg-white border border-[#C9A84C]/50 text-[#195799] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center shadow-xs active:scale-95 transition-all"
-            aria-label="Previous reel"
+            aria-label="Previous item"
             style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             <ChevronLeft className="w-4 h-4" />
@@ -286,7 +399,7 @@ export default function GallerySection({
                     ? 'w-6 bg-[#195799]'
                     : 'w-2 bg-[#D4AF37]/40 hover:bg-[#D4AF37]'
                 }`}
-                aria-label={`Go to reel ${i + 1}`}
+                aria-label={`Go to item ${i + 1}`}
                 style={{ WebkitTapHighlightColor: 'transparent' }}
               />
             ))}
@@ -297,14 +410,13 @@ export default function GallerySection({
             onClick={() => scrollToIdx(Math.min(displayItems.length - 1, activeIdx + 1))}
             disabled={activeIdx === displayItems.length - 1}
             className="w-8 h-8 rounded-full bg-white border border-[#C9A84C]/50 text-[#195799] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center shadow-xs active:scale-95 transition-all"
-            aria-label="Next reel"
+            aria-label="Next item"
             style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Instagram Profile CTA Button */}
         <div className="mt-6 sm:mt-8 text-center">
           <a
             href={instagramUrl || 'https://www.instagram.com/shreeshyambabajewellers/'}

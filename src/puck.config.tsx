@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import ImageUploadField from '@/components/puck/ImageUploadField'
+import InstagramConnectField from '@/components/puck/InstagramConnectField'
 import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import ShopByCategories, { CategoryItem, DEFAULT_CATEGORIES } from '@/components/ShopByCategories'
@@ -20,7 +21,11 @@ import JewelleryCollections, {
   CollectionCircleItem,
   DEFAULT_JEWELLERY_COLLECTIONS,
 } from '@/components/JewelleryCollections'
-import GallerySection, { GalleryReelItem, DEFAULT_GALLERY_ITEMS } from '@/components/GallerySection'
+import GallerySection, {
+  GalleryReelItem,
+  GalleryCardFormat,
+  DEFAULT_GALLERY_ITEMS,
+} from '@/components/GallerySection'
 import InternationalWholesale, { CountryItem, DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import ManufacturerComparison, { ComparisonRow, DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
 import VideoShoppingCTA from '@/components/VideoShoppingCTA'
@@ -73,8 +78,10 @@ export type ComponentProps = {
     collections?: CollectionCircleItem[]
   }
   GallerySectionBlock: {
+    connectInstagram?: any
     heading: string
     subheading: string
+    cardFormat?: GalleryCardFormat
     ctaText?: string
     instagramUrl?: string
     items?: GalleryReelItem[]
@@ -491,29 +498,57 @@ export const puckConfig: Config<ComponentProps> = {
     GallerySectionBlock: {
       label: '4. Instagram Reels & Video Showcase',
       fields: {
+        connectInstagram: {
+          type: 'custom',
+          render: () => <InstagramConnectField />,
+        },
         heading: { type: 'text', label: 'Section Heading' },
         subheading: { type: 'text', label: 'Subheading' },
+        cardFormat: {
+          type: 'select',
+          label: 'Card Aspect Ratio (Reels / Posts / Square)',
+          options: [
+            { label: 'Reels / Shorts (9:15 Vertical)', value: 'reels' },
+            { label: 'Instagram Posts (4:5 Portrait)', value: 'posts' },
+            { label: 'Square Feed (1:1)', value: 'square' },
+          ],
+        },
         ctaText: { type: 'text', label: 'Bottom Instagram Button Label' },
         instagramUrl: { type: 'text', label: 'Instagram Profile URL' },
         items: {
           type: 'array',
-          label: 'Reels / Video Cards',
-          getItemSummary: (item: any, idx?: number) => item?.title || `Reel ${(idx ?? 0) + 1}`,
+          label: 'Reels, Posts & Shorts Cards',
+          getItemSummary: (item: any, idx?: number) => {
+            const tag = item?.postType ? `[${String(item.postType).toUpperCase()}] ` : ''
+            return `${tag}${item?.title || `Item ${(idx ?? 0) + 1}`}`
+          },
           defaultItemProps: {
             title: 'New Reel Showcase',
+            postType: 'reel',
             image: '/images/categories/cat-premium-jewellery.jpg',
             reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
             videoUrl: '',
           },
           arrayFields: {
-            title: { type: 'text', label: 'Reel Title' },
+            postType: {
+              type: 'select',
+              label: 'Content Type (Reel / Short / Post / Video / Carousel)',
+              options: [
+                { label: 'Instagram Reel', value: 'reel' },
+                { label: 'YouTube Short', value: 'short' },
+                { label: 'Instagram Post (Photo)', value: 'post' },
+                { label: 'Factory Video (MP4)', value: 'video' },
+                { label: 'Carousel Post', value: 'carousel' },
+              ],
+            },
+            title: { type: 'text', label: 'Card Title' },
             image: {
               type: 'custom',
               render: ({ value, onChange }) => (
                 <ImageUploadField label="Cover / Poster Image" value={value} onChange={onChange} />
               ),
             },
-            reelUrl: { type: 'text', label: 'Instagram Reel URL (opens if no MP4 set)' },
+            reelUrl: { type: 'text', label: 'Instagram Reel / Post / YouTube Short URL' },
             videoUrl: { type: 'text', label: 'Direct MP4 Video URL (optional, plays inline)' },
           },
         },
@@ -521,14 +556,16 @@ export const puckConfig: Config<ComponentProps> = {
       defaultProps: {
         heading: 'Trending Wholesale',
         subheading: 'Factory Finished Reels & Craftsmanship',
+        cardFormat: 'reels',
         ctaText: 'Follow @shreeshyambabajewellers →',
         instagramUrl: 'https://www.instagram.com/shreeshyambabajewellers/',
         items: DEFAULT_GALLERY_ITEMS,
       },
-      render: ({ heading, subheading, ctaText, instagramUrl, items }) => (
+      render: ({ heading, subheading, cardFormat, ctaText, instagramUrl, items }) => (
         <GallerySection
           heading={heading}
           subheading={subheading}
+          cardFormat={cardFormat}
           ctaText={ctaText}
           instagramUrl={instagramUrl}
           items={items}

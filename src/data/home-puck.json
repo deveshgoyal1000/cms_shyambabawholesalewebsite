@@ -165,23 +165,27 @@
         "id": "gallery-block",
         "heading": "Trending Wholesale",
         "subheading": "Factory Finished Reels & Craftsmanship",
+        "cardFormat": "reels",
         "ctaText": "Follow @shreeshyambabajewellers →",
         "instagramUrl": "https://www.instagram.com/shreeshyambabajewellers/",
         "items": [
           {
             "title": "Bridal Kundan Choker Sets",
+            "postType": "reel",
             "image": "/images/categories/cat-premium-jewellery.jpg",
             "reelUrl": "https://www.instagram.com/shreeshyambabajewellers/reels/",
             "videoUrl": ""
           },
           {
             "title": "Jaipur Rajwadi Craftsmanship",
+            "postType": "reel",
             "image": "/images/categories/cat-rajwadi.jpg",
             "reelUrl": "https://www.instagram.com/shreeshyambabajewellers/reels/",
             "videoUrl": ""
           },
           {
             "title": "Signature Kundan Chandbalis",
+            "postType": "reel",
             "image": "/images/categories/cat-kundan.jpg",
             "reelUrl": "https://www.instagram.com/shreeshyambabajewellers/reels/",
             "videoUrl": ""
