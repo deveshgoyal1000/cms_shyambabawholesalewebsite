@@ -621,6 +621,14 @@ export default function EditorPage() {
           /* VIEW C: Home Page Visual Editor (Puck) */
           <div className="w-full h-full min-h-0 overflow-hidden relative">
             <style dangerouslySetInnerHTML={{ __html: `
+              div.Puck,
+              div[class*="_Puck_"],
+              div[class*="_PuckLayout_"] {
+                height: 100% !important;
+                max-height: 100% !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+              }
               div[class*="_PuckLayout-inner"] {
                 height: 100% !important;
                 max-height: 100% !important;
@@ -628,17 +636,12 @@ export default function EditorPage() {
                 grid-template-rows: min-content minmax(0, 1fr) !important;
                 overflow: hidden !important;
               }
-              div[class*="_Puck_"] {
-                height: 100% !important;
-                max-height: 100% !important;
-                min-height: 0 !important;
-                overflow: hidden !important;
-              }
               div[class*="_Sidebar_"] {
                 height: 100% !important;
                 max-height: 100% !important;
                 min-height: 0 !important;
                 overflow-y: auto !important;
+                overflow-x: hidden !important;
                 overscroll-behavior: contain !important;
               }
               div[class*="_Sidebar--left"] {

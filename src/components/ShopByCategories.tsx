@@ -17,7 +17,7 @@ export const DEFAULT_CATEGORIES: CategoryItem[] = [
     image: '/images/categories/cat-premium-jewellery.jpg',
   },
   {
-    title: 'NORMAL - AFFORDABLE NECKLACE',
+    title: 'NORMAL AFFORDABLE NECKLACE',
     slug: 'normal-jewellery',
     image: '/images/categories/cat-normal-jewellery.jpg',
   },
@@ -142,9 +142,18 @@ export default function ShopByCategories({
                     <div className="flex-1 px-2.5 py-2.5 sm:px-5 sm:py-4 bg-white border-t-2 border-[#D4C7B4] flex flex-col justify-between items-center gap-1.5">
                       <h3
                         style={{ fontFamily: 'Georgia, serif' }}
-                        className="text-[#121212] font-bold text-[13px] sm:text-[17px] md:text-[19px] leading-snug tracking-wide text-center my-auto"
+                        className="text-[#121212] font-bold text-[13px] sm:text-[17px] md:text-[19px] leading-snug tracking-wide text-center my-auto whitespace-pre-line"
                       >
-                        {cat.title || 'Category'}
+                        {(() => {
+                          const raw = (cat.title || 'Category').trim()
+                          if (/^normal\s*-?\s*affordable\s+necklace$/i.test(raw)) {
+                            return 'NORMAL\nAFFORDABLE\nNECKLACE'
+                          }
+                          if (/^premium\s+necklace$/i.test(raw)) {
+                            return 'PREMIUM\nNECKLACE'
+                          }
+                          return raw
+                        })()}
                       </h3>
                       <div className="w-full pt-1.5 border-t border-[#EAE3D8] flex items-center justify-center shrink-0">
                         <span className="text-[18px] sm:text-[20px] font-bold text-[#C9A84C] group-hover:text-[#9A7E2E] group-hover:translate-x-1 transition-all duration-200 leading-none">
