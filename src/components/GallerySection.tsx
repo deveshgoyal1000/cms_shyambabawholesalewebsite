@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import {
   Play,
   Pause,
@@ -29,25 +29,25 @@ export interface GalleryReelItem {
 
 export const DEFAULT_GALLERY_ITEMS: GalleryReelItem[] = [
   {
-    title: 'Bridal Kundan Choker Sets',
+    title: 'Bridal Nath, Tikka & Ear-Chain',
     postType: 'reel',
-    image: '/images/categories/cat-premium-jewellery.jpg',
+    image: '',
     reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
-    videoUrl: '',
+    videoUrl: '/videos/reel-1.mp4',
   },
   {
-    title: 'Jaipur Rajwadi Craftsmanship',
+    title: 'Traditional Heritage Sets',
     postType: 'reel',
-    image: '/images/categories/cat-rajwadi.jpg',
+    image: '',
     reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
-    videoUrl: '',
+    videoUrl: '/videos/reel-2.mp4',
   },
   {
-    title: 'Signature Kundan Chandbalis',
+    title: 'Artisan Kundan & Haathphool',
     postType: 'reel',
-    image: '/images/categories/cat-kundan.jpg',
+    image: '',
     reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
-    videoUrl: '',
+    videoUrl: '/videos/reel-3.mp4',
   },
 ]
 
@@ -127,7 +127,7 @@ function ReelVideoCard({
   cardFormat: GalleryCardFormat
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [isPlaying, setIsPlaying] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(true)
   const [isMuted, setIsMuted] = useState(true)
   const [playingYt, setPlayingYt] = useState(false)
 
@@ -146,6 +146,13 @@ function ReelVideoCard({
       : cardFormat === 'square'
       ? 'aspect-square'
       : 'aspect-[9/15]'
+
+  useEffect(() => {
+    const vid = videoRef.current
+    if (!hasMp4 || !vid) return
+    vid.muted = true
+    vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+  }, [hasMp4, item.videoUrl])
 
   const togglePlay = (e: React.MouseEvent) => {
     if (hasMp4 && videoRef.current) {
@@ -194,10 +201,14 @@ function ReelVideoCard({
         <video
           ref={videoRef}
           src={item.videoUrl}
-          poster={item.image || '/images/categories/cat-premium-jewellery.jpg'}
+          poster={item.image || undefined}
+          autoPlay
           playsInline
           loop
           muted={isMuted}
+          preload="auto"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
           onEnded={() => setIsPlaying(false)}
           className="w-full h-full object-cover"
         />

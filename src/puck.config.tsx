@@ -525,9 +525,9 @@ export const puckConfig: Config<ComponentProps> = {
           defaultItemProps: {
             title: 'New Reel Showcase',
             postType: 'reel',
-            image: '/images/categories/cat-premium-jewellery.jpg',
+            image: '',
             reelUrl: 'https://www.instagram.com/shreeshyambabajewellers/reels/',
-            videoUrl: '',
+            videoUrl: '/videos/reel-1.mp4',
           },
           arrayFields: {
             postType: {
@@ -631,7 +631,7 @@ export const puckConfig: Config<ComponentProps> = {
       defaultProps: {
         heading: 'Worldwide Express Cargo Delivery',
         subheading: 'Delivering Premium Jewellery to Your Country',
-        buttonText: 'MORE We Ship to 50+ Countries Worldwide →',
+        buttonText: 'We Ship to 50+ Countries Worldwide →',
         buttonLink: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.',
         countries: DEFAULT_COUNTRIES,
       },

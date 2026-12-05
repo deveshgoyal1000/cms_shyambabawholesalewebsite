@@ -56,7 +56,7 @@ export interface InternationalWholesaleProps {
 export default function InternationalWholesale({
   heading = 'We Serve Retailers Worldwide',
   subheading = 'Delivering Premium Jewellery to Your Country',
-  buttonText = 'MORE We Ship to 50+ Countries Worldwide →',
+  buttonText = 'We Ship to 50+ Countries Worldwide →',
   buttonLink = 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.',
   countries = DEFAULT_COUNTRIES,
 }: InternationalWholesaleProps = {}) {
@@ -142,7 +142,7 @@ export default function InternationalWholesale({
             style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             <Plane className="w-5 h-5 text-white shrink-0" />
-            <span>{(buttonText || 'MORE We Ship to 50+ Countries Worldwide →').replace(/^✈\s*/, '')}</span>
+            <span>{(buttonText || 'We Ship to 50+ Countries Worldwide →').replace(/^(?:✈\s*)?(?:MORE\s+)?/i, '')}</span>
           </a>
         </div>
       </div>

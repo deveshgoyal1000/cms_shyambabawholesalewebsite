@@ -95,7 +95,7 @@ const defaultHomeData: Data<ComponentProps> = {
         id: 'international-block',
         heading: 'Worldwide Express Cargo Delivery',
         subheading: 'Delivering Premium Jewellery to Your Country',
-        buttonText: 'MORE We Ship to 50+ Countries Worldwide →',
+        buttonText: 'We Ship to 50+ Countries Worldwide →',
         buttonLink: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.',
         countries: DEFAULT_COUNTRIES,
       },
@@ -600,7 +600,7 @@ export default function EditorPage() {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-hidden relative">
+      <main className="flex-1 min-h-0 overflow-hidden relative">
         {/* VIEW A: Country Page Live Editor */}
         {currentView === 'country' ? (
           <div className="w-full h-full">
@@ -619,20 +619,25 @@ export default function EditorPage() {
           </div>
         ) : (
           /* VIEW C: Home Page Visual Editor (Puck) */
-          <div className="w-full h-full relative">
+          <div className="w-full h-full min-h-0 overflow-hidden relative">
             <style dangerouslySetInnerHTML={{ __html: `
               div[class*="_PuckLayout-inner"] {
                 height: 100% !important;
                 max-height: 100% !important;
                 min-height: 0 !important;
+                grid-template-rows: min-content minmax(0, 1fr) !important;
+                overflow: hidden !important;
               }
               div[class*="_Puck_"] {
                 height: 100% !important;
                 max-height: 100% !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
               }
               div[class*="_Sidebar_"] {
                 height: 100% !important;
                 max-height: 100% !important;
+                min-height: 0 !important;
                 overflow-y: auto !important;
                 overscroll-behavior: contain !important;
               }
