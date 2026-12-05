@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useRef, useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, Volume2, VolumeX, ArrowUpRight, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Volume2, VolumeX, Play } from 'lucide-react'
 import ScrollReveal from '@/components/ScrollReveal'
 
 export interface InfluencerCollabItem {
@@ -79,10 +79,16 @@ function InfluencerCard({ item }: { item: InfluencerCollabItem }) {
   }
 
   return (
-    <div className="influencer-collab-card flex-shrink-0 w-[68vw] max-w-[270px] sm:w-[275px] md:w-auto snap-center bg-white rounded-[14px] p-3 sm:p-4 shadow-[0_6px_22px_rgba(36,27,28,0.06)] flex flex-col">
+    <div className="influencer-collab-card flex-shrink-0 w-[56vw] max-w-[245px] md:w-auto md:max-w-none snap-center bg-white rounded-[14px] p-2.5 sm:p-3.5 shadow-[0_6px_24px_rgba(36,27,28,0.07)]">
       <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[8px] bg-[#F5F5F5]">
         {hasMp4 ? (
-          <div onClick={togglePlay} className="w-full h-full cursor-pointer relative">
+          <a
+            href={item.reelUrl || 'https://www.instagram.com/shreeshyambabajewellers/reels/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full h-full block relative group"
+            aria-label={item.creatorName || 'Watch Influencer Reel'}
+          >
             <video
               ref={videoRef}
               src={item.videoUrl}
@@ -104,13 +110,19 @@ function InfluencerCard({ item }: { item: InfluencerCollabItem }) {
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
             {!isPlaying && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+              <div
+                onClick={(e) => {
+                  e.preventDefault()
+                  togglePlay()
+                }}
+                className="absolute inset-0 flex items-center justify-center bg-black/20"
+              >
                 <div className="w-12 h-12 rounded-full bg-white/95 text-[#241B1C] flex items-center justify-center shadow-lg">
                   <Play className="w-5 h-5 fill-current ml-0.5" />
                 </div>
               </div>
             )}
-          </div>
+          </a>
         ) : igCode ? (
           <iframe
             src={`https://www.instagram.com/reel/${igCode}/embed/?cr=1&v=14`}
@@ -127,29 +139,6 @@ function InfluencerCard({ item }: { item: InfluencerCollabItem }) {
           </div>
         )}
       </div>
-
-      {/* Clean Creator Footer below video inside card */}
-      <a
-        href={item.reelUrl || 'https://www.instagram.com/shreeshyambabajewellers/reels/'}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-2.5 pt-2 border-t border-[#F3ECE6] flex items-center justify-between gap-2 group"
-      >
-        <div className="min-w-0 text-left">
-          <p
-            style={{ fontFamily: 'Georgia, serif' }}
-            className="text-[13.5px] sm:text-[14.5px] font-normal text-[#241B1C] truncate group-hover:text-[#956025] transition-colors"
-          >
-            {item.creatorName || 'Influencer Collaboration'}
-          </p>
-          {item.caption && (
-            <p className="text-[11px] text-[#6B5E5B] truncate">{item.caption}</p>
-          )}
-        </div>
-        <span className="shrink-0 w-7 h-7 rounded-full bg-[#FFF1F1] text-[#956025] flex items-center justify-center group-hover:bg-[#956025] group-hover:text-white transition-colors">
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </span>
-      </a>
     </div>
   )
 }
@@ -181,57 +170,57 @@ export default function InfluencerCollaborations({
   return (
     <section
       id="influencer-collaborations"
-      className="w-full py-10 md:py-16 bg-[#FFF1F1] overflow-hidden"
+      className="w-full py-9 md:py-16 bg-[#FFF1F1] overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Clean Compact Luxury Heading */}
+      {/* Heading inside padded container */}
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
         <ScrollReveal direction="up" distance={16} duration={650}>
-          <div className="text-left mb-4 sm:mb-6">
+          <div className="text-left mb-5 sm:mb-7">
             <h2
               style={{
                 fontFamily:
                   '"Plus Jakarta Sans", "Assistant", -apple-system, BlinkMacSystemFont, sans-serif',
               }}
-              className="text-[16px] sm:text-[20px] md:text-[22px] font-semibold tracking-[0.14em] uppercase leading-snug text-[#956025]"
+              className="text-[14px] sm:text-[18px] md:text-[20px] font-semibold tracking-[0.14em] uppercase leading-snug text-[#956025]"
             >
               {heading || eyebrow || 'INFLUENCER COLLABORATIONS'}
             </h2>
           </div>
         </ScrollReveal>
+      </div>
 
-        {/* Carousel with Floating Circular White Arrows */}
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => scrollToIdx(activeIdx - 1)}
-            aria-label="Previous collaboration reel"
-            className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-[#4C4445] shadow-[0_5px_18px_rgba(0,0,0,0.12)] hover:scale-105 transition-transform absolute left-1 sm:-left-5 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+      {/* Carousel with left blush space on mobile matching Kaushalya reference */}
+      <div className="max-w-6xl mx-auto md:px-6 lg:px-8 relative">
+        <button
+          type="button"
+          onClick={() => scrollToIdx(activeIdx - 1)}
+          aria-label="Previous collaboration reel"
+          className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-[#4C4445] shadow-[0_5px_18px_rgba(0,0,0,0.12)] hover:scale-105 transition-transform absolute left-3 md:-left-4 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
 
-          <div
-            ref={carouselRef}
-            className="flex md:grid md:grid-cols-3 gap-3 sm:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden"
-            style={{ scrollbarWidth: 'none' }}
-          >
-            {displayItems.map((item, idx) => (
-              <InfluencerCard
-                key={`${item.reelUrl || item.creatorName}-${idx}`}
-                item={item}
-              />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => scrollToIdx(activeIdx + 1)}
-            aria-label="Next collaboration reel"
-            className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-[#4C4445] shadow-[0_5px_18px_rgba(0,0,0,0.12)] hover:scale-105 transition-transform absolute right-1 sm:-right-5 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+        <div
+          ref={carouselRef}
+          className="flex md:grid md:grid-cols-3 gap-4 sm:gap-5 pl-[17vw] pr-[17vw] md:px-0 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {displayItems.map((item, idx) => (
+            <InfluencerCard
+              key={`${item.reelUrl || item.creatorName}-${idx}`}
+              item={item}
+            />
+          ))}
         </div>
+
+        <button
+          type="button"
+          onClick={() => scrollToIdx(activeIdx + 1)}
+          aria-label="Next collaboration reel"
+          className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-[#4C4445] shadow-[0_5px_18px_rgba(0,0,0,0.12)] hover:scale-105 transition-transform absolute right-3 md:-right-4 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
       </div>
     </section>
   )
