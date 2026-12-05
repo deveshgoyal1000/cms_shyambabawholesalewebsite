@@ -854,11 +854,11 @@ export const puckConfig: Config<ComponentProps> = {
       ),
     },
 
-    // 9b. Collaboration with Influencers (Kaushalya-style video carousel)
+    // 9b. Influencer Collaborations (Kaushalya-style video carousel)
     InfluencerCollaborationsBlock: {
-      label: '9b. Collaboration with Influencers',
+      label: '9b. Influencer Collaborations',
       fields: {
-        eyebrow: { type: 'text', label: 'Eyebrow Label (e.g. INFLUENCER COLLABORATIONS)' },
+        eyebrow: { type: 'text', label: 'Optional Eyebrow (leave empty for heading only)' },
         heading: { type: 'text', label: 'Section Heading' },
         items: {
           type: 'array',
@@ -890,8 +890,8 @@ export const puckConfig: Config<ComponentProps> = {
         },
       },
       defaultProps: {
-        eyebrow: 'INFLUENCER COLLABORATIONS',
-        heading: 'Collaboration with Influencers',
+        eyebrow: '',
+        heading: 'INFLUENCER COLLABORATIONS',
         items: DEFAULT_INFLUENCER_COLLABS,
       },
       render: ({ eyebrow, heading, items }) => (

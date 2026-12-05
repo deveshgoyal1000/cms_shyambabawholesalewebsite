@@ -318,8 +318,8 @@
       "type": "InfluencerCollaborationsBlock",
       "props": {
         "id": "influencer-collab-block",
-        "eyebrow": "INFLUENCER COLLABORATIONS",
-        "heading": "Collaboration with Influencers",
+        "eyebrow": "",
+        "heading": "INFLUENCER COLLABORATIONS",
         "items": [
           {
             "creatorName": "Anisha Jain · Jaipur Creator",

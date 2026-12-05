@@ -143,8 +143,8 @@ const defaultHomeData: Data<ComponentProps> = {
       type: 'InfluencerCollaborationsBlock',
       props: {
         id: 'influencer-collab-block',
-        eyebrow: 'INFLUENCER COLLABORATIONS',
-        heading: 'Collaboration with Influencers',
+        eyebrow: '',
+        heading: 'INFLUENCER COLLABORATIONS',
         items: DEFAULT_INFLUENCER_COLLABS,
       },
     },

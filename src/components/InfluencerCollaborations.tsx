@@ -155,8 +155,8 @@ function InfluencerCard({ item }: { item: InfluencerCollabItem }) {
 }
 
 export default function InfluencerCollaborations({
-  eyebrow = 'INFLUENCER COLLABORATIONS',
-  heading = 'Collaboration with Influencers',
+  eyebrow = '',
+  heading = 'INFLUENCER COLLABORATIONS',
   items = DEFAULT_INFLUENCER_COLLABS,
 }: InfluencerCollaborationsProps = {}) {
   const carouselRef = useRef<HTMLDivElement>(null)
@@ -184,23 +184,25 @@ export default function InfluencerCollaborations({
       className="w-full py-10 md:py-16 bg-[#FFF1F1] overflow-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Kaushalya-style Editorial Eyebrow + Serif Heading */}
+        {/* Kaushalya-style Large Editorial Heading */}
         <ScrollReveal direction="up" distance={16} duration={650}>
           <div className="text-left mb-6 sm:mb-8">
-            <p
-              style={{
-                fontFamily:
-                  'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-              }}
-              className="text-[11px] sm:text-[12px] font-semibold tracking-[2px] uppercase text-[#956025] leading-tight mb-1.5"
-            >
-              {eyebrow || 'INFLUENCER COLLABORATIONS'}
-            </p>
+            {eyebrow && eyebrow.trim() !== '' && (
+              <p
+                style={{
+                  fontFamily:
+                    'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                }}
+                className="text-[11px] sm:text-[12px] font-semibold tracking-[2px] uppercase text-[#956025] leading-tight mb-1.5"
+              >
+                {eyebrow}
+              </p>
+            )}
             <h2
               style={{ fontFamily: 'Georgia, serif' }}
-              className="text-[28px] sm:text-[36px] md:text-[42px] font-normal leading-[1.15] text-[#241B1C]"
+              className="text-[26px] sm:text-[36px] md:text-[42px] font-normal leading-[1.15] tracking-[0.03em] text-[#241B1C]"
             >
-              {heading || 'Collaboration with Influencers'}
+              {heading || 'INFLUENCER COLLABORATIONS'}
             </h2>
           </div>
         </ScrollReveal>
