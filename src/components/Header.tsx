@@ -194,10 +194,9 @@ export default function Header({
               {tagline !== '' && (
                 <span
                   style={{
-                    fontFamily:
-                      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                    fontFamily: 'Georgia, "Times New Roman", serif',
                   }}
-                  className="text-[12.5px] sm:text-[14px] md:text-[15px] font-semibold tracking-wide text-[#111111] leading-[1.3] mt-1.5 block text-center whitespace-pre-line"
+                  className="text-[12.5px] sm:text-[14px] md:text-[15px] font-normal tracking-[0.04em] text-[#111111] leading-[1.35] mt-1.5 block text-center whitespace-pre-line"
                 >
                   {(tagline || "We Don't Source\nWe Are Manufacture").replace(/\s*·\s*/g, '\n')}
                 </span>
