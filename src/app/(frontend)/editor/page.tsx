@@ -10,6 +10,7 @@ import { DEFAULT_GALLERY_ITEMS } from '@/components/GallerySection'
 import { DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import { DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
 import { DEFAULT_INFLUENCER_COLLABS } from '@/components/InfluencerCollaborations'
+import { DEFAULT_HERO_VIDEO_URL } from '@/components/HeroBanner'
 import CollectionPageEditor from '@/components/cms/CollectionPageEditor'
 import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
@@ -56,6 +57,7 @@ const defaultHomeData: Data<ComponentProps> = {
         button2Text: 'View Catalog',
         bgImageMobile: '/images/hero/hero-mobile-graphic-banner.webp',
         bgImageDesktop: '/images/hero/hero-desktop-krishaz.png',
+        videoUrl: DEFAULT_HERO_VIDEO_URL,
       },
     },
     {
