@@ -16,19 +16,19 @@ export const DEFAULT_INFLUENCER_COLLABS: InfluencerCollabItem[] = [
     creatorName: 'Anisha Jain · Jaipur Creator',
     caption: 'Factory Jewellery Showcase',
     reelUrl: 'https://www.instagram.com/reel/C42d9kmtRJ8/?evlk=c2p1dWFydjNpeDB2',
-    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/collab-1.mp4',
+    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-1.mp4',
   },
   {
     creatorName: 'Shyam Baba Wholesale',
     caption: 'Direct Manufacturing Collection',
     reelUrl: 'https://www.instagram.com/reel/Deb_2Qvzf-V/?lqvp=ZGR4dmlmYnc3d21q',
-    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/collab-2.mp4',
+    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-2.mp4',
   },
   {
     creatorName: 'Anshika Vijay · Stylist',
     caption: 'Best Imitation Jewellery in Jaipur',
     reelUrl: 'https://www.instagram.com/reel/DC6lU02t--k/?lqvp=OW96NW9yNjFpYno=',
-    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/collab-3.mp4',
+    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-3.mp4',
   },
 ]
 
@@ -43,9 +43,16 @@ function extractInstagramCode(url: string): string | null {
   return m?.[1] ?? null
 }
 
-function InfluencerCard({ item }: { item: InfluencerCollabItem }) {
+function InfluencerCard({
+  item,
+  isMuted,
+  onToggleMute,
+}: {
+  item: InfluencerCollabItem
+  isMuted: boolean
+  onToggleMute: () => void
+}) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [isMuted, setIsMuted] = useState(true)
   const [isPlaying, setIsPlaying] = useState(true)
 
   const hasMp4 = Boolean(item.videoUrl && item.videoUrl.trim() !== '')
@@ -54,17 +61,30 @@ function InfluencerCard({ item }: { item: InfluencerCollabItem }) {
   useEffect(() => {
     const vid = videoRef.current
     if (!hasMp4 || !vid) return
-    vid.muted = true
-    vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
-  }, [hasMp4, item.videoUrl])
+    vid.muted = isMuted
+    if (vid.paused) {
+      vid.play().then(() => setIsPlaying(true)).catch(() => {
+        vid.muted = true
+        vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+      })
+    }
+  }, [hasMp4, item.videoUrl, isMuted])
 
   const toggleMute = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    if (!videoRef.current) return
-    const next = !isMuted
-    videoRef.current.muted = next
-    setIsMuted(next)
+    const vid = videoRef.current
+    const willUnmute = isMuted
+    if (vid) {
+      if (willUnmute) {
+        vid.currentTime = 0
+      }
+      vid.muted = !willUnmute
+      if (willUnmute || vid.paused) {
+        vid.play().then(() => setIsPlaying(true)).catch(() => {})
+      }
+    }
+    onToggleMute()
   }
 
   const togglePlay = () => {
@@ -105,9 +125,19 @@ function InfluencerCard({ item }: { item: InfluencerCollabItem }) {
               type="button"
               onClick={toggleMute}
               aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-              className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center border border-white/15 hover:bg-black/70 transition-colors cursor-pointer"
+              className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold border border-white/20 shadow-md hover:bg-black/75 transition-colors cursor-pointer"
             >
-              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              {isMuted ? (
+                <>
+                  <VolumeX className="w-3.5 h-3.5" />
+                  <span>Sound</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3.5 h-3.5 text-[#C9A84C]" />
+                  <span>Sound On</span>
+                </>
+              )}
             </button>
             {!isPlaying && (
               <div
@@ -150,6 +180,7 @@ export default function InfluencerCollaborations({
 }: InfluencerCollaborationsProps = {}) {
   const carouselRef = useRef<HTMLDivElement>(null)
   const [activeIdx, setActiveIdx] = useState(0)
+  const [unmutedIdx, setUnmutedIdx] = useState<number | null>(null)
 
   const displayItems = items && items.length > 0 ? items : DEFAULT_INFLUENCER_COLLABS
 
@@ -209,6 +240,8 @@ export default function InfluencerCollaborations({
             <InfluencerCard
               key={`${item.reelUrl || item.creatorName}-${idx}`}
               item={item}
+              isMuted={unmutedIdx !== idx}
+              onToggleMute={() => setUnmutedIdx((prev) => (prev === idx ? null : idx))}
             />
           ))}
         </div>
