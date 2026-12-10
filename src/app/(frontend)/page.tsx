@@ -7,6 +7,7 @@ import path from 'path'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
+import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import HeroBanner from '@/components/HeroBanner'
 import ShopByCategories from '@/components/ShopByCategories'
@@ -181,7 +182,10 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-cream text-charcoal">
-      {/* 1. Header & Main Nav */}
+      {/* 1. Top Highlighted Announcement Banner */}
+      <AnnouncementBar />
+
+      {/* 2. Header & Main Nav */}
       <Header />
 
       {/* Main Content Area matching krishazwholesale */}

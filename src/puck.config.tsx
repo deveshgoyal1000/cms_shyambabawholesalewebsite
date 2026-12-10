@@ -155,13 +155,13 @@ export const puckConfig: Config<ComponentProps> = {
     AnnouncementBarBlock: {
       label: '1. Top Announcement Bar',
       fields: {
-        highlight: { type: 'text', label: 'Highlight Text' },
-        subtext: { type: 'text', label: 'Subtext' },
+        highlight: { type: 'text', label: 'Primary Line (e.g. We Don\'t Source)' },
+        subtext: { type: 'text', label: 'Highlighted Badge Text (e.g. We Are Manufacture)' },
         phoneNumber: { type: 'text', label: 'Phone / WhatsApp' },
       },
       defaultProps: {
-        highlight: 'Low MOV ₹3,000 / $50',
-        subtext: 'Direct Jaipur Manufacturer Wholesale Pricing',
+        highlight: "We Don't Source",
+        subtext: 'We Are Manufacture',
         phoneNumber: '+91 96808 65791',
       },
       render: ({ highlight, subtext, phoneNumber }) => (
@@ -178,7 +178,7 @@ export const puckConfig: Config<ComponentProps> = {
       },
       defaultProps: {
         brandName: 'ShyamBabaWholesale',
-        tagline: "We Don't Source\nWe Are Manufacture",
+        tagline: '',
       },
       render: ({ brandName, tagline }) => <Header brandName={brandName} tagline={tagline} />,
     },

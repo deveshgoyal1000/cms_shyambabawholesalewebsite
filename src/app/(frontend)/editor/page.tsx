@@ -34,11 +34,20 @@ import {
 const defaultHomeData: Data<ComponentProps> = {
   content: [
     {
+      type: 'AnnouncementBarBlock',
+      props: {
+        id: 'announcement-block',
+        highlight: "We Don't Source",
+        subtext: 'We Are Manufacture',
+        phoneNumber: '+91 96808 65791',
+      },
+    },
+    {
       type: 'HeaderBlock',
       props: {
         id: 'header-block',
         brandName: 'ShyamBabaWholesale',
-        tagline: "We Don't Source\nWe Are Manufacture",
+        tagline: '',
       },
     },
     {
