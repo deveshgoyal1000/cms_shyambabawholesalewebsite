@@ -132,8 +132,11 @@ export default function HeroBanner({
     const isDesktop = window.matchMedia('(min-width: 640px)').matches
     const activeVid = isDesktop ? desktopVideoRef.current : mobileVideoRef.current
     if (activeVid) {
+      if (!nextMuted) {
+        activeVid.currentTime = 0
+      }
       activeVid.muted = nextMuted
-      if (activeVid.paused) {
+      if (!nextMuted || activeVid.paused) {
         activeVid.play().then(() => setIsPlaying(true)).catch(() => {})
       }
     }
