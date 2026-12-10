@@ -239,7 +239,49 @@ export const puckConfig: Config<ComponentProps> = {
         bgImageDesktop: '/images/hero/hero-desktop-krishaz.png',
         videoUrl: DEFAULT_HERO_VIDEO_URL,
       },
-      render: (props) => <HeroBanner {...props} />,
+      render: ({
+        preheading,
+        headlineLine1,
+        headlineLine2,
+        subtitle,
+        point1,
+        point2,
+        point3,
+        point4,
+        point5,
+        point6,
+        point7,
+        point8,
+        noteText,
+        pointsTitle,
+        button1Text,
+        button2Text,
+        bgImageMobile,
+        bgImageDesktop,
+        videoUrl,
+      }) => (
+        <HeroBanner
+          preheading={preheading}
+          headlineLine1={headlineLine1}
+          headlineLine2={headlineLine2}
+          subtitle={subtitle}
+          point1={point1}
+          point2={point2}
+          point3={point3}
+          point4={point4}
+          point5={point5}
+          point6={point6}
+          point7={point7}
+          point8={point8}
+          noteText={noteText}
+          pointsTitle={pointsTitle}
+          button1Text={button1Text}
+          button2Text={button2Text}
+          bgImageMobile={bgImageMobile}
+          bgImageDesktop={bgImageDesktop}
+          videoUrl={videoUrl}
+        />
+      ),
     },
 
     // 3. Shop by Categories
