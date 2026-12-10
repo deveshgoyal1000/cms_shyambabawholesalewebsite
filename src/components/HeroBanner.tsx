@@ -204,24 +204,6 @@ export default function HeroBanner({
                 </span>
               </button>
             )}
-
-            {/* Compact bottom gradient + action pills so center video stays clear */}
-            <div className="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/85 via-black/45 to-transparent pt-12 pb-3.5 px-3.5 pointer-events-none">
-              <div className="grid grid-cols-2 gap-2.5 pointer-events-auto">
-                <a
-                  href="#categories"
-                  className="inline-flex items-center justify-center py-2.5 px-3 rounded-full bg-[#195799] hover:bg-[#124378] text-white font-bold text-[13px] tracking-wide shadow-lg active:scale-98 transition-all text-center"
-                >
-                  {button1Text || 'Shop Wholesale'}
-                </a>
-                <Link
-                  href="/collections/all"
-                  className="inline-flex items-center justify-center py-2.5 px-3 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-[13px] tracking-wide border border-white/85 backdrop-blur-xs active:scale-98 transition-all text-center"
-                >
-                  {button2Text || 'View Catalog'}
-                </Link>
-              </div>
-            </div>
           </div>
         </section>
       ) : (
