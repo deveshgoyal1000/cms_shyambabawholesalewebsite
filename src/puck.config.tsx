@@ -235,7 +235,7 @@ export const puckConfig: Config<ComponentProps> = {
         point4: '500+ Unique Designs',
         button1Text: 'Shop Wholesale',
         button2Text: 'View Catalog',
-        bgImageMobile: '/images/hero/hero-mobile-artisan.webp',
+        bgImageMobile: '',
         bgImageDesktop: '/images/hero/hero-desktop-krishaz.png',
         videoUrl: DEFAULT_HERO_VIDEO_URL,
       },

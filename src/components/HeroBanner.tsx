@@ -56,7 +56,7 @@ export default function HeroBanner({
   noteText = '🚫 Note : EXCEPT (PHOTO BASED RESELLERS) are not allowed.',
   button1Text = 'Shop Wholesale',
   button2Text = 'View Catalog',
-  bgImageMobile = '/images/hero/hero-mobile-graphic-banner.webp',
+  bgImageMobile = '',
   bgImageDesktop = '/images/hero/hero-desktop-krishaz.png',
   videoUrl = DEFAULT_HERO_VIDEO_URL,
 }: HeroBannerProps = {}) {
@@ -66,9 +66,8 @@ export default function HeroBanner({
   const [isMuted, setIsMuted] = useState(true)
   const [isPlaying, setIsPlaying] = useState(true)
 
-  const activeVideoUrl =
-    videoUrl !== undefined ? videoUrl.trim() : DEFAULT_HERO_VIDEO_URL
-  const hasVideo = Boolean(activeVideoUrl)
+  const activeVideoUrl = (videoUrl || '').trim() || DEFAULT_HERO_VIDEO_URL
+  const hasVideo = true
 
   const rawPoints = [
     point1,
@@ -156,82 +155,57 @@ export default function HeroBanner({
 
   return (
     <>
-      {/* 1. MOBILE HERO */}
-      {hasVideo ? (
-        <section className="relative w-full block sm:hidden bg-[#0A0808] select-none overflow-hidden">
-          <div className="relative w-full max-w-[500px] mx-auto aspect-[9/16] bg-black">
-            <video
-              ref={mobileVideoRef}
-              src={activeVideoUrl}
-              poster={bgImageMobile || undefined}
-              autoPlay
-              muted={isMuted}
-              loop
-              playsInline
-              preload="auto"
-              onClick={togglePlay}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              className="w-full h-full object-cover block cursor-pointer"
-            />
+      {/* 1. MOBILE HERO (Video Only — no poster flash) */}
+      <section className="relative w-full block sm:hidden bg-[#0A0808] select-none overflow-hidden">
+        <div className="relative w-full max-w-[500px] mx-auto aspect-[9/16] bg-black">
+          <video
+            ref={mobileVideoRef}
+            src={activeVideoUrl}
+            autoPlay
+            muted={isMuted}
+            loop
+            playsInline
+            preload="auto"
+            onClick={togglePlay}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            className="w-full h-full object-cover block cursor-pointer"
+          />
 
-            {/* Top-right Sound On/Off button */}
+          {/* Top-right Sound On/Off button */}
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute hero video' : 'Mute hero video'}
+            className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold border border-white/20 shadow-md active:scale-95 transition-transform cursor-pointer"
+          >
+            {isMuted ? (
+              <>
+                <VolumeX className="w-3.5 h-3.5" />
+                <span>Sound</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="w-3.5 h-3.5 text-[#C9A84C]" />
+                <span>Sound On</span>
+              </>
+            )}
+          </button>
+
+          {!isPlaying && (
             <button
               type="button"
-              onClick={toggleMute}
-              aria-label={isMuted ? 'Unmute hero video' : 'Mute hero video'}
-              className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold border border-white/20 shadow-md active:scale-95 transition-transform cursor-pointer"
+              onClick={togglePlay}
+              aria-label="Play hero video"
+              className="absolute inset-0 z-10 flex items-center justify-center bg-black/25"
             >
-              {isMuted ? (
-                <>
-                  <VolumeX className="w-3.5 h-3.5" />
-                  <span>Sound</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-3.5 h-3.5 text-[#C9A84C]" />
-                  <span>Sound On</span>
-                </>
-              )}
+              <span className="w-14 h-14 rounded-full bg-white/95 text-[#121212] flex items-center justify-center shadow-xl">
+                <Play className="w-6 h-6 fill-current ml-0.5" />
+              </span>
             </button>
-
-            {!isPlaying && (
-              <button
-                type="button"
-                onClick={togglePlay}
-                aria-label="Play hero video"
-                className="absolute inset-0 z-10 flex items-center justify-center bg-black/25"
-              >
-                <span className="w-14 h-14 rounded-full bg-white/95 text-[#121212] flex items-center justify-center shadow-xl">
-                  <Play className="w-6 h-6 fill-current ml-0.5" />
-                </span>
-              </button>
-            )}
-          </div>
-        </section>
-      ) : (
-        <section className="relative w-full block sm:hidden bg-[#0A0808] select-none overflow-hidden">
-          <div className="relative w-full max-w-[500px] mx-auto">
-            <img
-              src={bgImageMobile || '/images/hero/hero-mobile-graphic-banner.webp'}
-              alt="Jaipur's Biggest Artificial Jewellery Manufacturer & Wholesaler"
-              className="w-full h-auto block select-none"
-              loading="eager"
-              fetchPriority="high"
-            />
-            <Link
-              href="/collections/all"
-              aria-label="View Catalog"
-              className="absolute left-[12%] top-[78.1%] w-[76%] h-[9.8%] rounded-full cursor-pointer z-10 active:opacity-80"
-            />
-            <a
-              href="#faq"
-              aria-label="Terms & Conditions"
-              className="absolute left-[26%] top-[89.5%] w-[48%] h-[5%] rounded-full cursor-pointer z-10 active:opacity-80"
-            />
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
 
       {/* 2. DESKTOP HERO */}
       <section className="relative min-h-[680px] hidden sm:flex items-center text-white overflow-hidden select-none bg-[#0A0808]">
@@ -331,7 +305,6 @@ export default function HeroBanner({
                   <video
                     ref={desktopVideoRef}
                     src={activeVideoUrl}
-                    poster={bgImageMobile || undefined}
                     autoPlay
                     muted={isMuted}
                     loop
