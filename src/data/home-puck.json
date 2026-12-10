@@ -332,16 +332,16 @@
         "heading": "INFLUENCER COLLABORATIONS",
         "items": [
           {
-            "creatorName": "Anisha Jain · Jaipur Creator",
-            "caption": "Factory Jewellery Showcase",
-            "reelUrl": "https://www.instagram.com/reel/C42d9kmtRJ8/?evlk=c2p1dWFydjNpeDB2",
-            "videoUrl": "https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-1.mp4"
-          },
-          {
             "creatorName": "Shyam Baba Wholesale",
             "caption": "Direct Manufacturing Collection",
             "reelUrl": "https://www.instagram.com/reel/Deb_2Qvzf-V/?lqvp=ZGR4dmlmYnc3d21q",
             "videoUrl": "https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-2.mp4"
+          },
+          {
+            "creatorName": "Anisha Jain · Jaipur Creator",
+            "caption": "Factory Jewellery Showcase",
+            "reelUrl": "https://www.instagram.com/reel/C42d9kmtRJ8/?evlk=c2p1dWFydjNpeDB2",
+            "videoUrl": "https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-1.mp4"
           },
           {
             "creatorName": "Anshika Vijay · Stylist",
