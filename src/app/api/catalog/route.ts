@@ -49,6 +49,7 @@ async function saveCatalogData(data: any) {
         access: 'public',
         addRandomSuffix: false,
         allowOverwrite: true,
+        cacheControlMaxAge: 0,
       })
     } catch (blobErr) {
       console.error('Error saving catalog to Vercel Blob:', blobErr)

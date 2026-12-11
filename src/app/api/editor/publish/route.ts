@@ -23,9 +23,13 @@ export async function POST(request: NextRequest) {
 
     if (puckData) {
       const jsonString = JSON.stringify(puckData, null, 2)
-      // Save locally to src/data/home-puck.json
-      await mkdir(path.dirname(localPuckPath), { recursive: true })
-      await writeFile(localPuckPath, jsonString, 'utf-8')
+      // Save locally to src/data/home-puck.json when filesystem is writable (local dev)
+      try {
+        await mkdir(path.dirname(localPuckPath), { recursive: true })
+        await writeFile(localPuckPath, jsonString, 'utf-8')
+      } catch {
+        // Read-only filesystem in Vercel serverless environment
+      }
     }
 
     if (target === 'staging') {

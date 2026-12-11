@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
           access: 'public',
           addRandomSuffix: false,
           allowOverwrite: true,
+          cacheControlMaxAge: 0,
         })
       } catch (blobErr: any) {
         console.error('Error saving to Vercel Blob:', blobErr)

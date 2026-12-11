@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { put, list } from '@vercel/blob'
 import { readFile, writeFile } from 'fs/promises'
 import path from 'path'
 
@@ -12,10 +13,22 @@ export async function POST(request: NextRequest) {
     }
 
     const catalogPath = path.join(process.cwd(), 'src', 'data', 'catalog.json')
-    const catalogRaw = await readFile(catalogPath, 'utf8')
-    const catalog = JSON.parse(catalogRaw)
+    let catalog: any[] | null = null
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        const { blobs } = await list({ prefix: 'catalog.json' })
+        if (blobs.length > 0) {
+          const r = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' })
+          if (r.ok) catalog = await r.json()
+        }
+      } catch {}
+    }
+    if (!catalog) {
+      const catalogRaw = await readFile(catalogPath, 'utf8')
+      catalog = JSON.parse(catalogRaw)
+    }
 
-    const category = catalog.find((c: any) => c.slug === categorySlug)
+    const category = catalog!.find((c: any) => c.slug === categorySlug)
     if (!category) {
       return NextResponse.json({ success: false, error: 'Category not found' }, { status: 404 })
     }
@@ -34,7 +47,20 @@ export async function POST(request: NextRequest) {
       if (coverImage !== undefined) category.coverImage = coverImage
     }
 
-    await writeFile(catalogPath, JSON.stringify(catalog, null, 2), 'utf8')
+    const jsonString = JSON.stringify(catalog, null, 2)
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        await put('catalog.json', jsonString, {
+          access: 'public',
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          cacheControlMaxAge: 0,
+        })
+      } catch {}
+    }
+    try {
+      await writeFile(catalogPath, jsonString, 'utf8')
+    } catch {}
 
     return NextResponse.json({
       success: true,

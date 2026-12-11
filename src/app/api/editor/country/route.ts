@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { put, list } from '@vercel/blob'
 import fs from 'fs'
 import path from 'path'
 import { getCountryBySlug, internationalCountries } from '@/data/internationalCountries'
@@ -45,11 +46,21 @@ export async function POST(request: NextRequest) {
     const normalized = slug.toLowerCase().trim()
     let currentOverrides: Record<string, any> = {}
 
-    if (fs.existsSync(overridesFilePath)) {
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        const { blobs } = await list({ prefix: 'countryOverrides.json' })
+        if (blobs.length > 0) {
+          const r = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' })
+          if (r.ok) currentOverrides = await r.json()
+        }
+      } catch {}
+    }
+
+    if (Object.keys(currentOverrides).length === 0 && fs.existsSync(overridesFilePath)) {
       try {
         const content = fs.readFileSync(overridesFilePath, 'utf-8')
         currentOverrides = JSON.parse(content)
-      } catch (e) {
+      } catch {
         currentOverrides = {}
       }
     }
@@ -59,7 +70,21 @@ export async function POST(request: NextRequest) {
       ...overrides,
     }
 
-    fs.writeFileSync(overridesFilePath, JSON.stringify(currentOverrides, null, 2), 'utf-8')
+    const jsonString = JSON.stringify(currentOverrides, null, 2)
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        await put('countryOverrides.json', jsonString, {
+          access: 'public',
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          cacheControlMaxAge: 0,
+        })
+      } catch {}
+    }
+
+    try {
+      fs.writeFileSync(overridesFilePath, jsonString, 'utf-8')
+    } catch {}
 
     return NextResponse.json({
       success: true,
