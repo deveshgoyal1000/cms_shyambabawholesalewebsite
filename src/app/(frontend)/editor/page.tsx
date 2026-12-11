@@ -708,6 +708,16 @@ export default function EditorPage() {
               config={puckConfig}
               data={data}
               onPublish={handlePuckPublish}
+              ui={{
+                viewports: {
+                  current: {
+                    width: 360,
+                    height: 'auto',
+                  },
+                  options: [],
+                  controlsVisible: true,
+                },
+              }}
               overrides={{
                 headerActions: PuckHeaderActions,
                 fields: PuckFieldsWrapper,
