@@ -585,10 +585,10 @@ export default function EditorPage() {
           <a
             href={
               currentView === 'country'
-                ? `/international/${activeCountrySlug}`
+                ? `https://shyambabawholesalewebsite.vercel.app/international/${activeCountrySlug}`
                 : currentView === 'collection'
-                ? `/collections/${activeCollectionSlug}`
-                : '/'
+                ? `https://shyambabawholesalewebsite.vercel.app/collections/${activeCollectionSlug}`
+                : 'https://shyambabawholesalewebsite.vercel.app/'
             }
             target="_blank"
             rel="noopener noreferrer"
