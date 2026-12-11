@@ -15,8 +15,6 @@ import JewelleryCollections from '@/components/JewelleryCollections'
 import GallerySection from '@/components/GallerySection'
 import InternationalWholesale from '@/components/InternationalWholesale'
 import ManufacturerComparison from '@/components/ManufacturerComparison'
-import FactoryStory from '@/components/FactoryStory'
-import VideoShoppingCTA from '@/components/VideoShoppingCTA'
 import InfluencerCollaborations from '@/components/InfluencerCollaborations'
 import Testimonials from '@/components/Testimonials'
 import FAQSection from '@/components/FAQSection'
@@ -205,14 +203,8 @@ export default async function HomePage() {
         {/* 6. We Serve Retailers Worldwide + Maroon Trust Bar */}
         <InternationalWholesale />
 
-        {/* 7. Comparison Table: Shyambaba vs Other Supplier + "Start Growing With Us" */}
+        {/* 7. Comparison Table: Shyambaba vs Other Supplier */}
         <ManufacturerComparison />
-
-        {/* 8. Book a Live Video Call Card */}
-        <VideoShoppingCTA />
-
-        {/* 9. Factory Story: We Don't Source. We Are Manufacture. */}
-        <FactoryStory />
 
         {/* 9b. Collaboration with Influencers */}
         <InfluencerCollaborations />

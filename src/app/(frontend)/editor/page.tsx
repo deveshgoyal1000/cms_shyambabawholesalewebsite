@@ -126,31 +126,6 @@ const defaultHomeData: Data<ComponentProps> = {
       },
     },
     {
-      type: 'FactoryStoryBlock',
-      props: {
-        id: 'factory-story-block',
-        headlineLine1: '',
-        headlineLine2: '',
-        description:
-          'From our manufacturing unit in Jaipur, every piece is designed, crafted and quality-checked by our skilled artisans.',
-        badge1: 'In-house Manufacturing',
-        badge2: 'Skilled Artisans',
-        badge3: '100% Quality Inspection',
-        buttonText: 'Visit Our Manufacturing Unit',
-        buttonLink: 'https://wa.me/919680865791?text=Hello%20Shyambaba%20Wholesale%2C%20I%20want%20to%20visit%20your%20Jaipur%20manufacturing%20unit.',
-      },
-    },
-    {
-      type: 'VideoShoppingCTABlock',
-      props: {
-        id: 'video-cta-block',
-        heading: 'Book a Live Video Call',
-        subheading: 'See products in real before ordering',
-        buttonText: 'Book Now →',
-        buttonLink: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20would%20like%20to%20Book%20a%20Live%20Video%20Call%20shopping%20session%20now.',
-      },
-    },
-    {
       type: 'InfluencerCollaborationsBlock',
       props: {
         id: 'influencer-collab-block',

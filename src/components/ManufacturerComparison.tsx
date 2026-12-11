@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import ScrollReveal from '@/components/ScrollReveal'
-import { Video } from 'lucide-react'
 
 export interface ComparisonRow {
   feature: string
@@ -253,42 +252,6 @@ export default function ManufacturerComparison({
             </tbody>
           </table>
         </div>
-
-        {/* Dual-Action Blue Pill Button Matching Theme */}
-        <ScrollReveal direction="up" distance={16} delay={200} duration={750}>
-          <div className="mt-6 sm:mt-8">
-            <div
-              className="w-full rounded-full bg-[#195799] hover:bg-[#134477] text-white shadow-[0_6px_22px_rgba(25,87,153,0.3)] transition-all duration-300 py-3 sm:py-3.5 px-3 sm:px-6 flex items-center justify-between text-center select-none"
-              style={{ WebkitTapHighlightColor: 'transparent' }}
-            >
-              {/* Left Action: Book Video Call */}
-              <a
-                href="https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20want%20to%20book%20a%20live%20video%20call%20for%20wholesale%20selection"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 sm:gap-2.5 font-bold text-[13px] xs:text-[14px] sm:text-[16px] text-white hover:text-white/90 active:scale-98 transition-all px-1"
-              >
-                <Video className="w-4.5 h-4.5 sm:w-5 sm:h-5 flex-shrink-0" />
-                <span className="text-white/40 font-light mx-0.5">|</span>
-                <span className="tracking-tight whitespace-nowrap">Book Video Call</span>
-              </a>
-
-              {/* Center Divider */}
-              <div className="h-6 w-[1px] bg-white/40 mx-1 flex-shrink-0" />
-
-              {/* Right Action: Growing With Us */}
-              <a
-                href="https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20want%20to%20partner%20with%20your%20factory%20for%20wholesale%20supply."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-1 sm:gap-1.5 font-bold text-[13px] xs:text-[14px] sm:text-[16px] text-white hover:text-white/90 active:scale-98 transition-all px-1"
-              >
-                <span className="tracking-tight whitespace-nowrap">Growing With Us</span>
-                <span className="text-[16px] sm:text-[18px] font-bold leading-none">&rarr;</span>
-              </a>
-            </div>
-          </div>
-        </ScrollReveal>
       </div>
     </section>
   )
