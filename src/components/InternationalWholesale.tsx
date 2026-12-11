@@ -54,7 +54,7 @@ export interface InternationalWholesaleProps {
 }
 
 export default function InternationalWholesale({
-  heading = 'We Serve Retailers Worldwide',
+  heading = 'SHIPPING WORLD WIDE',
   subheading = 'Delivering Premium Jewellery to Your Country',
   buttonText = 'We Ship to 50+ Countries Worldwide →',
   buttonLink = 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20am%20an%20international%20buyer%20and%20want%20to%20order%20wholesale%20jewellery%20with%20doorstep%20export%20to%20my%20country.',
@@ -71,7 +71,7 @@ export default function InternationalWholesale({
             style={{ fontFamily: 'Georgia, serif' }}
             className="text-[26px] sm:text-[34px] md:text-[42px] font-normal text-[#121212] tracking-[0.5px] leading-tight text-center"
           >
-            {heading || 'We Serve Retailers Worldwide'}
+            {heading || 'SHIPPING WORLD WIDE'}
           </h2>
 
           {/* Gold Accent Divider Bar matching Krishaz */}
