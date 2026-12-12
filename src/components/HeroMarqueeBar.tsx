@@ -8,6 +8,9 @@ import {
   Video,
   Sparkles,
   ShieldCheck,
+  FileText,
+  CreditCard,
+  ShoppingBag,
 } from 'lucide-react'
 
 export type MarqueeIconKey =
@@ -17,6 +20,9 @@ export type MarqueeIconKey =
   | 'video'
   | 'designs'
   | 'quality'
+  | 'mov'
+  | 'gst'
+  | 'payment'
 
 export interface MarqueeFeatureItem {
   icon?: MarqueeIconKey
@@ -26,40 +32,46 @@ export interface MarqueeFeatureItem {
 
 export const DEFAULT_MARQUEE_ITEMS: MarqueeFeatureItem[] = [
   {
-    icon: 'factory',
-    title: 'Direct Manufacturer',
-    subtitle: '150+ Jaipur Karigars',
+    icon: 'mov',
+    title: 'Min. Order: ₹10,000',
+    subtitle: 'India ₹10K · Intl ₹20,000',
   },
   {
-    icon: 'price',
-    title: '100% Price Guarantee',
-    subtitle: 'Factory Wholesale Rates',
-  },
-  {
-    icon: 'globe',
-    title: 'Worldwide Shipping',
-    subtitle: 'Air Cargo to 50+ Countries',
-  },
-  {
-    icon: 'video',
-    title: 'Live Video Call',
-    subtitle: 'See Real Pieces First',
-  },
-  {
-    icon: 'designs',
-    title: '500+ Unique Designs',
-    subtitle: 'Daily New Arrivals',
+    icon: 'gst',
+    title: '3% GST Billing',
+    subtitle: 'Tax Invoice on All Orders',
   },
   {
     icon: 'quality',
-    title: 'Replacement Guarantee',
-    subtitle: '100% Quality Checked',
+    title: 'Unboxing Video Must',
+    subtitle: 'For Damage Replacement',
+  },
+  {
+    icon: 'payment',
+    title: 'Prepaid Orders Only',
+    subtitle: 'No COD · UPI & Bank Transfer',
+  },
+  {
+    icon: 'globe',
+    title: 'Worldwide Delivery',
+    subtitle: '5–12 Days Express Dispatch',
+  },
+  {
+    icon: 'video',
+    title: 'Strictly Wholesale B2B',
+    subtitle: 'No Photo Resellers · Video Call',
   },
 ]
 
 function renderFeatureIcon(key?: MarqueeIconKey) {
   const cls = 'w-4 h-4 sm:w-4.5 sm:h-4.5 text-white stroke-[2.2]'
   switch (key) {
+    case 'mov':
+      return <ShoppingBag className={cls} />
+    case 'gst':
+      return <FileText className={cls} />
+    case 'payment':
+      return <CreditCard className={cls} />
     case 'price':
       return <BadgePercent className={cls} />
     case 'globe':
