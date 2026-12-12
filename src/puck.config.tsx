@@ -17,6 +17,10 @@ import InstagramConnectField from '@/components/puck/InstagramConnectField'
 import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import HeroBanner, { DEFAULT_HERO_VIDEO_URL } from '@/components/HeroBanner'
+import HeroMarqueeBar, {
+  MarqueeFeatureItem,
+  DEFAULT_MARQUEE_ITEMS,
+} from '@/components/HeroMarqueeBar'
 import ShopByCategories, { CategoryItem, DEFAULT_CATEGORIES } from '@/components/ShopByCategories'
 import JewelleryCollections, {
   CollectionCircleItem,
@@ -70,6 +74,9 @@ export type ComponentProps = {
     bgImageMobile: string
     bgImageDesktop: string
     videoUrl?: string
+  }
+  HeroMarqueeBarBlock: {
+    items?: MarqueeFeatureItem[]
   }
   ShopByCategoriesBlock: {
     enterPages?: any
@@ -282,6 +289,44 @@ export const puckConfig: Config<ComponentProps> = {
           videoUrl={videoUrl}
         />
       ),
+    },
+
+    // 3a. Trust Benefits Moving Marquee Bar below Hero
+    HeroMarqueeBarBlock: {
+      label: '3a. Moving Benefits Bar (Below Hero)',
+      fields: {
+        items: {
+          type: 'array',
+          label: 'Moving Benefit Pills',
+          getItemSummary: (item: any, idx?: number) =>
+            item?.title || `Benefit ${(idx ?? 0) + 1}`,
+          defaultItemProps: {
+            icon: 'factory',
+            title: 'Direct Manufacturer',
+            subtitle: '150+ Jaipur Karigars',
+          },
+          arrayFields: {
+            icon: {
+              type: 'select',
+              label: 'Icon',
+              options: [
+                { label: 'Factory / Manufacturer', value: 'factory' },
+                { label: 'Price Guarantee', value: 'price' },
+                { label: 'Worldwide Globe', value: 'globe' },
+                { label: 'Live Video Call', value: 'video' },
+                { label: 'New Designs', value: 'designs' },
+                { label: 'Quality Shield', value: 'quality' },
+              ],
+            },
+            title: { type: 'text', label: 'Bold Title' },
+            subtitle: { type: 'text', label: 'Subtitle' },
+          },
+        },
+      },
+      defaultProps: {
+        items: DEFAULT_MARQUEE_ITEMS,
+      },
+      render: ({ items }) => <HeroMarqueeBar items={items} />,
     },
 
     // 3. Shop by Categories

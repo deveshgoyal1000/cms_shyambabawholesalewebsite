@@ -11,6 +11,7 @@ import { DEFAULT_COUNTRIES } from '@/components/InternationalWholesale'
 import { DEFAULT_COMPARISON_ROWS } from '@/components/ManufacturerComparison'
 import { DEFAULT_INFLUENCER_COLLABS } from '@/components/InfluencerCollaborations'
 import { DEFAULT_HERO_VIDEO_URL } from '@/components/HeroBanner'
+import { DEFAULT_MARQUEE_ITEMS } from '@/components/HeroMarqueeBar'
 import CollectionPageEditor from '@/components/cms/CollectionPageEditor'
 import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
@@ -67,6 +68,13 @@ const defaultHomeData: Data<ComponentProps> = {
         bgImageMobile: '',
         bgImageDesktop: '/images/hero/hero-desktop-krishaz.png',
         videoUrl: DEFAULT_HERO_VIDEO_URL,
+      },
+    },
+    {
+      type: 'HeroMarqueeBarBlock',
+      props: {
+        id: 'hero-marquee-block',
+        items: DEFAULT_MARQUEE_ITEMS,
       },
     },
     {
@@ -264,6 +272,11 @@ export default function EditorPage() {
             })
 
             // Guarantee arrays are properly populated with real items
+            if (block.type === 'HeroMarqueeBarBlock') {
+              if (!mergedProps.items || mergedProps.items.length === 0) {
+                mergedProps.items = DEFAULT_MARQUEE_ITEMS
+              }
+            }
             if (block.type === 'ShopByCategoriesBlock') {
               if (!mergedProps.categories || mergedProps.categories.length === 0) {
                 mergedProps.categories = DEFAULT_CATEGORIES
