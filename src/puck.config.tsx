@@ -293,29 +293,32 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 3a. Trust Benefits Moving Marquee Bar below Hero
     HeroMarqueeBarBlock: {
-      label: '3a. Moving Benefits Bar (Below Hero)',
+      label: '3a. Moving Policy & Benefits Bar (Below Hero)',
       fields: {
         items: {
           type: 'array',
-          label: 'Moving Benefit Pills',
+          label: 'Moving Policy Pills',
           getItemSummary: (item: any, idx?: number) =>
-            item?.title || `Benefit ${(idx ?? 0) + 1}`,
+            item?.title || `Policy ${(idx ?? 0) + 1}`,
           defaultItemProps: {
-            icon: 'factory',
-            title: 'Direct Manufacturer',
-            subtitle: '150+ Jaipur Karigars',
+            icon: 'mov',
+            title: 'Min. Order: ₹10,000',
+            subtitle: 'India ₹10K · Intl ₹20,000',
           },
           arrayFields: {
             icon: {
               type: 'select',
               label: 'Icon',
               options: [
+                { label: 'Min. Order Bag', value: 'mov' },
+                { label: 'GST / Tax Invoice', value: 'gst' },
+                { label: 'Prepaid / Card Payment', value: 'payment' },
+                { label: 'Policy / Replacement Shield', value: 'quality' },
+                { label: 'Worldwide Globe', value: 'globe' },
+                { label: 'Live Video Call / B2B', value: 'video' },
                 { label: 'Factory / Manufacturer', value: 'factory' },
                 { label: 'Price Guarantee', value: 'price' },
-                { label: 'Worldwide Globe', value: 'globe' },
-                { label: 'Live Video Call', value: 'video' },
                 { label: 'New Designs', value: 'designs' },
-                { label: 'Quality Shield', value: 'quality' },
               ],
             },
             title: { type: 'text', label: 'Bold Title' },

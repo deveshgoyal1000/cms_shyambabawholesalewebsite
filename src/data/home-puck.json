@@ -53,34 +53,34 @@
         "id": "hero-marquee-block",
         "items": [
           {
-            "icon": "factory",
-            "title": "Direct Manufacturer",
-            "subtitle": "150+ Jaipur Karigars"
+            "icon": "mov",
+            "title": "Min. Order: ₹10,000",
+            "subtitle": "India ₹10K · Intl ₹20,000"
           },
           {
-            "icon": "price",
-            "title": "100% Price Guarantee",
-            "subtitle": "Factory Wholesale Rates"
-          },
-          {
-            "icon": "globe",
-            "title": "Worldwide Shipping",
-            "subtitle": "Air Cargo to 50+ Countries"
-          },
-          {
-            "icon": "video",
-            "title": "Live Video Call",
-            "subtitle": "See Real Pieces First"
-          },
-          {
-            "icon": "designs",
-            "title": "500+ Unique Designs",
-            "subtitle": "Daily New Arrivals"
+            "icon": "gst",
+            "title": "3% GST Billing",
+            "subtitle": "Tax Invoice on All Orders"
           },
           {
             "icon": "quality",
-            "title": "Replacement Guarantee",
-            "subtitle": "100% Quality Checked"
+            "title": "Unboxing Video Must",
+            "subtitle": "For Damage Replacement"
+          },
+          {
+            "icon": "payment",
+            "title": "Prepaid Orders Only",
+            "subtitle": "No COD · UPI & Bank Transfer"
+          },
+          {
+            "icon": "globe",
+            "title": "Worldwide Delivery",
+            "subtitle": "5–12 Days Express Dispatch"
+          },
+          {
+            "icon": "video",
+            "title": "Strictly Wholesale B2B",
+            "subtitle": "No Photo Resellers · Video Call"
           }
         ]
       }
