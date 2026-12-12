@@ -10,6 +10,7 @@ export const revalidate = 0
 import AnnouncementBar from '@/components/AnnouncementBar'
 import Header from '@/components/Header'
 import HeroBanner from '@/components/HeroBanner'
+import HeroMarqueeBar from '@/components/HeroMarqueeBar'
 import ShopByCategories from '@/components/ShopByCategories'
 import JewelleryCollections from '@/components/JewelleryCollections'
 import GallerySection from '@/components/GallerySection'
@@ -190,6 +191,9 @@ export default async function HomePage() {
       <main className="flex-1">
         {/* 3. Hero Banner Section */}
         <HeroBanner />
+
+        {/* 3a. Moving Benefits Marquee Bar */}
+        <HeroMarqueeBar />
 
         {/* 4. Shop By Categories Grid + "View Full Catalog" button */}
         <ShopByCategories />

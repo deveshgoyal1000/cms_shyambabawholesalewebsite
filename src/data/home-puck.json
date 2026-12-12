@@ -48,6 +48,44 @@
       }
     },
     {
+      "type": "HeroMarqueeBarBlock",
+      "props": {
+        "id": "hero-marquee-block",
+        "items": [
+          {
+            "icon": "factory",
+            "title": "Direct Manufacturer",
+            "subtitle": "150+ Jaipur Karigars"
+          },
+          {
+            "icon": "price",
+            "title": "100% Price Guarantee",
+            "subtitle": "Factory Wholesale Rates"
+          },
+          {
+            "icon": "globe",
+            "title": "Worldwide Shipping",
+            "subtitle": "Air Cargo to 50+ Countries"
+          },
+          {
+            "icon": "video",
+            "title": "Live Video Call",
+            "subtitle": "See Real Pieces First"
+          },
+          {
+            "icon": "designs",
+            "title": "500+ Unique Designs",
+            "subtitle": "Daily New Arrivals"
+          },
+          {
+            "icon": "quality",
+            "title": "Replacement Guarantee",
+            "subtitle": "100% Quality Checked"
+          }
+        ]
+      }
+    },
+    {
       "type": "ShopByCategoriesBlock",
       "props": {
         "id": "categories-block",
