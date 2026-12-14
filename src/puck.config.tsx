@@ -293,32 +293,36 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 3a. Trust Benefits Moving Marquee Bar below Hero
     HeroMarqueeBarBlock: {
-      label: '3a. Moving Policy & Benefits Bar (Below Hero)',
+      label: '3a. Moving Benefits Bar (Below Hero)',
       fields: {
         items: {
           type: 'array',
-          label: 'Moving Policy Pills',
+          label: 'Moving Highlight Pills',
           getItemSummary: (item: any, idx?: number) =>
-            item?.title || `Policy ${(idx ?? 0) + 1}`,
+            item?.title || `Highlight ${(idx ?? 0) + 1}`,
           defaultItemProps: {
-            icon: 'mov',
-            title: 'Min. Order: ₹10,000',
-            subtitle: 'India ₹10K · Intl ₹20,000',
+            icon: 'factory',
+            title: 'REAL Manufacturer',
+            subtitle: '& Wholesaler',
           },
           arrayFields: {
             icon: {
               type: 'select',
               label: 'Icon',
               options: [
+                { label: 'Factory / Manufacturer', value: 'factory' },
+                { label: '150+ Karigars (Artisans)', value: 'karigars' },
+                { label: 'Designs Under One Roof', value: 'designs' },
+                { label: 'Premium Quality / Stones', value: 'gem' },
+                { label: '100% Price Guarantee', value: 'price' },
+                { label: 'Regular New Updates', value: 'updates' },
+                { label: 'Replacement & Repair Shield', value: 'quality' },
+                { label: 'Fast Shipping Service', value: 'shipping' },
                 { label: 'Min. Order Bag', value: 'mov' },
                 { label: 'GST / Tax Invoice', value: 'gst' },
                 { label: 'Prepaid / Card Payment', value: 'payment' },
-                { label: 'Policy / Replacement Shield', value: 'quality' },
                 { label: 'Worldwide Globe', value: 'globe' },
                 { label: 'Live Video Call / B2B', value: 'video' },
-                { label: 'Factory / Manufacturer', value: 'factory' },
-                { label: 'Price Guarantee', value: 'price' },
-                { label: 'New Designs', value: 'designs' },
               ],
             },
             title: { type: 'text', label: 'Bold Title' },

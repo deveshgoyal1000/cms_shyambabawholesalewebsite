@@ -11,15 +11,23 @@ import {
   FileText,
   CreditCard,
   ShoppingBag,
+  Users,
+  Gem,
+  RefreshCw,
+  Truck,
 } from 'lucide-react'
 
 export type MarqueeIconKey =
   | 'factory'
+  | 'karigars'
+  | 'designs'
+  | 'gem'
   | 'price'
+  | 'updates'
+  | 'quality'
+  | 'shipping'
   | 'globe'
   | 'video'
-  | 'designs'
-  | 'quality'
   | 'mov'
   | 'gst'
   | 'payment'
@@ -32,40 +40,58 @@ export interface MarqueeFeatureItem {
 
 export const DEFAULT_MARQUEE_ITEMS: MarqueeFeatureItem[] = [
   {
-    icon: 'mov',
-    title: 'Min. Order: ₹10,000',
-    subtitle: 'India ₹10K · Intl ₹20,000',
+    icon: 'factory',
+    title: 'REAL Manufacturer',
+    subtitle: '& Wholesaler',
   },
   {
-    icon: 'gst',
-    title: '3% GST Billing',
-    subtitle: 'Tax Invoice on All Orders',
+    icon: 'karigars',
+    title: '150+ Karigars',
+    subtitle: 'Crafting Jewellery for Us',
+  },
+  {
+    icon: 'designs',
+    title: 'Designs Under One Roof',
+    subtitle: 'All Kinds of Jewellery',
+  },
+  {
+    icon: 'gem',
+    title: 'Premium-Quality',
+    subtitle: 'Materials & Stones',
+  },
+  {
+    icon: 'price',
+    title: '100% Price Guarantee',
+    subtitle: 'Direct Factory Rates',
+  },
+  {
+    icon: 'updates',
+    title: 'Regular Updates',
+    subtitle: 'For New Designs',
   },
   {
     icon: 'quality',
-    title: 'Unboxing Video Must',
-    subtitle: 'For Damage Replacement',
+    title: 'Replacement & Repair',
+    subtitle: 'Guarantee on All Products',
   },
   {
-    icon: 'payment',
-    title: 'Prepaid Orders Only',
-    subtitle: 'No COD · UPI & Bank Transfer',
-  },
-  {
-    icon: 'globe',
-    title: 'Worldwide Delivery',
-    subtitle: '5–12 Days Express Dispatch',
-  },
-  {
-    icon: 'video',
-    title: 'Strictly Wholesale B2B',
-    subtitle: 'No Photo Resellers · Video Call',
+    icon: 'shipping',
+    title: 'Fast Shipping Service',
+    subtitle: 'Pan-India & Worldwide',
   },
 ]
 
 function renderFeatureIcon(key?: MarqueeIconKey) {
   const cls = 'w-4 h-4 sm:w-4.5 sm:h-4.5 text-white stroke-[2.2]'
   switch (key) {
+    case 'karigars':
+      return <Users className={cls} />
+    case 'gem':
+      return <Gem className={cls} />
+    case 'updates':
+      return <RefreshCw className={cls} />
+    case 'shipping':
+      return <Truck className={cls} />
     case 'mov':
       return <ShoppingBag className={cls} />
     case 'gst':
@@ -137,7 +163,7 @@ export default function HeroMarqueeBar({
         .sb-hero-marquee-track {
           display: flex;
           width: max-content;
-          animation: sbHeroMarquee 22s linear infinite;
+          animation: sbHeroMarquee 26s linear infinite;
           will-change: transform;
           backface-visibility: hidden;
           transform: translate3d(0, 0, 0);
