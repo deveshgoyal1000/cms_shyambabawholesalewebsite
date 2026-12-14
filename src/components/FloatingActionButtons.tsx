@@ -8,20 +8,20 @@ export default function FloatingActionButtons() {
       <style>{`
         @keyframes sbVideoExpandMobile {
           0%, 38%, 73%, 100% { width: 50px; }
-          43%, 68% { width: 220px; }
+          43%, 68% { width: 188px; }
         }
         @keyframes sbVideoExpandDesktop {
           0%, 38%, 73%, 100% { width: 64px; }
-          43%, 68% { width: 225px; }
+          43%, 68% { width: 212px; }
         }
         @keyframes sbVideoTextFade {
-          0%, 38%, 73%, 100% { opacity: 0; transform: translateX(-8px); }
+          0%, 38%, 73%, 100% { opacity: 0; transform: translateX(-6px); }
           45%, 66% { opacity: 1; transform: translateX(0); }
         }
         .sb-video-pill {
           width: 50px;
           height: 50px;
-          border-radius: 32px;
+          border-radius: 9999px;
           animation: sbVideoExpandMobile 9s ease-in-out infinite;
           transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
         }
@@ -108,14 +108,8 @@ export default function FloatingActionButtons() {
             </svg>
           </span>
 
-          <span className="sb-video-text flex flex-col justify-center pr-4 lg:pr-5 whitespace-nowrap text-left leading-tight">
-            <span className="text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.5px] text-[#F4D984]">
-              LIVE AVAILABLE
-            </span>
-            <span
-              style={{ fontFamily: 'Georgia, serif' }}
-              className="text-[14.5px] lg:text-[16px] font-semibold text-white"
-            >
+          <span className="sb-video-text flex items-center pr-4 lg:pr-5 -ml-1 whitespace-nowrap">
+            <span className="font-sans text-[13px] lg:text-[14.5px] font-semibold tracking-[0.01em] text-white">
               Book Video Call
             </span>
           </span>
