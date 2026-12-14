@@ -34,7 +34,7 @@ export default function Footer({ companyName, tagline }: FooterProps = {}) {
       </div>
 
       {/* Main Footer Content */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 sm:pb-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 sm:pb-28 lg:pb-12">
         {/* Brand Logo Card (White Square with Official Logo) */}
         <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-xl shadow-md p-2 flex items-center justify-center overflow-hidden">
           <img
