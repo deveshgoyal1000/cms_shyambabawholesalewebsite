@@ -423,8 +423,10 @@ export default function Header({
               paddingBottom: 'env(safe-area-inset-bottom, 0px)',
             }}
           >
-            <div className="grid grid-cols-6 items-stretch max-w-lg mx-auto">
-              {menuItems.map((item) => {
+            <div className="grid grid-cols-5 items-stretch max-w-lg mx-auto">
+              {menuItems
+                .filter((item) => item.name !== 'About Us')
+                .map((item) => {
                 const IconComponent = item.icon
                 const inner = (
                   <>
