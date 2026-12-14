@@ -67,36 +67,42 @@ export default function Header({
   const menuItems = [
     {
       name: 'FAQ',
+      shortName: 'FAQ',
       href: '/#faq',
       isExternal: false,
       icon: HelpCircle,
     },
     {
       name: 'Book a Video Call',
+      shortName: 'Video Call',
       href: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20want%20to%20book%20a%20live%20video%20call%20for%20wholesale%20selection',
       isExternal: true,
       icon: Video,
     },
     {
       name: 'Daily Updates WhatsApp Group',
+      shortName: 'WA Group',
       href: 'https://chat.whatsapp.com/H1jvdlP82xuLcoAl6TlRm3',
       isExternal: true,
       icon: MessageCircle,
     },
     {
       name: 'Instagram',
+      shortName: 'Instagram',
       href: 'https://www.instagram.com/shreeshyambabajewellers/',
       isExternal: true,
       icon: InstagramIcon,
     },
     {
       name: 'Google Map',
+      shortName: 'Map',
       href: 'https://maps.app.goo.gl/61ARaZmn6tniBYQS6',
       isExternal: true,
       icon: MapPin,
     },
     {
       name: 'About Us',
+      shortName: 'About Us',
       href: '/#about',
       isExternal: false,
       icon: Info,
@@ -404,6 +410,57 @@ export default function Header({
               </div>
             </div>
           </div>,
+          document.body
+        )}
+
+      {/* Mobile-Only Fixed Bottom Bar featuring Left Menu Items */}
+      {mounted &&
+        createPortal(
+          <nav
+            aria-label="Mobile Bottom Menu"
+            className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[#FAF5EE]/95 backdrop-blur-md border-t border-[#E5DAC1] shadow-[0_-4px_18px_rgba(0,0,0,0.08)]"
+            style={{
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            }}
+          >
+            <div className="grid grid-cols-6 items-stretch max-w-lg mx-auto">
+              {menuItems.map((item) => {
+                const IconComponent = item.icon
+                const inner = (
+                  <>
+                    <IconComponent className="w-[18px] h-[18px] stroke-[1.8]" />
+                    <span className="text-[9.5px] sm:text-[10.5px] font-medium leading-none tracking-[0.01em] whitespace-nowrap">
+                      {item.shortName}
+                    </span>
+                  </>
+                )
+                const baseCls =
+                  'flex flex-col items-center justify-center gap-1 py-2.5 px-0.5 text-[#121212] hover:text-[#195799] active:text-[#195799] active:scale-95 transition-all select-none no-underline'
+
+                return item.isExternal ? (
+                  <a
+                    key={`bottom-${item.name}`}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={baseCls}
+                    style={{ WebkitTapHighlightColor: 'transparent' }}
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  <Link
+                    key={`bottom-${item.name}`}
+                    href={item.href}
+                    className={baseCls}
+                    style={{ WebkitTapHighlightColor: 'transparent' }}
+                  >
+                    {inner}
+                  </Link>
+                )
+              })}
+            </div>
+          </nav>,
           document.body
         )}
     </header>

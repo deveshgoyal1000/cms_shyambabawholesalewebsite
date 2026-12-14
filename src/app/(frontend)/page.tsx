@@ -198,9 +198,6 @@ export default async function HomePage() {
         {/* 4. Shop By Categories Grid + "View Full Catalog" button */}
         <ShopByCategories />
 
-        {/* 4b. Jewellery Collections (3-Row Circle Grid) */}
-        <JewelleryCollections />
-
         {/* 5. Explore Gallery (The Art Of Adornment video cards) - Exactly following categories */}
         <GallerySection />
 
