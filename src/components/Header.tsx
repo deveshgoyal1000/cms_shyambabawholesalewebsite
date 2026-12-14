@@ -418,7 +418,7 @@ export default function Header({
         createPortal(
           <nav
             aria-label="Mobile Bottom Menu"
-            className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[#FAF5EE]/95 backdrop-blur-md border-t border-[#E5DAC1] shadow-[0_-4px_18px_rgba(0,0,0,0.08)]"
+            className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[#195799] border-t border-[#2d6eb3] shadow-[0_-4px_18px_rgba(16,59,106,0.28)]"
             style={{
               paddingBottom: 'env(safe-area-inset-bottom, 0px)',
             }}
@@ -430,14 +430,14 @@ export default function Header({
                 const IconComponent = item.icon
                 const inner = (
                   <>
-                    <IconComponent className="w-[18px] h-[18px] stroke-[1.8]" />
-                    <span className="text-[9.5px] sm:text-[10.5px] font-medium leading-none tracking-[0.01em] whitespace-nowrap">
+                    <IconComponent className="w-[18px] h-[18px] stroke-[1.9]" />
+                    <span className="text-[9.5px] sm:text-[10.5px] font-medium leading-none tracking-[0.02em] whitespace-nowrap">
                       {item.shortName}
                     </span>
                   </>
                 )
                 const baseCls =
-                  'flex flex-col items-center justify-center gap-1 py-2.5 px-0.5 text-[#121212] hover:text-[#195799] active:text-[#195799] active:scale-95 transition-all select-none no-underline'
+                  'flex flex-col items-center justify-center gap-1 py-2.5 px-0.5 text-white hover:text-[#F4D984] active:text-[#F4D984] active:bg-[#103b6a]/60 active:scale-95 transition-all select-none no-underline'
 
                 return item.isExternal ? (
                   <a
