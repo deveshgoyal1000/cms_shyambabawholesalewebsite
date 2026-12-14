@@ -66,6 +66,27 @@ export default function Header({
 
   const menuItems = [
     {
+      name: 'Instagram',
+      shortName: 'Instagram',
+      href: 'https://www.instagram.com/shreeshyambabajewellers/',
+      isExternal: true,
+      icon: InstagramIcon,
+    },
+    {
+      name: 'Google Maps',
+      shortName: 'Google Maps',
+      href: 'https://maps.app.goo.gl/61ARaZmn6tniBYQS6',
+      isExternal: true,
+      icon: MapPin,
+    },
+    {
+      name: 'Join WhatsApp Group',
+      shortName: 'Join WhatsApp\nGroup',
+      href: 'https://chat.whatsapp.com/H1jvdlP82xuLcoAl6TlRm3',
+      isExternal: true,
+      icon: MessageCircle,
+    },
+    {
       name: 'FAQ',
       shortName: 'FAQ',
       href: '/#faq',
@@ -78,27 +99,6 @@ export default function Header({
       href: 'https://wa.me/919680865791?text=Hi%20Shyambaba%20Wholesale,%20I%20want%20to%20book%20a%20live%20video%20call%20for%20wholesale%20selection',
       isExternal: true,
       icon: Video,
-    },
-    {
-      name: 'Daily Updates WhatsApp Group',
-      shortName: 'WA Group',
-      href: 'https://chat.whatsapp.com/H1jvdlP82xuLcoAl6TlRm3',
-      isExternal: true,
-      icon: MessageCircle,
-    },
-    {
-      name: 'Instagram',
-      shortName: 'Instagram',
-      href: 'https://www.instagram.com/shreeshyambabajewellers/',
-      isExternal: true,
-      icon: InstagramIcon,
-    },
-    {
-      name: 'Google Map',
-      shortName: 'Map',
-      href: 'https://maps.app.goo.gl/61ARaZmn6tniBYQS6',
-      isExternal: true,
-      icon: MapPin,
     },
     {
       name: 'About Us',
@@ -430,14 +430,14 @@ export default function Header({
                 const IconComponent = item.icon
                 const inner = (
                   <>
-                    <IconComponent className="w-[18px] h-[18px] stroke-[1.9]" />
-                    <span className="text-[9.5px] sm:text-[10.5px] font-medium leading-none tracking-[0.02em] whitespace-nowrap">
+                    <IconComponent className="w-[18px] h-[18px] stroke-[1.9] shrink-0" />
+                    <span className="text-[9px] sm:text-[10px] font-medium leading-[1.15] tracking-[0.01em] text-center whitespace-pre-line">
                       {item.shortName}
                     </span>
                   </>
                 )
                 const baseCls =
-                  'flex flex-col items-center justify-center gap-1 py-2.5 px-0.5 text-white hover:text-[#F4D984] active:text-[#F4D984] active:bg-[#103b6a]/60 active:scale-95 transition-all select-none no-underline'
+                  'flex flex-col items-center justify-start gap-1 pt-2 pb-1.5 px-0.5 text-white hover:text-[#F4D984] active:text-[#F4D984] active:bg-[#103b6a]/60 active:scale-95 transition-all select-none no-underline'
 
                 return item.isExternal ? (
                   <a
