@@ -51,7 +51,7 @@ export default function FloatingActionButtons() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="w-[50px] h-[50px] lg:w-[64px] lg:h-[64px] rounded-full bg-[#195799] hover:bg-[#103b6a] hover:-translate-y-0.5 active:scale-95 text-white flex items-center justify-center ring-1 ring-white/25 shadow-[0_5px_16px_rgba(0,0,0,0.22)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-all duration-200 select-none"
+          className="w-[50px] h-[50px] lg:w-[64px] lg:h-[64px] rounded-full bg-[#195799] hover:bg-[#103b6a] hover:-translate-y-0.5 active:scale-95 text-white flex items-center justify-center shadow-[0_5px_16px_rgba(0,0,0,0.22)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-all duration-200 select-none"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <svg
@@ -79,7 +79,7 @@ export default function FloatingActionButtons() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Book Video Call"
-          className="sb-video-pill overflow-hidden bg-[#195799] hover:bg-[#103b6a] hover:-translate-y-0.5 active:scale-95 text-white flex items-center ring-1 ring-white/25 shadow-[0_5px_16px_rgba(0,0,0,0.22)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] select-none no-underline"
+          className="sb-video-pill overflow-hidden bg-[#195799] hover:bg-[#103b6a] hover:-translate-y-0.5 active:scale-95 text-white flex items-center shadow-[0_5px_16px_rgba(0,0,0,0.22)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] select-none no-underline"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <span className="w-[50px] h-[50px] lg:w-[64px] lg:h-[64px] flex items-center justify-center shrink-0">
