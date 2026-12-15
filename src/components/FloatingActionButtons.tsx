@@ -15,8 +15,8 @@ export default function FloatingActionButtons() {
           43%, 68% { width: 212px; }
         }
         @keyframes sbVideoTextFade {
-          0%, 38%, 73%, 100% { opacity: 0; transform: translateX(-6px); }
-          45%, 66% { opacity: 1; transform: translateX(0); }
+          0%, 38%, 71%, 100% { opacity: 0; }
+          41%, 68% { opacity: 1; }
         }
         .sb-video-pill {
           width: 50px;
