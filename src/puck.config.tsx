@@ -40,10 +40,7 @@ import InfluencerCollaborations, {
   DEFAULT_INFLUENCER_COLLABS,
 } from '@/components/InfluencerCollaborations'
 import Testimonials from '@/components/Testimonials'
-import StoreLocation, {
-  StoreLocationProps,
-  DEFAULT_SHOWROOM_VIDEO_URL,
-} from '@/components/StoreLocation'
+import StoreLocation, { StoreLocationProps } from '@/components/StoreLocation'
 import FAQSection from '@/components/FAQSection'
 import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
 import Footer from '@/components/Footer'
@@ -937,14 +934,14 @@ export const puckConfig: Config<ComponentProps> = {
       defaultProps: {
         eyebrow: 'SHREE SHYAM BABA JEWELLERS',
         heading: 'Our Store Location',
-        subheading: 'Visit Our Wholesale Showroom',
-        address: 'Shop No. 206, Johari Bazaar, Pink City, Jaipur, Rajasthan 302003, India',
+        subheading: 'Visit Our Jaipur Wholesale Showroom',
+        address: 'Shop No. 206, Johari Bazaar, Pink City, Jaipur, Rajasthan 302003',
         mapsUrl: 'https://maps.app.goo.gl/61ARaZmn6tniBYQS6',
         tourHeading: 'Take a Tour of Our Showroom',
-        tourCtaText: 'Book a Showroom Visit on WhatsApp →',
-        videoUrl: DEFAULT_SHOWROOM_VIDEO_URL,
+        tourCtaText: 'Book Showroom Visit →',
+        videoUrl: '',
         posterImage: '',
-        mapHeading: 'Find Us in Johari Bazaar',
+        mapHeading: 'Johari Bazaar, Jaipur',
         showMapEmbed: true,
       },
       render: ({
