@@ -18,6 +18,7 @@ import InternationalWholesale from '@/components/InternationalWholesale'
 import ManufacturerComparison from '@/components/ManufacturerComparison'
 import InfluencerCollaborations from '@/components/InfluencerCollaborations'
 import Testimonials from '@/components/Testimonials'
+import StoreLocation from '@/components/StoreLocation'
 import FAQSection from '@/components/FAQSection'
 import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
 import Footer from '@/components/Footer'
@@ -212,6 +213,9 @@ export default async function HomePage() {
 
         {/* 10. What Our Retailers Say (Testimonials) */}
         <Testimonials />
+
+        {/* 10b. Our Store Location & Showroom Tour */}
+        <StoreLocation />
 
         {/* 11. Frequently Asked Questions (FAQ Accordion) */}
         <FAQSection />

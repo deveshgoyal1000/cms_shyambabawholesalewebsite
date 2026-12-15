@@ -40,6 +40,10 @@ import InfluencerCollaborations, {
   DEFAULT_INFLUENCER_COLLABS,
 } from '@/components/InfluencerCollaborations'
 import Testimonials from '@/components/Testimonials'
+import StoreLocation, {
+  StoreLocationProps,
+  DEFAULT_SHOWROOM_VIDEO_URL,
+} from '@/components/StoreLocation'
 import FAQSection from '@/components/FAQSection'
 import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
 import Footer from '@/components/Footer'
@@ -141,6 +145,7 @@ export type ComponentProps = {
   TestimonialsBlock: {
     heading: string
   }
+  StoreLocationBlock: StoreLocationProps
   FAQSectionBlock: {
     heading: string
   }
@@ -885,6 +890,90 @@ export const puckConfig: Config<ComponentProps> = {
         heading: 'Trusted by 10,000+ Retailers & Boutiques Worldwide',
       },
       render: ({ heading }) => <Testimonials heading={heading} />,
+    },
+
+    // 10b. Store Location & Showroom Tour
+    StoreLocationBlock: {
+      label: '10b. Our Store Location & Showroom',
+      fields: {
+        eyebrow: { type: 'text', label: 'Brand Eyebrow' },
+        heading: { type: 'text', label: 'Section Heading' },
+        subheading: { type: 'text', label: 'Subtitle' },
+        address: { type: 'textarea', label: 'Showroom Address' },
+        mapsUrl: { type: 'text', label: 'Google Maps Link' },
+        tourHeading: { type: 'text', label: 'Showroom Tour Title' },
+        tourCtaText: { type: 'text', label: 'Showroom Tour CTA Link Text' },
+        videoUrl: {
+          type: 'custom',
+          render: ({ value, onChange }) => (
+            <ImageUploadField
+              label="Showroom Tour Video (MP4)"
+              mediaType="video"
+              value={value || ''}
+              onChange={onChange}
+            />
+          ),
+        },
+        posterImage: {
+          type: 'custom',
+          render: ({ value, onChange }) => (
+            <ImageUploadField
+              label="Video Poster Photo (Optional)"
+              value={value || ''}
+              onChange={onChange}
+            />
+          ),
+        },
+        mapHeading: { type: 'text', label: 'Map Card Heading' },
+        showMapEmbed: {
+          type: 'radio',
+          label: 'Show Interactive Google Map',
+          options: [
+            { label: 'Yes (Show Map)', value: true },
+            { label: 'No (Video Only)', value: false },
+          ],
+        },
+      },
+      defaultProps: {
+        eyebrow: 'SHREE SHYAM BABA JEWELLERS',
+        heading: 'Our Store Location',
+        subheading: 'Visit Our Wholesale Showroom',
+        address: 'Shop No. 206, Johari Bazaar, Pink City, Jaipur, Rajasthan 302003, India',
+        mapsUrl: 'https://maps.app.goo.gl/61ARaZmn6tniBYQS6',
+        tourHeading: 'Take a Tour of Our Showroom',
+        tourCtaText: 'Book a Showroom Visit on WhatsApp →',
+        videoUrl: DEFAULT_SHOWROOM_VIDEO_URL,
+        posterImage: '',
+        mapHeading: 'Find Us in Johari Bazaar',
+        showMapEmbed: true,
+      },
+      render: ({
+        eyebrow,
+        heading,
+        subheading,
+        address,
+        mapsUrl,
+        tourHeading,
+        tourCtaText,
+        videoUrl,
+        posterImage,
+        mapHeading,
+        showMapEmbed,
+      }) => (
+        <StoreLocation
+          eyebrow={eyebrow}
+          heading={heading}
+          subheading={subheading}
+          address={address}
+          mapsUrl={mapsUrl}
+          tourHeading={tourHeading}
+          tourCtaText={tourCtaText}
+          videoUrl={videoUrl}
+          posterImage={posterImage}
+          mapHeading={mapHeading}
+          showMapEmbed={showMapEmbed}
+        />
+      ),
     },
 
     // 11. FAQ Accordion

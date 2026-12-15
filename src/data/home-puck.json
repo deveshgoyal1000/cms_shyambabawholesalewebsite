@@ -285,6 +285,23 @@
       }
     },
     {
+      "type": "StoreLocationBlock",
+      "props": {
+        "id": "store-location-block",
+        "eyebrow": "SHREE SHYAM BABA JEWELLERS",
+        "heading": "Our Store Location",
+        "subheading": "Visit Our Wholesale Showroom",
+        "address": "Shop No. 206, Johari Bazaar, Pink City, Jaipur, Rajasthan 302003, India",
+        "mapsUrl": "https://maps.app.goo.gl/61ARaZmn6tniBYQS6",
+        "tourHeading": "Take a Tour of Our Showroom",
+        "tourCtaText": "Book a Showroom Visit on WhatsApp →",
+        "videoUrl": "https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/hero-banner.mp4",
+        "posterImage": "",
+        "mapHeading": "Find Us in Johari Bazaar",
+        "showMapEmbed": true
+      }
+    },
+    {
       "type": "FAQSectionBlock",
       "props": {
         "id": "faq-block",
