@@ -8,12 +8,10 @@ import {
   Check,
   Loader2,
   Globe,
-  Truck,
-  Video,
-  ShoppingBag,
-  FileText,
-  Clock,
-  Building2,
+  Eye,
+  Layers,
+  SlidersHorizontal,
+  ArrowRight,
 } from 'lucide-react'
 import CountryWholesaleTerms from '@/components/CountryWholesaleTerms'
 import { CountryWholesaleInfo, getCountryBySlug } from '@/data/internationalCountries'
@@ -44,6 +42,7 @@ export default function CountryPageEditor({
   const [loading, setLoading] = useState<boolean>(false)
   const [saving, setSaving] = useState<boolean>(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
 
   // Update country when countrySlug prop changes
   useEffect(() => {
@@ -105,27 +104,27 @@ export default function CountryPageEditor({
   }
 
   return (
-    <div className="w-full h-[calc(100vh-56px)] flex flex-col bg-[#FAF8F5] select-none overflow-hidden">
+    <div className="w-full h-full flex flex-col bg-[#FAF8F5] select-none overflow-hidden">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 right-6 z-50 bg-[#111827] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border border-neutral-700 flex items-center gap-2 animate-fade-in">
+        <div className="fixed top-16 right-4 sm:right-6 z-50 bg-[#111827] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border border-neutral-700 flex items-center gap-2 animate-fade-in">
           <Check className="w-4 h-4 text-[#195799]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Country Editor Sub-Header */}
-      <div className="h-13 bg-white border-b border-neutral-200 px-4 sm:px-6 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
+      <div className="h-12 sm:h-13 bg-white border-b border-neutral-200 px-2.5 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={onBackToHome}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold transition-colors cursor-pointer shrink-0"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Back to Home</span>
+            <span className="hidden sm:inline">Back to Home</span>
           </button>
 
-          {/* Country Tabs */}
+          {/* Country Tabs (Desktop) */}
           <div className="hidden md:flex items-center gap-1 bg-neutral-100 p-1 rounded-lg">
             {SUPPORTED_COUNTRIES.map((item) => (
               <button
@@ -145,14 +144,15 @@ export default function CountryPageEditor({
             ))}
           </div>
 
-          <div className="md:hidden">
+          {/* Country Selector (Mobile) */}
+          <div className="md:hidden min-w-0">
             <select
               value={selectedSlug}
               onChange={(e) => {
                 setSelectedSlug(e.target.value)
                 fetchCountry(e.target.value)
               }}
-              className="px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-semibold text-neutral-800"
+              className="px-2 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-semibold text-neutral-800 max-w-[140px] truncate"
             >
               {SUPPORTED_COUNTRIES.map((item) => (
                 <option key={item.slug} value={item.slug}>
@@ -163,14 +163,15 @@ export default function CountryPageEditor({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <a
             href={`/international/${selectedSlug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-medium transition-colors"
+            title="Preview Live Country Page"
           >
-            <span>Preview Live Page</span>
+            <span className="hidden sm:inline">Preview Live Page</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
 
@@ -178,25 +179,30 @@ export default function CountryPageEditor({
             type="button"
             onClick={handleSaveCountry}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
           >
             {saving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
               <Save className="w-3.5 h-3.5" />
             )}
-            <span>Save Country Page</span>
+            <span className="sm:hidden">Save</span>
+            <span className="hidden sm:inline">Save Country Page</span>
           </button>
         </div>
       </div>
 
-      {/* Main Workspace: Left Live Canvas, Right Inspector Form */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left: Real-time Live Country Page Preview */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-[#FAF8F5]">
-          <div className="max-w-2xl mx-auto">
+      {/* Main Workspace: Preview / Mobile Sections / Edit */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        {/* Live Country Page Preview */}
+        <div
+          className={`flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-8 bg-[#FAF8F5] ${
+            mobileTab === 'preview' ? 'block' : 'hidden md:block'
+          }`}
+        >
+          <div className="max-w-2xl mx-auto pb-16 md:pb-0">
             {/* 1. Clean Minimal Country Header Card */}
-            <div className="bg-white border border-[#E6E0D6] rounded-2xl p-6 sm:p-8 mb-5 text-center shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+            <div className="bg-white border border-[#E6E0D6] rounded-2xl p-5 sm:p-8 mb-5 text-center shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
               <div className="inline-flex items-center justify-center gap-2 mb-3.5 px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E6E0D6]">
                 <img
                   src={countryData.flag}
@@ -210,14 +216,14 @@ export default function CountryPageEditor({
 
               <h1
                 style={{ fontFamily: 'Georgia, serif' }}
-                className="text-[24px] sm:text-[32px] font-bold text-[#111111] tracking-tight leading-tight"
+                className="text-[22px] sm:text-[32px] font-bold text-[#111111] tracking-tight leading-tight"
               >
                 Wholesale Jewellery for {countryData.country}
               </h1>
 
               <div className="w-12 h-[2px] bg-[#C9A84C] mx-auto my-3.5 rounded-full" />
 
-              <p className="text-[14.5px] sm:text-[16px] text-[#3F3F46] max-w-lg mx-auto leading-[1.65]">
+              <p className="text-[14px] sm:text-[16px] text-[#3F3F46] max-w-lg mx-auto leading-[1.65]">
                 Direct Jaipur manufacturing supply (est. 1998) to boutiques, retailers &amp; resellers across {countryData.country}.
               </p>
             </div>
@@ -225,10 +231,84 @@ export default function CountryPageEditor({
             {/* 2. Official Country Wholesale Terms Preview */}
             <CountryWholesaleTerms country={countryData} />
           </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileTab('edit')}
+            className="md:hidden fixed bottom-16 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] text-white text-xs font-semibold shadow-lg border border-white/20"
+          >
+            <span>Edit {countryData.shortName || countryData.country}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Right: Clean Minimal Inspector Panel */}
-        <aside className="w-80 sm:w-96 bg-white border-l border-neutral-200 overflow-y-auto p-5 shrink-0 space-y-5 shadow-xs">
+        {/* Mobile-Only Sections Tab */}
+        {mobileTab === 'sections' && (
+          <div className="md:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white p-3.5 pb-16 space-y-5">
+            <div>
+              <h2 className="text-sm font-bold text-neutral-900">Countries &amp; Sections</h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">
+                Choose a country or tap any section below to edit
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                Select Country Page
+              </p>
+              <div className="grid grid-cols-1 gap-2">
+                {SUPPORTED_COUNTRIES.map((item) => (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlug(item.slug)
+                      fetchCountry(item.slug)
+                      setMobileTab('edit')
+                    }}
+                    className={`w-full px-3.5 py-3 rounded-xl border text-left flex items-center justify-between text-xs font-semibold transition-colors ${
+                      selectedSlug === item.slug
+                        ? 'border-[#195799] bg-[#195799]/5 text-[#195799]'
+                        : 'border-neutral-200 bg-[#FAF8F5] text-neutral-800'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Globe className="w-4 h-4 shrink-0" />
+                      <span>{item.name}</span>
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 opacity-70" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-3 border-t border-neutral-200">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                Editable Sections ({countryData.country})
+              </p>
+              {['Country Identity & Flag', 'Terms & Order Value', 'Overview Description'].map(
+                (sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => setMobileTab('edit')}
+                    className="w-full px-3.5 py-3 rounded-xl border border-neutral-200 bg-white text-left flex items-center justify-between text-xs font-semibold text-neutral-800"
+                  >
+                    <span>{sec}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#195799]" />
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Right: Clean Minimal Inspector Panel (Full-width Edit tab on Mobile) */}
+        <aside
+          className={`w-full md:w-80 lg:w-96 bg-white md:border-l border-neutral-200 overflow-y-auto overflow-x-hidden p-4 sm:p-5 pb-20 md:pb-6 shrink-0 space-y-5 shadow-xs ${
+            mobileTab === 'edit' ? 'flex-1 md:flex-initial block' : 'hidden md:block'
+          }`}
+        >
           <div>
             <h3
               style={{ fontFamily: 'Georgia, serif' }}
@@ -372,6 +452,46 @@ export default function CountryPageEditor({
           </div>
         </aside>
       </div>
+
+      {/* Mobile Bottom 3-Tab Switcher matching Home Page Mobile Studio */}
+      <nav
+        aria-label="Mobile Country Editor Tabs"
+        className="md:hidden h-14 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <button
+          type="button"
+          onClick={() => setMobileTab('preview')}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            mobileTab === 'preview' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <Eye className="w-4 h-4" />
+          <span>Preview</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('sections')}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            mobileTab === 'sections' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Sections</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('edit')}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            mobileTab === 'edit' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          <span>Edit</span>
+        </button>
+      </nav>
     </div>
   )
 }

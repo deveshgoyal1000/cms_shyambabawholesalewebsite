@@ -16,6 +16,8 @@ import {
   RefreshCw,
   X,
   Layers,
+  Eye,
+  SlidersHorizontal,
 } from 'lucide-react'
 
 interface ProductItem {
@@ -63,6 +65,7 @@ export default function CollectionPageEditor({
 
   // Selected subcategory for editing in the right inspector (Subcategory view)
   const [selectedSubcategory, setSelectedSubcategory] = useState<SubcategoryData | null>(null)
+  const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
   const [subNameInput, setSubNameInput] = useState<string>('')
   const [subDescInput, setSubDescInput] = useState<string>('')
   const [subImageInput, setSubImageInput] = useState<string>('')
@@ -308,40 +311,42 @@ export default function CollectionPageEditor({
       )}
 
       {/* Top Header Matching Puck Editor / Live Website */}
-      <header className="w-full bg-[#195799] border-b border-[#124378] py-2.5 px-4 sm:px-6 shadow-xs z-30 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
+      <header className="w-full bg-[#195799] border-b border-[#124378] py-2 px-2.5 sm:px-6 shadow-xs z-30 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {activeSubcategory ? (
             <button
               onClick={() => {
                 setActiveSubcategory(null)
                 setSelectedProduct(null)
               }}
-              className="inline-flex items-center gap-1.5 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 py-1.5 px-3 rounded-lg text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-colors shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>Back to {category.name}</span>
+              <span className="hidden sm:inline">Back to {category.name}</span>
+              <span className="sm:hidden">Back</span>
             </button>
           ) : (
             <button
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1.5 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 py-1.5 px-3 rounded-lg text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-colors shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>Back to Home Editor</span>
+              <span className="hidden sm:inline">Back to Home Editor</span>
+              <span className="sm:hidden">Home</span>
             </button>
           )}
 
-          <div className="flex items-center gap-2">
-            <h1 className="text-sm sm:text-base font-semibold text-white tracking-tight">
-              {activeSubcategory ? `${category.name} / ${activeSubcategory.name}` : category.name}
+          <div className="flex items-center gap-2 min-w-0">
+            <h1 className="text-xs sm:text-base font-semibold text-white tracking-tight truncate">
+              {activeSubcategory ? activeSubcategory.name : category.name}
             </h1>
-            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/20">
+            <span className="hidden md:inline-flex text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/20 shrink-0">
               Internal Page Editor
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <a
             href={
               activeSubcategory
@@ -350,18 +355,24 @@ export default function CollectionPageEditor({
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/20 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/20 transition-colors"
+            title="View Live Page"
           >
-            <span>View Live Site</span>
+            <span className="hidden sm:inline">View Live Site</span>
+            <span className="sm:hidden">Live</span>
             <ExternalLink className="w-3 h-3 text-white/70" />
           </a>
         </div>
       </header>
 
-      {/* Two-Column Editor Layout: Left Canvas + Right Editing Panel */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* LEFT COLUMN: Main Interactive Canvas */}
-        <main className="flex-1 overflow-y-auto p-5 sm:p-7">
+      {/* Responsive Workspace: Mobile 3-Tab Studio (Preview | Sections | Edit) & Desktop 2-Column */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        {/* LEFT COLUMN / MOBILE PREVIEW TAB: Main Interactive Canvas */}
+        <main
+          className={`flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-7 pb-20 md:pb-7 ${
+            mobileTab === 'preview' ? 'block' : 'hidden md:block'
+          }`}
+        >
           {/* VIEW 1: Subcategories Overview (e.g. Premium Jewellery) */}
           {!activeSubcategory && (
             <div className="max-w-5xl mx-auto space-y-6">
@@ -533,8 +544,116 @@ export default function CollectionPageEditor({
           )}
         </main>
 
-        {/* RIGHT COLUMN: Persistent Inspector & Editing Panel (340px) */}
-        <aside className="w-[340px] shrink-0 border-l border-neutral-200 bg-white flex flex-col overflow-y-auto">
+        {/* MOBILE SECTIONS TAB: Subcategories List or Gallery Actions */}
+        {mobileTab === 'sections' && (
+          <div className="md:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white p-3.5 pb-16 space-y-3">
+            {!activeSubcategory ? (
+              <>
+                <div className="border-b border-neutral-200 pb-2.5">
+                  <h2 className="text-sm font-bold text-neutral-900">
+                    {category.name} Subcategories ({category.subcategories?.length || 0})
+                  </h2>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">
+                    Tap Edit to rename/change cover, or Gallery to manage photos
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {category.subcategories?.map((sub) => {
+                    const isSelected = selectedSubcategory?.slug === sub.slug
+                    return (
+                      <div
+                        key={sub.slug}
+                        className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+                          isSelected
+                            ? 'border-[#195799] bg-[#195799]/5'
+                            : 'border-neutral-200 bg-white'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectSubcategoryForEditing(sub)
+                            setMobileTab('edit')
+                          }}
+                          className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                        >
+                          <img
+                            src={sub.coverImage || '/images/categories/cat-premium-earrings.jpg'}
+                            alt={sub.name}
+                            className="w-10 h-10 rounded-lg object-cover border border-neutral-200 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-neutral-900 truncate">{sub.name}</p>
+                            <p className="text-[10.5px] text-neutral-500">
+                              {sub.itemCount || sub.images?.length || 0} items · Tap to edit
+                            </p>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectSubcategoryForEditing(sub)
+                            setActiveSubcategory(sub)
+                            setMobileTab('preview')
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-[11px] font-semibold shrink-0"
+                        >
+                          Gallery &rarr;
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="border-b border-neutral-200 pb-2.5 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-bold text-neutral-900">
+                      {activeSubcategory.name} Gallery
+                    </h2>
+                    <p className="text-[11px] text-neutral-500">
+                      {activeSubcategory.images?.length || 0} product photos
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSubcategory(null)
+                      setSelectedProduct(null)
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-700 text-xs font-semibold"
+                  >
+                    All Subcategories
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('edit')}
+                  className="w-full p-3.5 rounded-xl border border-[#195799]/30 bg-[#195799]/5 text-left flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-xs font-bold text-[#195799]">Upload or Manage Photos</p>
+                    <p className="text-[11px] text-neutral-600">
+                      Add multiple designs or clear gallery photos
+                    </p>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#195799]" />
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* RIGHT COLUMN / MOBILE EDIT TAB: Persistent Inspector & Editing Panel */}
+        <aside
+          className={`w-full md:w-[340px] shrink-0 md:border-l border-neutral-200 bg-white flex flex-col overflow-y-auto overflow-x-hidden pb-20 md:pb-4 ${
+            mobileTab === 'edit' ? 'flex-1 md:flex-initial flex' : 'hidden md:flex'
+          }`}
+        >
           {/* Header of Right Panel */}
           <div className="p-4 border-b border-neutral-200 bg-neutral-50/70 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -648,7 +767,10 @@ export default function CollectionPageEditor({
                 <div className="pt-4 border-t border-neutral-200">
                   <button
                     type="button"
-                    onClick={() => setActiveSubcategory(selectedSubcategory)}
+                    onClick={() => {
+                      setActiveSubcategory(selectedSubcategory)
+                      setMobileTab('preview')
+                    }}
                     className="w-full py-2.5 px-3 rounded-lg bg-neutral-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors"
                   >
                     <FolderOpen className="w-4 h-4 text-amber-400" />
@@ -863,6 +985,51 @@ export default function CollectionPageEditor({
           </div>
         </aside>
       </div>
+
+      {/* Mobile Bottom 3-Tab Switcher matching Home Page Mobile Studio */}
+      <nav
+        aria-label="Mobile Collection Editor Tabs"
+        className="md:hidden h-14 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <button
+          type="button"
+          onClick={() => setMobileTab('preview')}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            mobileTab === 'preview' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <Eye className="w-4 h-4" />
+          <span>Preview</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('sections')}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            mobileTab === 'sections' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Sections</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('edit')}
+          className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            mobileTab === 'edit' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <div className="relative">
+            <SlidersHorizontal className="w-4 h-4" />
+            {(selectedSubcategory || selectedProduct) && (
+              <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#195799] ring-1 ring-[#111215]" />
+            )}
+          </div>
+          <span>Edit</span>
+        </button>
+      </nav>
     </div>
   )
 }
