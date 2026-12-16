@@ -17,6 +17,7 @@ import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
 import PublishOptionsModal from '@/components/cms/PublishOptionsModal'
 import EditorLoginGate from '@/components/cms/EditorLoginGate'
+import MobilePuckStudio from '@/components/cms/MobilePuckStudio'
 import {
   Palette,
   Package,
@@ -205,6 +206,7 @@ function PuckFieldsWrapper({ children }: { children: React.ReactNode }) {
 
 export default function EditorPage() {
   const [authStatus, setAuthStatus] = useState<'checking' | 'unauthenticated' | 'authenticated'>('checking')
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
   const [currentView, setCurrentView] = useState<'home' | 'collection' | 'country'>('home')
   const [activeCollectionSlug, setActiveCollectionSlug] = useState<string>('premium-jewellery')
   const [activeCountrySlug, setActiveCountrySlug] = useState<string>('united-states')
@@ -254,8 +256,13 @@ export default function EditorPage() {
     }
   }, [])
 
-  // Verify active CMS login session on mount
+  // Verify active CMS login session on mount + track mobile viewport (< 768px)
   useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const updateVp = () => setIsMobileViewport(mq.matches)
+    updateVp()
+    mq.addEventListener('change', updateVp)
+
     let active = true
     async function checkSession() {
       try {
@@ -271,6 +278,7 @@ export default function EditorPage() {
     checkSession()
     return () => {
       active = false
+      mq.removeEventListener('change', updateVp)
     }
   }, [])
 
@@ -544,12 +552,12 @@ export default function EditorPage() {
   }
 
   return (
-    <div className="w-full h-screen flex flex-col bg-[#141416] select-none">
+    <div className="w-full max-w-[100vw] h-screen h-[100dvh] flex flex-col bg-[#141416] overflow-hidden select-none">
       {/* Top Unified Hub Navigation Bar */}
-      <header className="h-14 bg-[#111215] border-b border-neutral-800 px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-md">
+      <header className="h-14 w-full max-w-full bg-[#111215] border-b border-neutral-800 px-2.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-30 shadow-md overflow-hidden">
         {/* Left: Brand + Page Dropdown */}
-        <div className="flex items-center gap-2.5 sm:gap-4">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
+          <div className="flex items-center gap-2 shrink-0">
             <div className="w-7 h-7 rounded-lg bg-[#195799] flex items-center justify-center text-white font-bold text-xs shadow-xs">
               SB
             </div>
@@ -559,8 +567,8 @@ export default function EditorPage() {
           </div>
 
           {/* Real Page Selector Dropdown */}
-          <div className="flex items-center bg-neutral-900 border border-neutral-700/80 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider mr-2 hidden md:inline">
+          <div className="flex items-center bg-neutral-900 border border-neutral-700/80 rounded-xl px-2 sm:px-2.5 py-1 text-xs min-w-0 max-w-[155px] sm:max-w-xs">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider mr-2 hidden md:inline shrink-0">
               Page:
             </span>
             <select
@@ -583,7 +591,7 @@ export default function EditorPage() {
                   setCurrentView('collection')
                 }
               }}
-              className="bg-transparent text-white font-semibold text-xs focus:outline-hidden cursor-pointer"
+              className="bg-transparent text-white font-semibold text-xs focus:outline-hidden cursor-pointer w-full truncate"
             >
               <option value="home" className="bg-neutral-900 text-white">
                 Home Page
@@ -645,12 +653,12 @@ export default function EditorPage() {
         )}
 
         {/* Right: Mobile Publish + Live Website + Logout */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {currentView === 'home' && (
             <button
               type="button"
               onClick={() => setIsPublishModalOpen(true)}
-              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
             >
               <Rocket className="w-3.5 h-3.5" />
               <span>Publish</span>
@@ -668,18 +676,18 @@ export default function EditorPage() {
             target="_blank"
             rel="noopener noreferrer"
             title="Preview Live Website in new tab"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-medium border border-white/10 transition-colors"
+            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-medium border border-white/10 transition-colors shrink-0"
           >
             <Globe className="w-3.5 h-3.5 text-amber-400" />
             <span className="hidden md:inline">Live Website</span>
-            <ExternalLink className="w-3 h-3 text-neutral-400" />
+            <ExternalLink className="w-3 h-3 text-neutral-400 hidden sm:inline" />
           </a>
 
           <button
             type="button"
             onClick={handleLogout}
             title="Sign out of CMS Editor"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-medium border border-red-400/25 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-medium border border-red-400/25 transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Logout</span>
@@ -726,6 +734,11 @@ export default function EditorPage() {
           /* VIEW C: Home Page Visual Editor (Puck) */
           <div className="w-full h-full min-h-0 overflow-hidden relative">
             <style dangerouslySetInnerHTML={{ __html: `
+              html,
+              body {
+                max-width: 100vw !important;
+                overflow-x: hidden !important;
+              }
               body > nav[aria-label="Mobile Bottom Menu"] {
                 display: none !important;
               }
@@ -828,26 +841,47 @@ export default function EditorPage() {
                 pointer-events: none !important;
               }
             `}} />
-            <Puck
-              config={puckConfig}
-              data={data}
-              onChange={(nextData) => setData(nextData as Data<ComponentProps>)}
-              onPublish={handlePuckPublish}
-              ui={{
-                viewports: {
-                  current: {
-                    width: 360,
-                    height: 'auto',
+            {isMobileViewport ? (
+              <Puck
+                config={puckConfig}
+                data={data}
+                onChange={(nextData) => setData(nextData as Data<ComponentProps>)}
+                onPublish={handlePuckPublish}
+                ui={{
+                  viewports: {
+                    current: {
+                      width: 360,
+                      height: 'auto',
+                    },
+                    options: [],
+                    controlsVisible: false,
                   },
-                  options: [],
-                  controlsVisible: true,
-                },
-              }}
-              overrides={{
-                headerActions: PuckHeaderActions,
-                fields: PuckFieldsWrapper,
-              }}
-            />
+                }}
+              >
+                <MobilePuckStudio />
+              </Puck>
+            ) : (
+              <Puck
+                config={puckConfig}
+                data={data}
+                onChange={(nextData) => setData(nextData as Data<ComponentProps>)}
+                onPublish={handlePuckPublish}
+                ui={{
+                  viewports: {
+                    current: {
+                      width: 360,
+                      height: 'auto',
+                    },
+                    options: [],
+                    controlsVisible: true,
+                  },
+                }}
+                overrides={{
+                  headerActions: PuckHeaderActions,
+                  fields: PuckFieldsWrapper,
+                }}
+              />
+            )}
           </div>
         )}
       </main>

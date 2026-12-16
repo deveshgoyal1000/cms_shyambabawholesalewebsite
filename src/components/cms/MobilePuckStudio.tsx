@@ -1,0 +1,237 @@
+'use client'
+
+import React, { useState } from 'react'
+import { Puck, usePuck } from '@measured/puck'
+import { Eye, Layers, SlidersHorizontal, Undo2, Redo2, Plus, ArrowRight } from 'lucide-react'
+import { puckConfig } from '@/puck.config'
+
+export default function MobilePuckStudio() {
+  const { selectedItem, history } = usePuck()
+  const [activeTab, setActiveTab] = useState<'preview' | 'sections' | 'edit'>('preview')
+  const [showAddBlocks, setShowAddBlocks] = useState(false)
+
+  const selectedLabel = selectedItem
+    ? (puckConfig.components as any)[selectedItem.type]?.label || selectedItem.type
+    : 'Page Settings'
+
+  return (
+    <div className="sb-mobile-puck w-full max-w-[100vw] h-full flex flex-col bg-[#141416] overflow-hidden">
+      <style dangerouslySetInnerHTML={{ __html: `
+        .sb-mobile-puck,
+        .sb-mobile-puck * {
+          box-sizing: border-box;
+        }
+        .sb-mobile-puck div[class*="_PuckCanvas_"] {
+          padding: 0 !important;
+          background: #f5f0e8 !important;
+          height: 100% !important;
+          min-height: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          overflow: hidden !important;
+        }
+        .sb-mobile-puck div[class*="_PuckCanvas-inner_"] {
+          min-width: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          height: 100% !important;
+        }
+        .sb-mobile-puck div[class*="_PuckCanvas-root_"],
+        .sb-mobile-puck iframe#preview-frame {
+          min-width: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          height: 100% !important;
+          border: 0 !important;
+        }
+        .sb-mobile-puck [class*="_ViewportControls_"] {
+          display: none !important;
+        }
+        .sb-mobile-puck .sb-mobile-outline [class*="_Layer-clickable_"] {
+          padding-top: 10px !important;
+          padding-bottom: 10px !important;
+          font-size: 13px !important;
+        }
+        .sb-mobile-puck .sb-mobile-fields input,
+        .sb-mobile-puck .sb-mobile-fields textarea,
+        .sb-mobile-puck .sb-mobile-fields select {
+          font-size: 14px !important;
+        }
+      `}} />
+
+      {/* Mobile Sub-bar: Selected Section Indicator + Undo/Redo */}
+      <div className="h-10 shrink-0 bg-[#18191d] border-b border-neutral-800 px-3 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('sections')}
+          className="flex items-center gap-1.5 min-w-0 text-left text-xs text-neutral-200 font-medium truncate"
+        >
+          <span className="w-2 h-2 rounded-full bg-[#C9A84C] shrink-0" />
+          <span className="truncate">
+            {selectedItem ? selectedLabel : 'Tap a section to edit'}
+          </span>
+        </button>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => history.back()}
+            disabled={!history.hasPast}
+            aria-label="Undo"
+            className="p-1.5 rounded-md text-neutral-300 hover:bg-neutral-800 disabled:opacity-30 cursor-pointer"
+          >
+            <Undo2 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => history.forward()}
+            disabled={!history.hasFuture}
+            aria-label="Redo"
+            className="p-1.5 rounded-md text-neutral-300 hover:bg-neutral-800 disabled:opacity-30 cursor-pointer"
+          >
+            <Redo2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-h-0 w-full relative overflow-hidden">
+        {/* TAB 1: Live Interactive Preview (kept mounted to preserve scroll & avoid iframe reloads) */}
+        <div
+          className={
+            activeTab === 'preview'
+              ? 'w-full h-full relative overflow-hidden'
+              : 'hidden'
+          }
+        >
+          <Puck.Preview />
+
+          {selectedItem && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('edit')}
+              className="fixed bottom-16 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] hover:bg-[#103b6a] text-white text-xs font-semibold shadow-lg border border-white/20"
+            >
+              <span className="max-w-[180px] truncate">Edit: {selectedLabel}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          )}
+        </div>
+
+        {/* TAB 2: Sections List (1-tap jump into Edit) + Add Component */}
+        {activeTab === 'sections' && (
+          <div className="w-full h-full overflow-y-auto overflow-x-hidden bg-white p-3 pb-20 space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
+              <div>
+                <h2 className="text-sm font-bold text-neutral-900">Page Sections</h2>
+                <p className="text-[11px] text-neutral-500">Tap any section to edit it</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddBlocks((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-xs font-semibold"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{showAddBlocks ? 'Hide Add' : 'Add Block'}</span>
+              </button>
+            </div>
+
+            {showAddBlocks && (
+              <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5DAC1]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-2">
+                  Add New Section
+                </p>
+                <Puck.Components />
+              </div>
+            )}
+
+            <div
+              className="sb-mobile-outline"
+              onClick={() => {
+                setTimeout(() => setActiveTab('edit'), 80)
+              }}
+            >
+              <Puck.Outline />
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: Full-Width Edit Fields */}
+        {activeTab === 'edit' && (
+          <div className="sb-mobile-fields w-full h-full overflow-y-auto overflow-x-hidden bg-white p-3 pb-24">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5 mb-3">
+              <div className="min-w-0 pr-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#195799]">
+                  Editing Section
+                </p>
+                <h2 className="text-sm font-bold text-neutral-900 truncate">
+                  {selectedLabel}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('sections')}
+                className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-semibold shrink-0"
+              >
+                All Sections
+              </button>
+            </div>
+
+            <Puck.Fields wrapFields />
+          </div>
+        )}
+      </div>
+
+      {/* Bottom 3-Tab Switcher for Mobile Editor */}
+      <nav
+        aria-label="Mobile Editor Tabs"
+        className="h-14 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <button
+          type="button"
+          onClick={() => setActiveTab('preview')}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            activeTab === 'preview'
+              ? 'text-amber-400 bg-white/5'
+              : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <Eye className="w-4 h-4" />
+          <span>Preview</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('sections')}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            activeTab === 'sections'
+              ? 'text-amber-400 bg-white/5'
+              : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Sections</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('edit')}
+          className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            activeTab === 'edit'
+              ? 'text-amber-400 bg-white/5'
+              : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <div className="relative">
+            <SlidersHorizontal className="w-4 h-4" />
+            {selectedItem && (
+              <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#195799] ring-1 ring-[#111215]" />
+            )}
+          </div>
+          <span>Edit</span>
+        </button>
+      </nav>
+    </div>
+  )
+}
