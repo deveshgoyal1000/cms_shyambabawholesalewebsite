@@ -423,23 +423,20 @@ export const puckConfig: Config<ComponentProps> = {
       ),
     },
 
-    // 3b. Jewellery Collections (2x2 Collage Grid)
+    // 3b. Jewellery Collections (Circle Grid)
     JewelleryCollectionsBlock: {
-      label: '3b. Jewellery Collections (2x2 Collage Grid)',
+      label: '3b. Jewellery Collections (Circle Grid)',
       fields: {
         heading: { type: 'text', label: 'Section Heading' },
         collections: {
           type: 'array',
-          label: 'Collections (2x2 Photo Collage Cards)',
+          label: 'Collections (Circles, Names & Links)',
           getItemSummary: (item: any, idx?: number) =>
             item?.title || `Collection ${(idx ?? 0) + 1}`,
           defaultItemProps: {
             title: 'New Collection',
             link: '/collections/all',
             image: '/images/categories/cat-premium-jewellery.jpg',
-            image2: '/images/categories/cat-premium-earrings.jpg',
-            image3: '/images/categories/cat-kundan.jpg',
-            image4: '/images/categories/cat-rajwadi.jpg',
           },
           arrayFields: {
             title: { type: 'text', label: 'Collection Label (e.g. Necklaces)' },
@@ -447,25 +444,7 @@ export const puckConfig: Config<ComponentProps> = {
             image: {
               type: 'custom',
               render: ({ value, onChange }) => (
-                <ImageUploadField label="Collage Photo 1 (Top Left)" value={value} onChange={onChange} />
-              ),
-            },
-            image2: {
-              type: 'custom',
-              render: ({ value, onChange }) => (
-                <ImageUploadField label="Collage Photo 2 (Top Right)" value={value || ''} onChange={onChange} />
-              ),
-            },
-            image3: {
-              type: 'custom',
-              render: ({ value, onChange }) => (
-                <ImageUploadField label="Collage Photo 3 (Bottom Left)" value={value || ''} onChange={onChange} />
-              ),
-            },
-            image4: {
-              type: 'custom',
-              render: ({ value, onChange }) => (
-                <ImageUploadField label="Collage Photo 4 (Bottom Right)" value={value || ''} onChange={onChange} />
+                <ImageUploadField label="Circle Image" value={value} onChange={onChange} />
               ),
             },
           },
