@@ -296,15 +296,15 @@ export default function InstagramConnectField() {
     <div className="space-y-3 p-3.5 rounded-xl bg-white border border-neutral-200 my-2 shadow-xs">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <div className="w-7 h-7 rounded-lg bg-[#195799] text-white flex items-center justify-center shrink-0">
             <InstagramIcon className="w-4 h-4" />
           </div>
-          <div>
-            <p className="text-[11px] font-bold text-neutral-900 uppercase tracking-wider leading-tight">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold text-neutral-900 uppercase tracking-wider leading-tight truncate">
               Connect Instagram
             </p>
-            <p className="text-[10px] text-neutral-500">
+            <p className="text-[10px] text-neutral-500 truncate">
               {connected
                 ? `@${handleInput} · ${
                     activeMethod === 'api'
@@ -318,7 +318,7 @@ export default function InstagramConnectField() {
           </div>
         </div>
         {connected && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold shrink-0">
             <Check className="w-2.5 h-2.5" />
             <span>Active</span>
           </span>

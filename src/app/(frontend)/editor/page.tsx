@@ -644,8 +644,19 @@ export default function EditorPage() {
           </div>
         )}
 
-        {/* Right: Live Website Link Only */}
-        <div className="flex items-center gap-2">
+        {/* Right: Mobile Publish + Live Website + Logout */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {currentView === 'home' && (
+            <button
+              type="button"
+              onClick={() => setIsPublishModalOpen(true)}
+              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <Rocket className="w-3.5 h-3.5" />
+              <span>Publish</span>
+            </button>
+          )}
+
           <a
             href={
               currentView === 'country'
@@ -715,7 +726,11 @@ export default function EditorPage() {
           /* VIEW C: Home Page Visual Editor (Puck) */
           <div className="w-full h-full min-h-0 overflow-hidden relative">
             <style dangerouslySetInnerHTML={{ __html: `
+              body > nav[aria-label="Mobile Bottom Menu"] {
+                display: none !important;
+              }
               div.Puck,
+              div.Puck > div,
               div[class*="_Puck_"],
               div[class*="_PuckLayout_"] {
                 height: 100% !important;
@@ -730,6 +745,10 @@ export default function EditorPage() {
                 grid-template-rows: min-content minmax(0, 1fr) !important;
                 overflow: hidden !important;
               }
+              div[class*="_PuckCanvas_"] {
+                height: 100% !important;
+                min-height: 0 !important;
+              }
               div[class*="_Sidebar_"] {
                 height: calc(100dvh - 120px) !important;
                 max-height: calc(100dvh - 120px) !important;
@@ -737,6 +756,37 @@ export default function EditorPage() {
                 overflow-y: auto !important;
                 overflow-x: hidden !important;
                 overscroll-behavior: contain !important;
+              }
+              @media (max-width: 767px) {
+                div[class*="_PuckLayout-inner"] {
+                  grid-template-columns: 0 minmax(0, 1fr) 0 !important;
+                }
+                div[class*="_PuckCanvas-inner"],
+                div[class*="_ViewportControls"] {
+                  min-width: 0 !important;
+                  width: 100% !important;
+                }
+                div[class*="_PuckCanvas-root"] {
+                  min-width: 0 !important;
+                  max-width: 100% !important;
+                }
+                div[class*="_Sidebar--left"],
+                div[class*="_Sidebar--right"] {
+                  position: fixed !important;
+                  top: 120px !important;
+                  bottom: 0 !important;
+                  height: calc(100dvh - 120px) !important;
+                  max-height: calc(100dvh - 120px) !important;
+                  width: min(88vw, 320px) !important;
+                  z-index: 35 !important;
+                  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
+                }
+                div[class*="_Sidebar--left"] {
+                  left: 0 !important;
+                }
+                div[class*="_Sidebar--right"] {
+                  right: 0 !important;
+                }
               }
               div[class*="_Sidebar--left"] {
                 overflow-y: auto !important;
@@ -781,6 +831,7 @@ export default function EditorPage() {
             <Puck
               config={puckConfig}
               data={data}
+              onChange={(nextData) => setData(nextData as Data<ComponentProps>)}
               onPublish={handlePuckPublish}
               ui={{
                 viewports: {
