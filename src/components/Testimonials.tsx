@@ -162,9 +162,6 @@ export default function Testimonials({
               <span className="font-semibold text-[13.5px] sm:text-[14.5px] text-[#195799] block leading-tight truncate capitalize">
                 {r.author}
               </span>
-              <span className="text-[11.5px] sm:text-[12px] text-neutral-500 font-normal block mt-0.5">
-                {r.date}
-              </span>
             </div>
           </div>
         </div>
