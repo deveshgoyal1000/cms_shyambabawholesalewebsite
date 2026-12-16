@@ -24,6 +24,7 @@ import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
 import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
 import { ProductData } from '@/components/ProductCard'
+import { getLiveInstagramGalleryItems } from '@/lib/instagramFeed'
 
 // High-res jewellery photography for authentic representation
 const productImagesMap: Record<string, string> = {
@@ -165,13 +166,40 @@ async function getPuckData() {
 }
 
 export default async function HomePage() {
-  const puckData = await getPuckData()
+  const [puckData, liveInstagram] = await Promise.all([
+    getPuckData(),
+    getLiveInstagramGalleryItems(),
+  ])
 
   if (puckData) {
+    const resolvedPuckData =
+      liveInstagram && liveInstagram.items.length > 0 && Array.isArray(puckData.content)
+        ? {
+            ...puckData,
+            content: puckData.content.map((block: any) =>
+              block?.type === 'GallerySectionBlock'
+                ? {
+                    ...block,
+                    props: {
+                      ...block.props,
+                      items: liveInstagram.items,
+                      ...(liveInstagram.handle
+                        ? {
+                            instagramUrl: `https://www.instagram.com/${liveInstagram.handle}/`,
+                            ctaText: `Follow @${liveInstagram.handle} →`,
+                          }
+                        : {}),
+                    },
+                  }
+                : block
+            ),
+          }
+        : puckData
+
     return (
       <div className="min-h-screen flex flex-col bg-cream text-charcoal">
         <main className="flex-1">
-          <Render config={puckConfig} data={puckData} />
+          <Render config={puckConfig} data={resolvedPuckData} />
         </main>
         <FloatingActionButtons />
       </div>
