@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { put, list } from '@vercel/blob'
 import { readFile, writeFile } from 'fs/promises'
 import path from 'path'
+import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 
 export async function POST(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const body = await request.json()
     const { categorySlug, subcategorySlug, name, description, coverImage } = body

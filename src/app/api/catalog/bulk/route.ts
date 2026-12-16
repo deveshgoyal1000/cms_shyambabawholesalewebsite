@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { put, list } from '@vercel/blob'
 import { writeFile, readFile, mkdir } from 'fs/promises'
 import path from 'path'
+import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 
 export async function POST(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const formData = await request.formData()
     const categorySlug = (formData.get('categorySlug') as string) || 'premium-jewellery'
