@@ -66,7 +66,11 @@ export default function HeroBanner({
   const [isMuted, setIsMuted] = useState(true)
   const [isPlaying, setIsPlaying] = useState(true)
 
-  const activeVideoUrl = (videoUrl || '').trim() || DEFAULT_HERO_VIDEO_URL
+  const rawVideoUrl = (videoUrl || '').trim() || DEFAULT_HERO_VIDEO_URL
+  const activeVideoUrl =
+    rawVideoUrl.includes('#') || rawVideoUrl.startsWith('blob:') || rawVideoUrl.startsWith('data:')
+      ? rawVideoUrl
+      : `${rawVideoUrl}#t=0.001`
   const hasVideo = true
 
   const rawPoints = [
@@ -166,6 +170,13 @@ export default function HeroBanner({
             loop
             playsInline
             preload="auto"
+            onLoadedData={() => {
+              const vid = mobileVideoRef.current
+              if (vid && vid.paused) {
+                vid.muted = isMuted
+                vid.play().then(() => setIsPlaying(true)).catch(() => {})
+              }
+            }}
             onClick={togglePlay}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
