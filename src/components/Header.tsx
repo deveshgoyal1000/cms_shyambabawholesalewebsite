@@ -56,10 +56,22 @@ export default function Header({
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchContainerRef = useRef<HTMLDivElement>(null)
   const searchToggleRef = useRef<HTMLButtonElement>(null)
+  const [isEditorHost, setIsEditorHost] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
 
   useEffect(() => {
     setMounted(true)
+    try {
+      const inTopWindow = window.self === window.top
+      const isCms =
+        window.location.pathname.startsWith('/editor') ||
+        (inTopWindow &&
+          (window.location.hostname.startsWith('cms.') ||
+            Boolean(document.querySelector('.Puck, [class*="_Puck_"]'))))
+      setIsEditorHost(isCms)
+    } catch {
+      setIsEditorHost(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -109,8 +121,22 @@ export default function Header({
         if (!json.success) return
 
         const qLower = q.toLowerCase()
-        const matchedCats: Array<{ label: string; href: string; count?: number; image?: string }> = []
+        const matchedCats: Array<{
+          label: string
+          href: string
+          count?: number
+          image?: string
+          rank: number
+        }> = []
         const seenHrefs = new Set<string>()
+
+        const getRank = (name: string, slug: string, isTopLevel: boolean) => {
+          const n = (name || '').toLowerCase()
+          const s = (slug || '').toLowerCase()
+          if (n === qLower || s === qLower) return isTopLevel ? 0 : 1
+          if (n.startsWith(qLower) || s.startsWith(qLower)) return isTopLevel ? 2 : 3
+          return isTopLevel ? 4 : 5
+        }
 
         for (const cat of json.categories || []) {
           if (cat.name?.toLowerCase().includes(qLower) || cat.slug?.toLowerCase().includes(qLower)) {
@@ -122,6 +148,7 @@ export default function Header({
                 href,
                 count: cat.totalItems,
                 image: cat.coverImage,
+                rank: getRank(cat.name, cat.slug, true),
               })
             }
           }
@@ -135,11 +162,14 @@ export default function Header({
                   href,
                   count: sub.itemCount,
                   image: sub.coverImage,
+                  rank: getRank(sub.name, sub.slug, false),
                 })
               }
             }
           }
         }
+
+        matchedCats.sort((a, b) => a.rank - b.rank)
 
         const matchedProds = (json.products || []).slice(0, 6).map((p: any) => ({
           id: p.id,
@@ -153,7 +183,7 @@ export default function Header({
         }))
 
         setSearchResults({
-          categories: matchedCats.slice(0, 6),
+          categories: matchedCats.slice(0, 6).map(({ rank: _rank, ...rest }) => rest),
           products: matchedProds,
         })
       } catch (err: any) {
@@ -696,8 +726,9 @@ export default function Header({
           document.body
         )}
 
-      {/* Mobile-Only Fixed Bottom Bar featuring Left Menu Items */}
+      {/* Mobile-Only Fixed Bottom Bar featuring Left Menu Items (hidden on CMS editor host) */}
       {mounted &&
+        !isEditorHost &&
         createPortal(
           <nav
             aria-label="Mobile Bottom Menu"
