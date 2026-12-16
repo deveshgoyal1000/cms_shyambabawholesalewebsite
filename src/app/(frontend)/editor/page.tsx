@@ -516,9 +516,9 @@ export default function EditorPage() {
 
   if (authStatus === 'checking') {
     return (
-      <div className="w-full h-screen bg-[#0B0F17] flex flex-col items-center justify-center text-white text-sm space-y-3">
-        <div className="w-8 h-8 border-2 border-[#C9A84C] border-t-transparent rounded-full animate-spin" />
-        <p className="text-neutral-400">Verifying CMS Admin Session...</p>
+      <div className="w-full h-screen bg-white flex flex-col items-center justify-center text-neutral-600 text-sm space-y-3">
+        <div className="w-7 h-7 border-2 border-[#195799] border-t-transparent rounded-full animate-spin" />
+        <p className="text-neutral-500 text-xs">Loading...</p>
       </div>
     )
   }
