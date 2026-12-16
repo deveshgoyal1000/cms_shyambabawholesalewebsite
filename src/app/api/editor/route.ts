@@ -3,6 +3,7 @@ import { put, list } from '@vercel/blob'
 import { revalidatePath } from 'next/cache'
 import { readFile, writeFile, mkdir } from 'fs/promises'
 import path from 'path'
+import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -37,6 +38,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const body = await request.json()
     const jsonString = JSON.stringify(body, null, 2)

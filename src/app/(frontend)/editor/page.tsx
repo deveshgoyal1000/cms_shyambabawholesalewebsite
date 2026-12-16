@@ -16,6 +16,7 @@ import CollectionPageEditor from '@/components/cms/CollectionPageEditor'
 import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
 import PublishOptionsModal from '@/components/cms/PublishOptionsModal'
+import EditorLoginGate from '@/components/cms/EditorLoginGate'
 import {
   Palette,
   Package,
@@ -30,6 +31,7 @@ import {
   Upload,
   Rocket,
   Check,
+  LogOut,
 } from 'lucide-react'
 
 const defaultHomeData: Data<ComponentProps> = {
@@ -202,6 +204,7 @@ function PuckFieldsWrapper({ children }: { children: React.ReactNode }) {
 }
 
 export default function EditorPage() {
+  const [authStatus, setAuthStatus] = useState<'checking' | 'unauthenticated' | 'authenticated'>('checking')
   const [currentView, setCurrentView] = useState<'home' | 'collection' | 'country'>('home')
   const [activeCollectionSlug, setActiveCollectionSlug] = useState<string>('premium-jewellery')
   const [activeCountrySlug, setActiveCountrySlug] = useState<string>('united-states')
@@ -251,8 +254,29 @@ export default function EditorPage() {
     }
   }, [])
 
-  // Load existing saved data from /api/editor
+  // Verify active CMS login session on mount
   useEffect(() => {
+    let active = true
+    async function checkSession() {
+      try {
+        const res = await fetch('/api/editor/auth', { cache: 'no-store' })
+        const json = await res.json()
+        if (!active) return
+        setAuthStatus(json?.authenticated ? 'authenticated' : 'unauthenticated')
+      } catch {
+        if (!active) return
+        setAuthStatus('unauthenticated')
+      }
+    }
+    checkSession()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // Load existing saved data from /api/editor once authenticated
+  useEffect(() => {
+    if (authStatus !== 'authenticated') return
     async function loadData() {
       try {
         const res = await fetch('/api/editor')
@@ -325,7 +349,14 @@ export default function EditorPage() {
       }
     }
     loadData()
-  }, [])
+  }, [authStatus])
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/editor/auth', { method: 'DELETE' })
+    } catch {}
+    setAuthStatus('unauthenticated')
+  }
 
   // Execute publish to staging or main site
   const handleExecutePublish = async (target: 'staging' | 'main', overrideData?: Data<ComponentProps>) => {
@@ -483,6 +514,26 @@ export default function EditorPage() {
     )
   }
 
+  if (authStatus === 'checking') {
+    return (
+      <div className="w-full h-screen bg-[#0B0F17] flex flex-col items-center justify-center text-white text-sm space-y-3">
+        <div className="w-8 h-8 border-2 border-[#C9A84C] border-t-transparent rounded-full animate-spin" />
+        <p className="text-neutral-400">Verifying CMS Admin Session...</p>
+      </div>
+    )
+  }
+
+  if (authStatus === 'unauthenticated') {
+    return (
+      <EditorLoginGate
+        onSuccess={() => {
+          setLoading(true)
+          setAuthStatus('authenticated')
+        }}
+      />
+    )
+  }
+
   if (loading) {
     return (
       <div className="w-full h-screen bg-[#141416] flex flex-col items-center justify-center text-white text-sm space-y-3">
@@ -612,6 +663,16 @@ export default function EditorPage() {
             <span className="hidden md:inline">Live Website</span>
             <ExternalLink className="w-3 h-3 text-neutral-400" />
           </a>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Sign out of CMS Editor"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-medium border border-red-400/25 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
         </div>
       </header>
 

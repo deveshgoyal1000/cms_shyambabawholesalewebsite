@@ -3,6 +3,7 @@ import { put, list } from '@vercel/blob'
 import fs from 'fs'
 import path from 'path'
 import { getCountryBySlug, internationalCountries } from '@/data/internationalCountries'
+import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 
 const overridesFilePath = path.join(process.cwd(), 'src', 'data', 'countryOverrides.json')
 
@@ -32,6 +33,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const body = await request.json()
     const { slug, overrides } = body

@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { put } from '@vercel/blob'
 import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
+import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 
 export async function POST(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const data = await request.formData()
     const file: File | null = data.get('file') as unknown as File

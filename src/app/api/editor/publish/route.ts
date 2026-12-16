@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir } from 'fs/promises'
 import path from 'path'
 import { exec } from 'child_process'
 import { promisify } from 'util'
+import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 
 const execAsync = promisify(exec)
 
@@ -16,6 +17,9 @@ const localCatalogPath = path.join(process.cwd(), 'src', 'data', 'catalog.json')
 const localCountryOverridesPath = path.join(process.cwd(), 'src', 'data', 'countryOverrides.json')
 
 export async function POST(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const body = await request.json()
     const target = body.target || 'staging' // 'staging' | 'main'

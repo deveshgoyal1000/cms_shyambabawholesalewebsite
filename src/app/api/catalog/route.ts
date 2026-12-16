@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'fs/promises'
 import path from 'path'
 import { put, list } from '@vercel/blob'
 import { revalidatePath } from 'next/cache'
+import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 
 export const dynamic = 'force-dynamic'
 
@@ -173,6 +174,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const body = await request.json()
     const { code, src, categorySlug, subcategorySlug } = body
@@ -236,6 +240,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
   try {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
