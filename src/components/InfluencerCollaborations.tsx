@@ -16,19 +16,19 @@ export const DEFAULT_INFLUENCER_COLLABS: InfluencerCollabItem[] = [
     creatorName: 'Shyam Baba Wholesale',
     caption: 'Direct Manufacturing Collection',
     reelUrl: 'https://www.instagram.com/reel/Deb_2Qvzf-V/?lqvp=ZGR4dmlmYnc3d21q',
-    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-2.mp4',
+    videoUrl: '',
   },
   {
     creatorName: 'Anisha Jain · Jaipur Creator',
     caption: 'Factory Jewellery Showcase',
     reelUrl: 'https://www.instagram.com/reel/C42d9kmtRJ8/?evlk=c2p1dWFydjNpeDB2',
-    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-1.mp4',
+    videoUrl: '',
   },
   {
     creatorName: 'Anshika Vijay · Stylist',
     caption: 'Best Imitation Jewellery in Jaipur',
     reelUrl: 'https://www.instagram.com/reel/DC6lU02t--k/?lqvp=OW96NW9yNjFpYno=',
-    videoUrl: 'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/influencer-3.mp4',
+    videoUrl: '',
   },
 ]
 
@@ -54,8 +54,15 @@ function InfluencerCard({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isPlaying, setIsPlaying] = useState(true)
+  const [videoFailed, setVideoFailed] = useState(false)
 
-  const hasMp4 = Boolean(item.videoUrl && item.videoUrl.trim() !== '')
+  useEffect(() => {
+    setVideoFailed(false)
+  }, [item.videoUrl])
+
+  const trimmedVideoUrl = (item.videoUrl || '').trim()
+  const isBlockedBlobVideo = trimmedVideoUrl.includes('xtzxsxhimaac8uxm.public.blob.vercel-storage.com')
+  const hasMp4 = Boolean(trimmedVideoUrl !== '' && !isBlockedBlobVideo && !videoFailed)
   const igCode = extractInstagramCode(item.reelUrl)
 
   useEffect(() => {
@@ -119,6 +126,7 @@ function InfluencerCard({
               preload="auto"
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
+              onError={() => setVideoFailed(true)}
               className="w-full h-full object-cover object-center"
             />
             <button
