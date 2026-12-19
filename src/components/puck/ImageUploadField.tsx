@@ -51,15 +51,26 @@ export default function ImageUploadField({
     }
   }
 
+  const videoPreviewSrc =
+    value && !value.includes('#') && !value.startsWith('blob:') && !value.startsWith('data:')
+      ? `${value}#t=0.001`
+      : value
+
   return (
     <div className="space-y-2 py-1">
-      {label && <label className="block text-xs font-semibold text-neutral-300">{label}</label>}
+      {label && <label className="block text-xs font-semibold text-neutral-700">{label}</label>}
 
       {/* Preview Thumbnail */}
       {value ? (
         <div className="relative w-full h-24 rounded-lg overflow-hidden border border-neutral-700 bg-neutral-900 flex items-center justify-center">
           {mediaType === 'video' ? (
-            <video src={value} muted playsInline className="w-full h-full object-contain" />
+            <video
+              src={videoPreviewSrc}
+              muted
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-contain"
+            />
           ) : (
             <img src={value} alt="Preview" className="w-full h-full object-contain" />
           )}
