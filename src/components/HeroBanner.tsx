@@ -4,7 +4,9 @@ import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Check, Volume2, VolumeX, Play } from 'lucide-react'
 
-export const DEFAULT_HERO_VIDEO_URL =
+export const DEFAULT_HERO_VIDEO_URL = '/videos/hero-banner.mp4'
+
+const DEAD_BLOB_HERO_URL =
   'https://xtzxsxhimaac8uxm.public.blob.vercel-storage.com/videos/hero-banner.mp4'
 
 export interface HeroBannerProps {
@@ -65,12 +67,39 @@ export default function HeroBanner({
 
   const [isMuted, setIsMuted] = useState(true)
   const [isPlaying, setIsPlaying] = useState(true)
+  const [fallbackToLocal, setFallbackToLocal] = useState(false)
+  const [originPrefix, setOriginPrefix] = useState('')
 
-  const rawVideoUrl = (videoUrl || '').trim() || DEFAULT_HERO_VIDEO_URL
+  useEffect(() => {
+    setFallbackToLocal(false)
+  }, [videoUrl])
+
+  useEffect(() => {
+    // Inside Puck's srcdoc preview iframe, relative /videos/... paths need the parent origin
+    if (typeof window !== 'undefined' && window.location.origin === 'null') {
+      try {
+        if (window.parent && window.parent.location.origin !== 'null') {
+          setOriginPrefix(window.parent.location.origin)
+        }
+      } catch {
+        // Cross-origin parent ignored
+      }
+    }
+  }, [])
+
+  const trimmedVideoUrl = (videoUrl || '').trim()
+  const normalizedUrl =
+    fallbackToLocal || !trimmedVideoUrl || trimmedVideoUrl === DEAD_BLOB_HERO_URL
+      ? DEFAULT_HERO_VIDEO_URL
+      : trimmedVideoUrl
+  const resolvedUrl =
+    normalizedUrl.startsWith('/') && originPrefix
+      ? `${originPrefix}${normalizedUrl}`
+      : normalizedUrl
   const activeVideoUrl =
-    rawVideoUrl.includes('#') || rawVideoUrl.startsWith('blob:') || rawVideoUrl.startsWith('data:')
-      ? rawVideoUrl
-      : `${rawVideoUrl}#t=0.001`
+    resolvedUrl.includes('#') || resolvedUrl.startsWith('blob:') || resolvedUrl.startsWith('data:')
+      ? resolvedUrl
+      : `${resolvedUrl}#t=0.001`
   const hasVideo = true
 
   const rawPoints = [
@@ -180,6 +209,9 @@ export default function HeroBanner({
             onClick={togglePlay}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
+            onError={() => {
+              if (!fallbackToLocal) setFallbackToLocal(true)
+            }}
             className="w-full h-full object-cover block cursor-pointer"
           />
 
@@ -324,6 +356,9 @@ export default function HeroBanner({
                     onClick={togglePlay}
                     onPlay={() => setIsPlaying(true)}
                     onPause={() => setIsPlaying(false)}
+                    onError={() => {
+                      if (!fallbackToLocal) setFallbackToLocal(true)
+                    }}
                     className="w-full h-full object-cover block cursor-pointer"
                   />
 

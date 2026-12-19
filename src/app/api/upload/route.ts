@@ -33,7 +33,17 @@ export async function POST(request: NextRequest) {
           url: blob.url,
         })
       } catch (blobErr: any) {
-        console.warn('Vercel Blob upload failed, falling back to local:', blobErr)
+        console.warn('Vercel Blob upload failed:', blobErr)
+        if (process.env.VERCEL) {
+          return NextResponse.json(
+            {
+              success: false,
+              error:
+                'Vercel Blob storage is currently suspended or unavailable. Please restore/update BLOB_READ_WRITE_TOKEN in Vercel.',
+            },
+            { status: 503 }
+          )
+        }
       }
     }
 
