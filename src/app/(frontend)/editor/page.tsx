@@ -557,10 +557,10 @@ export default function EditorPage() {
         html,
         body {
           max-width: 100vw !important;
-          height: 100% !important;
-          overflow: hidden !important;
+          overflow-x: hidden !important;
+          overscroll-behavior-y: none;
         }
-        body > nav[aria-label="Mobile Bottom Menu"] {
+        nav[aria-label="Mobile Bottom Menu"] {
           display: none !important;
         }
         nextjs-portal,
@@ -865,6 +865,8 @@ export default function EditorPage() {
                 data={data}
                 onChange={(nextData) => setData(nextData as Data<ComponentProps>)}
                 onPublish={handlePuckPublish}
+                iframe={{ enabled: false }}
+                permissions={{ drag: false }}
                 ui={{
                   viewports: {
                     current: {

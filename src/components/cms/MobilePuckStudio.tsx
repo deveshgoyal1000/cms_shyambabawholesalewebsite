@@ -21,28 +21,25 @@ export default function MobilePuckStudio() {
         .sb-mobile-puck * {
           box-sizing: border-box;
         }
-        .sb-mobile-puck div[class*="_PuckCanvas_"] {
+        .sb-mobile-puck div[class*="_PuckCanvas_"],
+        .sb-mobile-puck div[class*="_PuckCanvas-inner_"],
+        .sb-mobile-puck div[class*="_PuckCanvas-root_"],
+        .sb-mobile-puck [class*="_PuckPreview_"],
+        .sb-mobile-puck #preview-frame {
+          position: static !important;
           padding: 0 !important;
-          background: #f5f0e8 !important;
-          height: 100% !important;
+          margin: 0 !important;
+          height: auto !important;
           min-height: 0 !important;
           width: 100% !important;
           max-width: 100% !important;
-          overflow: hidden !important;
-        }
-        .sb-mobile-puck div[class*="_PuckCanvas-inner_"] {
-          min-width: 0 !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          height: 100% !important;
-        }
-        .sb-mobile-puck div[class*="_PuckCanvas-root_"],
-        .sb-mobile-puck iframe#preview-frame {
-          min-width: 0 !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          height: 100% !important;
           border: 0 !important;
+          overflow: visible !important;
+        }
+        .sb-mobile-puck [data-puck-component],
+        .sb-mobile-puck video,
+        .sb-mobile-puck img {
+          touch-action: pan-y !important;
         }
         .sb-mobile-puck [class*="_ViewportControls_"] {
           display: none !important;
@@ -96,31 +93,37 @@ export default function MobilePuckStudio() {
 
       {/* Main Content Area */}
       <div className="flex-1 min-h-0 w-full relative overflow-hidden">
-        {/* TAB 1: Live Interactive Preview (kept mounted to preserve scroll & avoid iframe reloads) */}
+        {/* TAB 1: Live Interactive Preview (native iOS scrollable div, kept mounted to preserve scroll) */}
         <div
           className={
             activeTab === 'preview'
-              ? 'w-full h-full relative overflow-hidden'
+              ? 'w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white'
               : 'hidden'
           }
+          style={{ WebkitOverflowScrolling: 'touch' }}
         >
-          <Puck.Preview />
-
-          {selectedItem && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('edit')}
-              className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] hover:bg-[#103b6a] text-white text-xs font-semibold shadow-lg border border-white/20"
-            >
-              <span className="max-w-[180px] truncate">Edit: {selectedLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-            </button>
-          )}
+          <div className="relative w-full pb-20">
+            <Puck.Preview />
+          </div>
         </div>
+
+        {activeTab === 'preview' && selectedItem && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('edit')}
+            className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] hover:bg-[#103b6a] text-white text-xs font-semibold shadow-lg border border-white/20"
+          >
+            <span className="max-w-[180px] truncate">Edit: {selectedLabel}</span>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </button>
+        )}
 
         {/* TAB 2: Sections List (1-tap jump into Edit) + Add Component */}
         {activeTab === 'sections' && (
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden bg-white p-3 pb-20 space-y-4">
+          <div
+            className="w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-20 space-y-4"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
             <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
               <div>
                 <h2 className="text-sm font-bold text-neutral-900">Page Sections</h2>
@@ -158,7 +161,10 @@ export default function MobilePuckStudio() {
 
         {/* TAB 3: Full-Width Edit Fields */}
         {activeTab === 'edit' && (
-          <div className="sb-mobile-fields w-full h-full overflow-y-auto overflow-x-hidden bg-white p-3 pb-24">
+          <div
+            className="sb-mobile-fields w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-24"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
             <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5 mb-3">
               <div className="min-w-0 pr-2">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#195799]">

@@ -369,9 +369,10 @@ export default function CollectionPageEditor({
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
         {/* LEFT COLUMN / MOBILE PREVIEW TAB: Main Interactive Canvas */}
         <main
-          className={`flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-7 pb-20 md:pb-7 ${
+          className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-7 pb-20 md:pb-7 ${
             mobileTab === 'preview' ? 'block' : 'hidden md:block'
           }`}
+          style={{ WebkitOverflowScrolling: 'touch' }}
         >
           {/* VIEW 1: Subcategories Overview (e.g. Premium Jewellery) */}
           {!activeSubcategory && (
@@ -546,7 +547,10 @@ export default function CollectionPageEditor({
 
         {/* MOBILE SECTIONS TAB: Subcategories List or Gallery Actions */}
         {mobileTab === 'sections' && (
-          <div className="md:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white p-3.5 pb-16 space-y-3">
+          <div
+            className="md:hidden flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3.5 pb-16 space-y-3"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
             {!activeSubcategory ? (
               <>
                 <div className="border-b border-neutral-200 pb-2.5">
@@ -650,9 +654,10 @@ export default function CollectionPageEditor({
 
         {/* RIGHT COLUMN / MOBILE EDIT TAB: Persistent Inspector & Editing Panel */}
         <aside
-          className={`w-full md:w-[340px] shrink-0 md:border-l border-neutral-200 bg-white flex flex-col overflow-y-auto overflow-x-hidden pb-20 md:pb-4 ${
+          className={`w-full md:w-[340px] shrink-0 md:border-l border-neutral-200 bg-white flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y pb-20 md:pb-4 ${
             mobileTab === 'edit' ? 'flex-1 md:flex-initial flex' : 'hidden md:flex'
           }`}
+          style={{ WebkitOverflowScrolling: 'touch' }}
         >
           {/* Header of Right Panel */}
           <div className="p-4 border-b border-neutral-200 bg-neutral-50/70 flex items-center justify-between">
