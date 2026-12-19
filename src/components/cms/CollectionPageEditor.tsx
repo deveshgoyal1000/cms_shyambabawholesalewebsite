@@ -989,13 +989,12 @@ export default function CollectionPageEditor({
       {/* Mobile Bottom 3-Tab Switcher matching Home Page Mobile Studio */}
       <nav
         aria-label="Mobile Collection Editor Tabs"
-        className="md:hidden h-14 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="md:hidden shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 z-30 pb-[env(safe-area-inset-bottom,0px)]"
       >
         <button
           type="button"
           onClick={() => setMobileTab('preview')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'preview' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
         >
@@ -1006,7 +1005,7 @@ export default function CollectionPageEditor({
         <button
           type="button"
           onClick={() => setMobileTab('sections')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'sections' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
         >
@@ -1017,7 +1016,7 @@ export default function CollectionPageEditor({
         <button
           type="button"
           onClick={() => setMobileTab('edit')}
-          className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'edit' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
         >

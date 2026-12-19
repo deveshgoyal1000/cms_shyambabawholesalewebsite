@@ -110,7 +110,7 @@ export default function MobilePuckStudio() {
             <button
               type="button"
               onClick={() => setActiveTab('edit')}
-              className="fixed bottom-16 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] hover:bg-[#103b6a] text-white text-xs font-semibold shadow-lg border border-white/20"
+              className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] hover:bg-[#103b6a] text-white text-xs font-semibold shadow-lg border border-white/20"
             >
               <span className="max-w-[180px] truncate">Edit: {selectedLabel}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -185,13 +185,12 @@ export default function MobilePuckStudio() {
       {/* Bottom 3-Tab Switcher for Mobile Editor */}
       <nav
         aria-label="Mobile Editor Tabs"
-        className="h-14 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 z-30 pb-[env(safe-area-inset-bottom,0px)]"
       >
         <button
           type="button"
           onClick={() => setActiveTab('preview')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             activeTab === 'preview'
               ? 'text-amber-400 bg-white/5'
               : 'text-neutral-400 hover:text-white'
@@ -204,7 +203,7 @@ export default function MobilePuckStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('sections')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             activeTab === 'sections'
               ? 'text-amber-400 bg-white/5'
               : 'text-neutral-400 hover:text-white'
@@ -217,7 +216,7 @@ export default function MobilePuckStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('edit')}
-          className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             activeTab === 'edit'
               ? 'text-amber-400 bg-white/5'
               : 'text-neutral-400 hover:text-white'

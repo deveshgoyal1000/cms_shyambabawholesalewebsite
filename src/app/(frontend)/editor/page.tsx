@@ -524,7 +524,7 @@ export default function EditorPage() {
 
   if (authStatus === 'checking') {
     return (
-      <div className="w-full h-screen bg-white flex flex-col items-center justify-center text-neutral-600 text-sm space-y-3">
+      <div className="fixed inset-0 md:static w-full md:h-[100dvh] bg-white flex flex-col items-center justify-center text-neutral-600 text-sm space-y-3">
         <div className="w-7 h-7 border-2 border-[#195799] border-t-transparent rounded-full animate-spin" />
         <p className="text-neutral-500 text-xs">Loading...</p>
       </div>
@@ -544,7 +544,7 @@ export default function EditorPage() {
 
   if (loading) {
     return (
-      <div className="w-full h-screen bg-[#141416] flex flex-col items-center justify-center text-white text-sm space-y-3">
+      <div className="fixed inset-0 md:static w-full md:h-[100dvh] bg-[#141416] flex flex-col items-center justify-center text-white text-sm space-y-3">
         <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
         <p className="text-neutral-400">Loading ShyamBaba Store Studio &amp; CMS...</p>
       </div>
@@ -552,7 +552,25 @@ export default function EditorPage() {
   }
 
   return (
-    <div className="w-full max-w-[100vw] h-screen h-[100dvh] flex flex-col bg-[#141416] overflow-hidden select-none">
+    <div className="fixed inset-0 md:static w-full max-w-[100vw] md:h-[100dvh] flex flex-col bg-[#141416] overflow-hidden select-none">
+      <style dangerouslySetInnerHTML={{ __html: `
+        html,
+        body {
+          max-width: 100vw !important;
+          height: 100% !important;
+          overflow: hidden !important;
+        }
+        body > nav[aria-label="Mobile Bottom Menu"] {
+          display: none !important;
+        }
+        nextjs-portal,
+        [data-nextjs-toast],
+        [data-nextjs-dev-tools-button],
+        div[data-nextjs-dev-tools-button] {
+          display: none !important;
+          pointer-events: none !important;
+        }
+      `}} />
       {/* Top Unified Hub Navigation Bar */}
       <header className="h-14 w-full max-w-full bg-[#111215] border-b border-neutral-800 px-2.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-30 shadow-md overflow-hidden">
         {/* Left: Brand + Page Dropdown */}

@@ -193,10 +193,10 @@ export default function CountryPageEditor({
       </div>
 
       {/* Main Workspace: Preview / Mobile Sections / Edit */}
-      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
         {/* Live Country Page Preview */}
         <div
-          className={`flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-8 bg-[#FAF8F5] ${
+          className={`relative flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-8 bg-[#FAF8F5] ${
             mobileTab === 'preview' ? 'block' : 'hidden md:block'
           }`}
         >
@@ -235,7 +235,7 @@ export default function CountryPageEditor({
           <button
             type="button"
             onClick={() => setMobileTab('edit')}
-            className="md:hidden fixed bottom-16 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] text-white text-xs font-semibold shadow-lg border border-white/20"
+            className="md:hidden sticky float-right bottom-3 right-0 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] text-white text-xs font-semibold shadow-lg border border-white/20"
           >
             <span>Edit {countryData.shortName || countryData.country}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -456,13 +456,12 @@ export default function CountryPageEditor({
       {/* Mobile Bottom 3-Tab Switcher matching Home Page Mobile Studio */}
       <nav
         aria-label="Mobile Country Editor Tabs"
-        className="md:hidden h-14 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="md:hidden shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 z-30 pb-[env(safe-area-inset-bottom,0px)]"
       >
         <button
           type="button"
           onClick={() => setMobileTab('preview')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'preview' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
         >
@@ -473,7 +472,7 @@ export default function CountryPageEditor({
         <button
           type="button"
           onClick={() => setMobileTab('sections')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'sections' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
         >
@@ -484,7 +483,7 @@ export default function CountryPageEditor({
         <button
           type="button"
           onClick={() => setMobileTab('edit')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'edit' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
         >
