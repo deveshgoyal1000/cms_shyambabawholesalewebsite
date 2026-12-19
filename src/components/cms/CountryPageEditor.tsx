@@ -196,9 +196,10 @@ export default function CountryPageEditor({
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
         {/* Live Country Page Preview */}
         <div
-          className={`relative flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-8 bg-[#FAF8F5] ${
+          className={`relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-8 bg-[#FAF8F5] ${
             mobileTab === 'preview' ? 'block' : 'hidden md:block'
           }`}
+          style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <div className="max-w-2xl mx-auto pb-16 md:pb-0">
             {/* 1. Clean Minimal Country Header Card */}
@@ -231,20 +232,25 @@ export default function CountryPageEditor({
             {/* 2. Official Country Wholesale Terms Preview */}
             <CountryWholesaleTerms country={countryData} />
           </div>
+        </div>
 
+        {mobileTab === 'preview' && (
           <button
             type="button"
             onClick={() => setMobileTab('edit')}
-            className="md:hidden sticky float-right bottom-3 right-0 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] text-white text-xs font-semibold shadow-lg border border-white/20"
+            className="md:hidden absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] text-white text-xs font-semibold shadow-lg border border-white/20"
           >
             <span>Edit {countryData.shortName || countryData.country}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
-        </div>
+        )}
 
         {/* Mobile-Only Sections Tab */}
         {mobileTab === 'sections' && (
-          <div className="md:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white p-3.5 pb-16 space-y-5">
+          <div
+            className="md:hidden flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3.5 pb-16 space-y-5"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
             <div>
               <h2 className="text-sm font-bold text-neutral-900">Countries &amp; Sections</h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">
@@ -305,9 +311,10 @@ export default function CountryPageEditor({
 
         {/* Right: Clean Minimal Inspector Panel (Full-width Edit tab on Mobile) */}
         <aside
-          className={`w-full md:w-80 lg:w-96 bg-white md:border-l border-neutral-200 overflow-y-auto overflow-x-hidden p-4 sm:p-5 pb-20 md:pb-6 shrink-0 space-y-5 shadow-xs ${
+          className={`w-full md:w-80 lg:w-96 bg-white md:border-l border-neutral-200 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-4 sm:p-5 pb-20 md:pb-6 shrink-0 space-y-5 shadow-xs ${
             mobileTab === 'edit' ? 'flex-1 md:flex-initial block' : 'hidden md:block'
           }`}
+          style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <div>
             <h3
