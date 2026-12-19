@@ -107,7 +107,10 @@ function InfluencerCard({
 
   return (
     <div className="influencer-collab-card flex-shrink-0 w-[56vw] max-w-[245px] md:w-auto md:max-w-none snap-center bg-white rounded-[14px] p-2.5 sm:p-3.5 shadow-[0_6px_24px_rgba(36,27,28,0.07)]">
-      <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[8px] bg-[#F5F5F5]">
+      <div
+        className="relative aspect-[9/16] w-full overflow-hidden rounded-[8px] bg-[#F5F5F5] isolate"
+        style={{ clipPath: 'inset(0 round 8px)' }}
+      >
         {hasMp4 ? (
           <a
             href={item.reelUrl || 'https://www.instagram.com/shreeshyambabajewellers/reels/'}
@@ -165,7 +168,7 @@ function InfluencerCard({
           <iframe
             src={`https://www.instagram.com/reel/${igCode}/embed/?cr=1&v=14`}
             title={item.creatorName || 'Instagram Collaboration Reel'}
-            className="w-full h-[calc(100%+135px)] -mt-[54px] border-0 bg-[#F5F5F5]"
+            className="w-full h-full block border-0 bg-[#F5F5F5]"
             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
             allowFullScreen
             scrolling="no"
