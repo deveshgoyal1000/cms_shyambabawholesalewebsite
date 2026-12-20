@@ -100,7 +100,6 @@ export default function MobilePuckStudio() {
               ? 'w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white'
               : 'hidden'
           }
-          style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <div className="relative w-full pb-20">
             <Puck.Preview />
@@ -120,10 +119,7 @@ export default function MobilePuckStudio() {
 
         {/* TAB 2: Sections List (1-tap jump into Edit) + Add Component */}
         {activeTab === 'sections' && (
-          <div
-            className="w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-20 space-y-4"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-          >
+          <div className="w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-20 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
               <div>
                 <h2 className="text-sm font-bold text-neutral-900">Page Sections</h2>
@@ -161,10 +157,7 @@ export default function MobilePuckStudio() {
 
         {/* TAB 3: Full-Width Edit Fields */}
         {activeTab === 'edit' && (
-          <div
-            className="sb-mobile-fields w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-24"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-          >
+          <div className="sb-mobile-fields w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-24">
             <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5 mb-3">
               <div className="min-w-0 pr-2">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#195799]">

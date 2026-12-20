@@ -264,20 +264,30 @@ export default function EditorPage() {
     mq.addEventListener('change', updateVp)
 
     let active = true
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 5000)
+
     async function checkSession() {
       try {
-        const res = await fetch('/api/editor/auth', { cache: 'no-store' })
+        const res = await fetch('/api/editor/auth', {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
         const json = await res.json()
         if (!active) return
         setAuthStatus(json?.authenticated ? 'authenticated' : 'unauthenticated')
       } catch {
         if (!active) return
         setAuthStatus('unauthenticated')
+      } finally {
+        clearTimeout(timeoutId)
       }
     }
     checkSession()
     return () => {
       active = false
+      clearTimeout(timeoutId)
+      controller.abort()
       mq.removeEventListener('change', updateVp)
     }
   }, [])
@@ -524,9 +534,15 @@ export default function EditorPage() {
 
   if (authStatus === 'checking') {
     return (
-      <div className="fixed inset-0 md:static w-full md:h-[100dvh] bg-white flex flex-col items-center justify-center text-neutral-600 text-sm space-y-3">
-        <div className="w-7 h-7 border-2 border-[#195799] border-t-transparent rounded-full animate-spin" />
-        <p className="text-neutral-500 text-xs">Loading...</p>
+      <div className="fixed inset-0 md:static w-full md:h-[100dvh] bg-[#141416] flex flex-col items-center justify-center text-white text-sm space-y-3">
+        <div className="flex items-center gap-2.5 mb-1">
+          <div className="w-8 h-8 rounded-lg bg-[#195799] flex items-center justify-center text-white font-bold text-xs shadow-sm">
+            SB
+          </div>
+          <span className="font-semibold tracking-wide text-sm text-white">ShyamBaba CMS</span>
+        </div>
+        <div className="w-7 h-7 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+        <p className="text-neutral-400 text-xs">Loading ShyamBaba CMS...</p>
       </div>
     )
   }

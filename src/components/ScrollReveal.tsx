@@ -30,10 +30,11 @@ export default function ScrollReveal({
     const el = ref.current
     if (!el) return
 
-    // Immediately reveal if prefers-reduced-motion
+    // Immediately reveal inside CMS mobile preview or when user prefers reduced motion
     if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.closest('.sb-mobile-puck') ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     ) {
       setIsVisible(true)
       return
