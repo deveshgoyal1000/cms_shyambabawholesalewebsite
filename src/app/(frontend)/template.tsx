@@ -29,22 +29,8 @@ export default function RootTemplate({
   }, [])
 
   return (
-    <>
-      <noscript>
-        <style>{`.page-fade-entrance { opacity: 1 !important; }`}</style>
-      </noscript>
-      <div
-        className={`page-fade-entrance transition-opacity ease-out duration-300 ${
-          mounted ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          willChange: 'opacity',
-          transitionDuration: '320ms',
-          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-      >
-        {children}
-      </div>
-    </>
+    <div className="page-fade-entrance">
+      {children}
+    </div>
   )
 }

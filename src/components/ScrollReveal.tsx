@@ -40,17 +40,17 @@ export default function ScrollReveal({
       return
     }
 
-    // Only reveal on mount if element is clearly in the upper half of initial screen
+    // Immediately reveal if already near/inside viewport or inside CMS editor
     const rect = el.getBoundingClientRect()
-    const isAboveTheFold = rect.top < window.innerHeight * 0.5 && rect.bottom > 0
-    if (isAboveTheFold) {
+    const isNearViewport = rect.top < window.innerHeight + 120 && rect.bottom > -120
+    if (isNearViewport) {
       const timer = setTimeout(() => {
         setIsVisible(true)
-      }, delay || 60)
+      }, delay || 20)
       return () => clearTimeout(timer)
     }
 
-    // Otherwise, trigger strictly when the user scrolls to it
+    // Trigger reliably as the user scrolls near it
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -59,8 +59,8 @@ export default function ScrollReveal({
         }
       },
       {
-        threshold: threshold,
-        rootMargin: rootMargin,
+        threshold: Math.min(threshold, 0.05),
+        rootMargin: '120px 0px 120px 0px',
       }
     )
 
@@ -72,7 +72,7 @@ export default function ScrollReveal({
   return (
     <div
       ref={ref}
-      className={className}
+      className={`sb-scroll-reveal ${className}`.trim()}
       style={{
         opacity: isVisible ? 1 : 0,
         transition: `opacity ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,

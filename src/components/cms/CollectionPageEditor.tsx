@@ -366,7 +366,7 @@ export default function CollectionPageEditor({
       </header>
 
       {/* Responsive Workspace: Mobile 3-Tab Studio (Preview | Sections | Edit) & Desktop 2-Column */}
-      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative isolate z-0">
         {/* LEFT COLUMN / MOBILE PREVIEW TAB: Main Interactive Canvas */}
         <main
           className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-7 pb-20 md:pb-7 ${
@@ -989,7 +989,7 @@ export default function CollectionPageEditor({
       {/* Mobile Bottom 3-Tab Switcher matching Home Page Mobile Studio */}
       <nav
         aria-label="Mobile Collection Editor Tabs"
-        className="md:hidden shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 z-30 pb-[env(safe-area-inset-bottom,0px)]"
+        className="md:hidden relative z-50 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 pb-[env(safe-area-inset-bottom,0px)]"
       >
         <button
           type="button"
