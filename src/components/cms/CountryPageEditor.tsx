@@ -199,7 +199,6 @@ export default function CountryPageEditor({
           className={`relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-8 bg-[#FAF8F5] ${
             mobileTab === 'preview' ? 'block' : 'hidden md:block'
           }`}
-          style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <div className="max-w-2xl mx-auto pb-16 md:pb-0">
             {/* 1. Clean Minimal Country Header Card */}
@@ -247,10 +246,7 @@ export default function CountryPageEditor({
 
         {/* Mobile-Only Sections Tab */}
         {mobileTab === 'sections' && (
-          <div
-            className="md:hidden flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3.5 pb-16 space-y-5"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-          >
+          <div className="md:hidden flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3.5 pb-16 space-y-5">
             <div>
               <h2 className="text-sm font-bold text-neutral-900">Countries &amp; Sections</h2>
               <p className="text-[11px] text-neutral-500 mt-0.5">
@@ -314,7 +310,6 @@ export default function CountryPageEditor({
           className={`w-full md:w-80 lg:w-96 bg-white md:border-l border-neutral-200 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-4 sm:p-5 pb-20 md:pb-6 shrink-0 space-y-5 shadow-xs ${
             mobileTab === 'edit' ? 'flex-1 md:flex-initial block' : 'hidden md:block'
           }`}
-          style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <div>
             <h3

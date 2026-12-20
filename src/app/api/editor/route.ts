@@ -17,7 +17,10 @@ export async function GET() {
       try {
         const { blobs } = await list({ prefix: 'home-puck.json' })
         if (blobs.length > 0) {
-          const res = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' })
+          const res = await fetch(`${blobs[0].url}?t=${Date.now()}`, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(1500),
+          })
           if (res.ok) {
             const data = await res.json()
             return NextResponse.json({ success: true, data })
