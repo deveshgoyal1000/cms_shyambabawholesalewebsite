@@ -41,6 +41,10 @@ export default function MobilePuckStudio() {
         .sb-mobile-puck img {
           touch-action: pan-y !important;
         }
+        .sb-mobile-puck iframe {
+          position: relative !important;
+          z-index: 0 !important;
+        }
         .sb-mobile-puck .sb-scroll-reveal {
           opacity: 1 !important;
           transition: none !important;
@@ -97,7 +101,10 @@ export default function MobilePuckStudio() {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-h-0 w-full relative overflow-hidden isolate z-0">
+      <div
+        className="flex-1 min-h-0 w-full relative overflow-hidden isolate z-0"
+        style={{ contain: 'layout paint', clipPath: 'inset(0)' }}
+      >
         {/* TAB 1: Live Interactive Preview (native iOS scrollable div, kept mounted to preserve scroll) */}
         <div
           className={
