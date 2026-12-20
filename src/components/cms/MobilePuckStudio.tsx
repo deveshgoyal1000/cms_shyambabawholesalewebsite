@@ -41,6 +41,11 @@ export default function MobilePuckStudio() {
         .sb-mobile-puck img {
           touch-action: pan-y !important;
         }
+        .sb-mobile-puck .sb-scroll-reveal {
+          opacity: 1 !important;
+          transition: none !important;
+          transform: none !important;
+        }
         .sb-mobile-puck [class*="_ViewportControls_"] {
           display: none !important;
         }
@@ -92,7 +97,7 @@ export default function MobilePuckStudio() {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-h-0 w-full relative overflow-hidden">
+      <div className="flex-1 min-h-0 w-full relative overflow-hidden isolate z-0">
         {/* TAB 1: Live Interactive Preview (native iOS scrollable div, kept mounted to preserve scroll) */}
         <div
           className={
@@ -184,7 +189,7 @@ export default function MobilePuckStudio() {
       {/* Bottom 3-Tab Switcher for Mobile Editor */}
       <nav
         aria-label="Mobile Editor Tabs"
-        className="shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 z-30 pb-[env(safe-area-inset-bottom,0px)]"
+        className="relative z-50 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 pb-[env(safe-area-inset-bottom,0px)]"
       >
         <button
           type="button"

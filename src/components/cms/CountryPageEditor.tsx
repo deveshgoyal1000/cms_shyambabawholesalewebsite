@@ -193,7 +193,7 @@ export default function CountryPageEditor({
       </div>
 
       {/* Main Workspace: Preview / Mobile Sections / Edit */}
-      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative isolate z-0">
         {/* Live Country Page Preview */}
         <div
           className={`relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-8 bg-[#FAF8F5] ${
@@ -458,7 +458,7 @@ export default function CountryPageEditor({
       {/* Mobile Bottom 3-Tab Switcher matching Home Page Mobile Studio */}
       <nav
         aria-label="Mobile Country Editor Tabs"
-        className="md:hidden shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 z-30 pb-[env(safe-area-inset-bottom,0px)]"
+        className="md:hidden relative z-50 shrink-0 w-full bg-[#111215] border-t border-neutral-800 grid grid-cols-3 pb-[env(safe-area-inset-bottom,0px)]"
       >
         <button
           type="button"
