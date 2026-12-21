@@ -46,19 +46,17 @@ export default function CountryPageEditor({
   const [saving, setSaving] = useState<boolean>(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
-  const tabHydratedRef = useRef(false)
   const requestSeqRef = useRef(0)
 
   useEffect(() => {
     const initialTab = readEditorUrlState().tab
     if (initialTab) setMobileTab(initialTab)
-    tabHydratedRef.current = true
   }, [])
 
-  useEffect(() => {
-    if (!tabHydratedRef.current) return
-    writeEditorUrlState({ tab: mobileTab })
-  }, [mobileTab])
+  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+    setMobileTab(nextTab)
+    writeEditorUrlState({ tab: nextTab })
+  }
 
   // Update country when countrySlug prop changes
   useEffect(() => {
@@ -274,7 +272,7 @@ export default function CountryPageEditor({
                     type="button"
                     onClick={() => {
                       handleSelectCountry(item.slug)
-                      setMobileTab('edit')
+                      selectMobileTab('edit')
                     }}
                     className={`w-full px-3.5 py-3 rounded-xl border text-left flex items-center justify-between text-xs font-semibold transition-colors ${
                       selectedSlug === item.slug
@@ -301,7 +299,7 @@ export default function CountryPageEditor({
                   <button
                     key={sec}
                     type="button"
-                    onClick={() => setMobileTab('edit')}
+                    onClick={() => selectMobileTab('edit')}
                     className="w-full px-3.5 py-3 rounded-xl border border-neutral-200 bg-white text-left flex items-center justify-between text-xs font-semibold text-neutral-800"
                   >
                     <span>{sec}</span>
@@ -470,7 +468,7 @@ export default function CountryPageEditor({
       >
         <button
           type="button"
-          onClick={() => setMobileTab('preview')}
+          onClick={() => selectMobileTab('preview')}
           className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'preview' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
@@ -481,7 +479,7 @@ export default function CountryPageEditor({
 
         <button
           type="button"
-          onClick={() => setMobileTab('sections')}
+          onClick={() => selectMobileTab('sections')}
           className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'sections' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
@@ -492,7 +490,7 @@ export default function CountryPageEditor({
 
         <button
           type="button"
-          onClick={() => setMobileTab('edit')}
+          onClick={() => selectMobileTab('edit')}
           className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'edit' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}

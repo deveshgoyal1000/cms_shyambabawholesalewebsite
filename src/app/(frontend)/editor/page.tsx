@@ -211,7 +211,6 @@ export default function EditorPage() {
   const [currentView, setCurrentView] = useState<'home' | 'collection' | 'country'>('home')
   const [activeCollectionSlug, setActiveCollectionSlug] = useState<string>('premium-jewellery')
   const [activeCountrySlug, setActiveCountrySlug] = useState<string>('united-states')
-  const urlHydratedRef = useRef(false)
 
   const [data, setData] = useState<Data<ComponentProps>>(defaultHomeData)
   const [loading, setLoading] = useState<boolean>(true)
@@ -226,6 +225,23 @@ export default function EditorPage() {
   // Live Publish State
   const [isPublishing, setIsPublishing] = useState<boolean>(false)
 
+  const navigateToHome = () => {
+    writeEditorUrlState({ view: 'home', tab: 'preview' })
+    setCurrentView('home')
+  }
+
+  const navigateToCountry = (slug: string) => {
+    writeEditorUrlState({ view: 'country', country: slug, tab: 'preview' })
+    setActiveCountrySlug(slug)
+    setCurrentView('country')
+  }
+
+  const navigateToCollection = (slug: string) => {
+    writeEditorUrlState({ view: 'collection', collection: slug, sub: undefined, gallery: false, tab: 'preview' })
+    setActiveCollectionSlug(slug)
+    setCurrentView('collection')
+  }
+
   // Restore view/collection/country from URL on initial mount so browser refresh keeps current page
   useEffect(() => {
     const initial = readEditorUrlState()
@@ -238,34 +254,18 @@ export default function EditorPage() {
     } else {
       setCurrentView('home')
     }
-    urlHydratedRef.current = true
   }, [])
-
-  // Keep URL query params synced as the user navigates across Home / Country / Collection
-  useEffect(() => {
-    if (!urlHydratedRef.current) return
-    if (currentView === 'home') {
-      writeEditorUrlState({ view: 'home' })
-    } else if (currentView === 'country') {
-      writeEditorUrlState({ view: 'country', country: activeCountrySlug })
-    } else if (currentView === 'collection') {
-      writeEditorUrlState({ view: 'collection', collection: activeCollectionSlug })
-    }
-  }, [currentView, activeCollectionSlug, activeCountrySlug])
 
   // Global Listeners for In-Editor Navigation, Country Pages, Bulk Upload & 401 Session Recovery
   useEffect(() => {
     const handleOpenCollection = (e: any) => {
       const slug = e.detail?.slug || 'premium-jewellery'
-      writeEditorUrlState({ view: 'collection', collection: slug, sub: undefined, gallery: false })
-      setActiveCollectionSlug(slug)
-      setCurrentView('collection')
+      navigateToCollection(slug)
     }
 
     const handleOpenCountry = (e: any) => {
       const slug = e.detail?.slug || 'united-states'
-      setActiveCountrySlug(slug)
-      setCurrentView('country')
+      navigateToCountry(slug)
     }
 
     const handleOpenBulk = (e: any) => {
@@ -701,7 +701,7 @@ export default function EditorPage() {
         {currentView !== 'home' && (
           <div className="hidden sm:flex items-center gap-2">
             <button
-              onClick={() => setCurrentView('home')}
+              onClick={navigateToHome}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold transition-all cursor-pointer"
             >
               <span>&larr; Back to Home Page Editor</span>
@@ -777,7 +777,7 @@ export default function EditorPage() {
           <div className="w-full h-full">
             <CountryPageEditor
               countrySlug={activeCountrySlug}
-              onBackToHome={() => setCurrentView('home')}
+              onBackToHome={navigateToHome}
               onCountryChange={(slug) => setActiveCountrySlug(slug)}
             />
           </div>
@@ -786,7 +786,7 @@ export default function EditorPage() {
           <div className="w-full h-full">
             <CollectionPageEditor
               collectionSlug={activeCollectionSlug}
-              onBackToHome={() => setCurrentView('home')}
+              onBackToHome={navigateToHome}
             />
           </div>
         ) : (

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Puck, usePuck } from '@measured/puck'
 import { Eye, Layers, SlidersHorizontal, Undo2, Redo2, Plus } from 'lucide-react'
 import { puckConfig } from '@/puck.config'
@@ -10,18 +10,16 @@ export default function MobilePuckStudio() {
   const { selectedItem, history } = usePuck()
   const [activeTab, setActiveTab] = useState<'preview' | 'sections' | 'edit'>('preview')
   const [showAddBlocks, setShowAddBlocks] = useState(false)
-  const tabHydratedRef = useRef(false)
 
   useEffect(() => {
     const initialTab = readEditorUrlState().tab
     if (initialTab) setActiveTab(initialTab)
-    tabHydratedRef.current = true
   }, [])
 
-  useEffect(() => {
-    if (!tabHydratedRef.current) return
-    writeEditorUrlState({ tab: activeTab })
-  }, [activeTab])
+  const selectTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+    setActiveTab(nextTab)
+    writeEditorUrlState({ tab: nextTab })
+  }
 
   const selectedLabel = selectedItem
     ? (puckConfig.components as any)[selectedItem.type]?.label || selectedItem.type
@@ -82,7 +80,7 @@ export default function MobilePuckStudio() {
       <div className="h-10 shrink-0 bg-[#18191d] border-b border-neutral-800 px-3 flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => setActiveTab('sections')}
+          onClick={() => selectTab('sections')}
           className="flex items-center gap-1.5 min-w-0 text-left text-xs text-neutral-200 font-medium truncate"
         >
           <span className="w-2 h-2 rounded-full bg-[#C9A84C] shrink-0" />
@@ -161,7 +159,7 @@ export default function MobilePuckStudio() {
             <div
               className="sb-mobile-outline"
               onClick={() => {
-                setTimeout(() => setActiveTab('edit'), 80)
+                setTimeout(() => selectTab('edit'), 80)
               }}
             >
               <Puck.Outline />
@@ -183,7 +181,7 @@ export default function MobilePuckStudio() {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveTab('sections')}
+                onClick={() => selectTab('sections')}
                 className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-semibold shrink-0"
               >
                 All Sections
@@ -202,7 +200,7 @@ export default function MobilePuckStudio() {
       >
         <button
           type="button"
-          onClick={() => setActiveTab('preview')}
+          onClick={() => selectTab('preview')}
           className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             activeTab === 'preview'
               ? 'text-amber-400 bg-white/5'
@@ -215,7 +213,7 @@ export default function MobilePuckStudio() {
 
         <button
           type="button"
-          onClick={() => setActiveTab('sections')}
+          onClick={() => selectTab('sections')}
           className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             activeTab === 'sections'
               ? 'text-amber-400 bg-white/5'
@@ -228,7 +226,7 @@ export default function MobilePuckStudio() {
 
         <button
           type="button"
-          onClick={() => setActiveTab('edit')}
+          onClick={() => selectTab('edit')}
           className={`h-14 relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             activeTab === 'edit'
               ? 'text-amber-400 bg-white/5'
