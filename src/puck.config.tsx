@@ -198,7 +198,7 @@ export const puckConfig: Config<ComponentProps> = {
       fields: {
         videoUrl: {
           type: 'custom',
-          label: '0. Hero Autoplay Video (MP4 — overrides mobile graphic when set)',
+          label: 'Hero Autoplay Video (MP4 — overrides mobile graphic when set)',
           render: ({ value, onChange }) => (
             <ImageUploadField
               label="Hero Autoplay Video (MP4)"
@@ -210,14 +210,14 @@ export const puckConfig: Config<ComponentProps> = {
         },
         bgImageMobile: {
           type: 'custom',
-          label: '1. Mobile Graphic Banner / Background Image',
+          label: 'Mobile Graphic Banner / Background Image',
           render: ({ value, onChange }) => (
             <ImageUploadField label="Mobile Graphic Banner Image (Primary)" value={value} onChange={onChange} />
           ),
         },
         bgImageDesktop: {
           type: 'custom',
-          label: '2. Desktop Hero Background Image',
+          label: 'Desktop Hero Background Image',
           render: ({ value, onChange }) => (
             <ImageUploadField label="Desktop Hero Background Image" value={value} onChange={onChange} />
           ),
@@ -295,7 +295,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 3a. Trust Benefits Moving Marquee Bar below Hero
     HeroMarqueeBarBlock: {
-      label: '3a. Moving Benefits Bar (Below Hero)',
+      label: '4. Moving Benefits Bar (Below Hero)',
       fields: {
         items: {
           type: 'array',
@@ -340,7 +340,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 3. Shop by Categories
     ShopByCategoriesBlock: {
-      label: '3. Shop by Categories (Detailed Grid)',
+      label: '5. Shop by Categories (Detailed Grid)',
       fields: {
         enterPages: {
           type: 'custom',
@@ -425,7 +425,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 3b. Jewellery Collections (Circle Grid)
     JewelleryCollectionsBlock: {
-      label: '3b. Jewellery Collections (Circle Grid)',
+      label: '6. Jewellery Collections (Circle Grid)',
       fields: {
         heading: { type: 'text', label: 'Section Heading' },
         collections: {
@@ -461,7 +461,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 4. Trending Gallery / Instagram Reels Section
     GallerySectionBlock: {
-      label: '4. Instagram Reels & Video Showcase',
+      label: '7. Instagram Reels & Video Showcase',
       fields: {
         connectInstagram: {
           type: 'custom',
@@ -553,7 +553,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 5. International Wholesale
     InternationalWholesaleBlock: {
-      label: '5. International Wholesale (50+ Countries)',
+      label: '8. International Wholesale (50+ Countries)',
       fields: {
         enterCountryPages: {
           type: 'custom',
@@ -632,7 +632,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 6. Manufacturer vs Trader Comparison
     ManufacturerComparisonBlock: {
-      label: '6. Manufacturer vs Trader Comparison',
+      label: '9. Manufacturer vs Trader Comparison',
       fields: {
         heading: { type: 'text', label: 'Section Heading' },
         subheading: { type: 'text', label: 'Subheading' },
@@ -693,7 +693,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 7. Factory Story
     FactoryStoryBlock: {
-      label: '7. Factory Story (Jaipur Manufacturing Unit)',
+      label: '16. Factory Story (Jaipur Manufacturing Unit)',
       fields: {
         headlineLine1: { type: 'text', label: 'Headline Line 1' },
         headlineLine2: { type: 'text', label: 'Headline Line 2' },
@@ -788,7 +788,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 8. Video Shopping CTA
     VideoShoppingCTABlock: {
-      label: '9. Live Video Call Shopping CTA',
+      label: '17. Live Video Call Shopping CTA',
       fields: {
         heading: { type: 'text', label: 'Heading' },
         subheading: { type: 'text', label: 'Subheading' },
@@ -813,7 +813,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 9b. Influencer Collaborations (Kaushalya-style video carousel)
     InfluencerCollaborationsBlock: {
-      label: '9b. Influencer Collaborations',
+      label: '10. Influencer Collaborations',
       fields: {
         eyebrow: { type: 'text', label: 'Optional Eyebrow (leave empty for heading only)' },
         heading: { type: 'text', label: 'Section Heading' },
@@ -858,7 +858,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 10. Customer Testimonials
     TestimonialsBlock: {
-      label: '10. Retailer Testimonials',
+      label: '11. Retailer Testimonials',
       fields: {
         heading: { type: 'text', label: 'Heading' },
       },
@@ -870,7 +870,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 10b. Store Location & Showroom Tour
     StoreLocationBlock: {
-      label: '10b. Our Store Location & Showroom',
+      label: '12. Our Store Location & Showroom',
       fields: {
         eyebrow: { type: 'text', label: 'Brand Eyebrow' },
         heading: { type: 'text', label: 'Section Heading' },
@@ -954,7 +954,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 11. FAQ Accordion
     FAQSectionBlock: {
-      label: '11. Wholesale FAQ Section',
+      label: '13. Wholesale FAQ Section',
       fields: {
         heading: { type: 'text', label: 'Heading' },
       },
@@ -966,7 +966,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 12. Wholesale Lead CTA
     WholesaleLeadCTABlock: {
-      label: '12. Wholesale Lead CTA (Bottom Banner)',
+      label: '14. Wholesale Lead CTA (Bottom Banner)',
       fields: {
         title: { type: 'text', label: 'Headline' },
         description: { type: 'textarea', label: 'Description' },
@@ -992,7 +992,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 13. Footer
     FooterBlock: {
-      label: '13. Website Footer',
+      label: '15. Website Footer',
       fields: {
         companyName: { type: 'text', label: 'Company Name' },
         tagline: { type: 'text', label: 'Tagline' },
