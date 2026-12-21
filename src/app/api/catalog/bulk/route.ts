@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { put, list } from '@vercel/blob'
-import { writeFile, readFile, mkdir } from 'fs/promises'
+import { revalidatePath } from 'next/cache'
+import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
+import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
+import { saveCmsMedia, hasCmsDatabase } from '@/lib/cmsStorage'
 
 export async function POST(request: NextRequest) {
   if (!getEditorSessionFromRequest(request).valid) {
@@ -18,23 +20,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'No files provided for bulk upload' }, { status: 400 })
     }
 
-    const catalogPath = path.join(process.cwd(), 'src', 'data', 'catalog.json')
-    let catalog: any[] | null = null
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      try {
-        const { blobs } = await list({ prefix: 'catalog.json' })
-        if (blobs.length > 0) {
-          const r = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' })
-          if (r.ok) catalog = await r.json()
-        }
-      } catch {}
-    }
-    if (!catalog) {
-      const catalogRaw = await readFile(catalogPath, 'utf8')
-      catalog = JSON.parse(catalogRaw)
-    }
-
-    const targetCategory = catalog!.find((c: any) => c.slug === categorySlug)
+    const catalog = await getCatalogData()
+    const targetCategory = catalog.find((c: any) => c.slug === categorySlug)
     if (!targetCategory) {
       return NextResponse.json({ success: false, error: `Category ${categorySlug} not found` }, { status: 404 })
     }
@@ -45,9 +32,11 @@ export async function POST(request: NextRequest) {
     }
 
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads')
-    try {
-      await mkdir(uploadsDir, { recursive: true })
-    } catch {}
+    if (!hasCmsDatabase()) {
+      try {
+        await mkdir(uploadsDir, { recursive: true })
+      } catch {}
+    }
 
     const newProducts: any[] = []
 
@@ -60,24 +49,14 @@ export async function POST(request: NextRequest) {
       const fileName = `${Date.now()}-${i}-${cleanFileName}`
 
       let fileUrl = `/uploads/${fileName}`
-
-      // If Vercel Blob configured
-      if (process.env.BLOB_READ_WRITE_TOKEN) {
-        try {
-          const blob = await put(`uploads/${fileName}`, buffer, { access: 'public' })
-          fileUrl = blob.url
-        } catch (e) {
-          console.warn('Vercel Blob failed, falling back to local file:', e)
-        }
-      }
-
-      // Local write fallback when writable
-      try {
+      if (hasCmsDatabase()) {
+        await saveCmsMedia(fileName, file.name, file.type || 'image/jpeg', buffer)
+        fileUrl = `/api/media/${encodeURIComponent(fileName)}`
+      } else {
         const localFilePath = path.join(uploadsDir, fileName)
         await writeFile(localFilePath, buffer)
-      } catch {}
+      }
 
-      // Use the image filename directly as the product code / image title
       const baseName = file.name.replace(/\.[^/.]+$/, '').trim()
       const derivedCode = baseName
         ? baseName.toUpperCase().replace(/\s+/g, '-')
@@ -102,7 +81,6 @@ export async function POST(request: NextRequest) {
       newProducts.push(newProductItem)
     }
 
-    // Recalculate total items for category
     if (targetCategory.subcategories) {
       targetCategory.totalItems = targetCategory.subcategories.reduce(
         (sum: number, s: any) => sum + (s.images?.length || s.itemCount || 0),
@@ -112,25 +90,20 @@ export async function POST(request: NextRequest) {
       targetCategory.totalItems = targetCategory.images.length
     }
 
-    // Save updated catalog.json to Vercel Blob + local fallback
-    const jsonString = JSON.stringify(catalog, null, 2)
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      try {
-        await put('catalog.json', jsonString, {
-          access: 'public',
-          addRandomSuffix: false,
-          allowOverwrite: true,
-          cacheControlMaxAge: 0,
-        })
-      } catch {}
-    }
+    await saveCatalogData(catalog)
+
     try {
-      await writeFile(catalogPath, jsonString, 'utf8')
+      revalidatePath('/collections', 'layout')
+      revalidatePath(`/collections/${categorySlug}`, 'page')
+      if (subcategorySlug) {
+        revalidatePath(`/collections/${categorySlug}/${subcategorySlug}`, 'page')
+      }
+      revalidatePath('/', 'layout')
     } catch {}
 
     return NextResponse.json({
       success: true,
-      message: `Successfully uploaded ${newProducts.length} products to ${targetSub ? targetSub.name : targetCategory.name}!`,
+      message: `Uploaded ${newProducts.length} product(s) to ${targetSub ? targetSub.name : targetCategory.name}!`,
       count: newProducts.length,
       products: newProducts,
     })

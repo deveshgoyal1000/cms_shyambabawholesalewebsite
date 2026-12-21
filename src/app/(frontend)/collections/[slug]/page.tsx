@@ -6,7 +6,14 @@ import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
 import CatalogImageGallery from '@/components/CatalogImageGallery'
 import CollectionNavPills, { NavPillItem } from '@/components/CollectionNavPills'
-import { findCategoryOrSubcategory, getAllCategories } from '@/lib/catalog'
+import { getAllCategories } from '@/lib/catalog'
+import {
+  findDynamicCategoryOrSubcategory,
+  getCatalogData,
+} from '@/lib/catalogServer'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function generateStaticParams() {
   const categories = getAllCategories()
@@ -39,7 +46,7 @@ export default async function CollectionPage({
 
   // View for /collections/all
   if (slug === 'all') {
-    const allCategories = getAllCategories()
+    const allCategories = await getCatalogData()
     const mainCategoryPills: NavPillItem[] = [
       { label: 'All', href: '/collections/all', isActive: true },
       ...allCategories.map((c) => ({
@@ -112,7 +119,7 @@ export default async function CollectionPage({
     )
   }
 
-  const result = findCategoryOrSubcategory(slug)
+  const result = await findDynamicCategoryOrSubcategory(slug)
 
   if (!result) {
     notFound()
@@ -120,7 +127,7 @@ export default async function CollectionPage({
 
   const { type, category, subcategory } = result
   const displayName = type === 'subcategory' ? subcategory?.name : category.name
-  const allCategories = getAllCategories()
+  const allCategories = await getCatalogData()
 
   const navPills: NavPillItem[] =
     category.subcategories && category.subcategories.length > 0

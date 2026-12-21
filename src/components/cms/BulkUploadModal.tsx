@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { prepareImageForUpload, parseApiResponse } from '@/lib/clientUpload'
 import {
   Upload,
   X,
@@ -141,36 +142,35 @@ export default function BulkUploadModal({
     setMessage(null)
 
     try {
-      const formData = new FormData()
-      formData.append('categorySlug', selectedCategory)
-      if (selectedSubcategory) {
-        formData.append('subcategorySlug', selectedSubcategory)
+      let uploaded = 0
+      for (let i = 0; i < files.length; i++) {
+        const prepared = await prepareImageForUpload(files[i].file)
+        const formData = new FormData()
+        formData.append('categorySlug', selectedCategory)
+        if (selectedSubcategory) {
+          formData.append('subcategorySlug', selectedSubcategory)
+        }
+        formData.append('files', prepared)
+
+        const res = await fetch('/api/catalog/bulk', {
+          method: 'POST',
+          body: formData,
+        })
+
+        const json = await parseApiResponse(res)
+        if (!res.ok || !json.success) {
+          throw new Error(json.error || `Failed to upload ${files[i].file.name}`)
+        }
+        uploaded += json.count || 1
+        setProgress(Math.round(((i + 1) / files.length) * 100))
       }
 
-      files.forEach((item) => {
-        formData.append('files', item.file)
-      })
-
-      setProgress(45)
-
-      const res = await fetch('/api/catalog/bulk', {
-        method: 'POST',
-        body: formData,
-      })
-
-      const json = await res.json()
-      setProgress(100)
-
-      if (json.success) {
-        setMessage(json.message || `Successfully added ${files.length} products!`)
-        setTimeout(() => {
-          setFiles([])
-          onSuccess?.()
-          onClose()
-        }, 1500)
-      } else {
-        setErrorMsg(json.error || 'Failed to upload products')
-      }
+      setMessage(`Successfully uploaded ${uploaded} product(s) live!`)
+      setTimeout(() => {
+        setFiles([])
+        onSuccess?.()
+        onClose()
+      }, 1500)
     } catch (err: any) {
       setErrorMsg(err.message || 'Error occurred during bulk upload')
     } finally {
@@ -231,7 +231,7 @@ export default function BulkUploadModal({
                   setSelectedCategory(e.target.value)
                   setSelectedSubcategory('')
                 }}
-                className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-xs font-semibold text-neutral-800 focus:ring-2 focus:ring-[#195799]/30"
+                className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-base sm:text-xs font-semibold text-neutral-800 focus:ring-2 focus:ring-[#195799]/30"
               >
                 {categories.map((c) => (
                   <option key={c.slug} value={c.slug}>

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import { prepareImageForUpload, parseApiResponse } from '@/lib/clientUpload'
 import {
   ChevronLeft,
   Upload,
@@ -133,6 +134,9 @@ export default function CollectionPageEditor({
   }
 
   useEffect(() => {
+    setActiveSubcategory(null)
+    setSelectedSubcategory(null)
+    setSelectedProduct(null)
     loadCategoryData()
   }, [collectionSlug])
 
@@ -160,9 +164,9 @@ export default function CollectionPageEditor({
         }),
       })
 
-      const json = await res.json()
-      if (json.success) {
-        showToast('Subcategory updated successfully!')
+      const json = await parseApiResponse(res)
+      if (res.ok && json.success) {
+        showToast('Subcategory saved & live on website!')
         await loadCategoryData()
       } else {
         alert(json.error || 'Failed to update')
@@ -175,20 +179,23 @@ export default function CollectionPageEditor({
   }
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const rawFile = e.target.files?.[0]
+    if (!rawFile) return
 
     try {
+      const file = await prepareImageForUpload(rawFile)
       const formData = new FormData()
       formData.append('file', file)
       const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      const json = await res.json()
-      if (json.success && json.url) {
+      const json = await parseApiResponse(res)
+      if (res.ok && json.success && json.url) {
         setSubImageInput(json.url)
-        showToast('Cover photo uploaded!')
+        showToast('Cover photo uploaded! Tap Save to publish.')
+      } else {
+        alert(json.error || 'Cover upload failed')
       }
-    } catch (e) {
-      console.error(e)
+    } catch (err: any) {
+      alert('Error uploading cover: ' + (err?.message || 'Upload failed'))
     }
   }
 
@@ -199,31 +206,37 @@ export default function CollectionPageEditor({
     setIsUploading(true)
     setUploadSuccess(null)
 
+    let uploadedCount = 0
     try {
-      const formData = new FormData()
-      formData.append('categorySlug', category.slug)
-      formData.append('subcategorySlug', targetSub.slug)
-      uploadFiles.forEach((file) => {
-        formData.append('files', file)
-      })
+      for (let i = 0; i < uploadFiles.length; i++) {
+        setUploadSuccess(`Uploading ${i + 1} of ${uploadFiles.length}...`)
+        const prepared = await prepareImageForUpload(uploadFiles[i])
+        const formData = new FormData()
+        formData.append('categorySlug', category.slug)
+        formData.append('subcategorySlug', targetSub.slug)
+        formData.append('files', prepared)
 
-      const res = await fetch('/api/catalog/bulk', {
-        method: 'POST',
-        body: formData,
-      })
+        const res = await fetch('/api/catalog/bulk', {
+          method: 'POST',
+          body: formData,
+        })
 
-      const json = await res.json()
-      if (json.success) {
-        showToast(`Uploaded ${uploadFiles.length} photos! Filenames saved as product codes.`)
-        setUploadSuccess(`Successfully uploaded ${uploadFiles.length} items!`)
-        setUploadFiles([])
-        if (fileInputRef.current) fileInputRef.current.value = ''
-        await loadCategoryData()
-      } else {
-        alert(json.error || 'Upload failed')
+        const json = await parseApiResponse(res)
+        if (!res.ok || !json.success) {
+          throw new Error(json.error || `Failed on ${uploadFiles[i].name}`)
+        }
+        uploadedCount += json.count || 1
       }
+
+      showToast(`Uploaded ${uploadedCount} photos live! Filenames saved as product codes.`)
+      setUploadSuccess(`Successfully uploaded ${uploadedCount} items!`)
+      setUploadFiles([])
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      await loadCategoryData()
     } catch (err: any) {
+      setUploadSuccess(null)
       alert('Error during upload: ' + err.message)
+      if (uploadedCount > 0) await loadCategoryData()
     } finally {
       setIsUploading(false)
     }
@@ -350,8 +363,8 @@ export default function CollectionPageEditor({
           <a
             href={
               activeSubcategory
-                ? `/collections/${category.slug}/${activeSubcategory.slug}`
-                : `/collections/${category.slug}`
+                ? `https://shyambabawholesalewebsite.vercel.app/collections/${category.slug}/${activeSubcategory.slug}`
+                : `https://shyambabawholesalewebsite.vercel.app/collections/${category.slug}`
             }
             target="_blank"
             rel="noopener noreferrer"

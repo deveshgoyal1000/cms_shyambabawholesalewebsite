@@ -61,7 +61,7 @@ export default function MobilePuckStudio() {
         .sb-mobile-puck .sb-mobile-fields input,
         .sb-mobile-puck .sb-mobile-fields textarea,
         .sb-mobile-puck .sb-mobile-fields select {
-          font-size: 14px !important;
+          font-size: 16px !important;
         }
       `}} />
 

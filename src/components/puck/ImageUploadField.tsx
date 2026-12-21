@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { Upload, Check, Loader2, Image as ImageIcon } from 'lucide-react'
+import { prepareImageForUpload, parseApiResponse } from '@/lib/clientUpload'
 
 interface ImageUploadFieldProps {
   value: string
@@ -27,21 +28,22 @@ export default function ImageUploadField({
     setUploadSuccess(false)
 
     try {
+      const prepared = mediaType === 'image' ? await prepareImageForUpload(file) : file
       const formData = new FormData()
-      formData.append('file', file)
+      formData.append('file', prepared)
 
       const res = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
       })
 
-      const json = await res.json()
-      if (json.success && json.url) {
+      const json = await parseApiResponse(res)
+      if (res.ok && json.success && json.url) {
         onChange(json.url)
         setUploadSuccess(true)
         setTimeout(() => setUploadSuccess(false), 3000)
       } else {
-        alert(json.error || 'Failed to upload image')
+        alert(json.error || 'Failed to upload file')
       }
     } catch (err: any) {
       console.error('Upload error:', err)
@@ -117,7 +119,7 @@ export default function ImageUploadField({
         value={value || ''}
         placeholder={mediaType === 'video' ? '/videos/reel.mp4 or https://' : '/images/example.jpg or https://'}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full text-xs px-2.5 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 focus:outline-none focus:border-[#195799]"
+        className="w-full text-base sm:text-xs px-2.5 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 focus:outline-none focus:border-[#195799]"
       />
     </div>
   )
