@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { Puck, usePuck } from '@measured/puck'
-import { Eye, Layers, SlidersHorizontal, Undo2, Redo2, Plus, ArrowRight } from 'lucide-react'
+import { Eye, Layers, SlidersHorizontal, Undo2, Redo2, Plus } from 'lucide-react'
 import { puckConfig } from '@/puck.config'
 import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 
@@ -130,17 +130,6 @@ export default function MobilePuckStudio() {
             <Puck.Preview />
           </div>
         </div>
-
-        {activeTab === 'preview' && selectedItem && (
-          <button
-            type="button"
-            onClick={() => setActiveTab('edit')}
-            className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] hover:bg-[#103b6a] text-white text-xs font-semibold shadow-lg border border-white/20"
-          >
-            <span className="max-w-[180px] truncate">Edit: {selectedLabel}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-          </button>
-        )}
 
         {/* TAB 2: Sections List (1-tap jump into Edit) + Add Component */}
         {activeTab === 'sections' && (
