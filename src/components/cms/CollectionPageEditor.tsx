@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import { prepareImageForUpload, parseApiResponse } from '@/lib/clientUpload'
+import { prepareImageForUpload, parseApiResponse, fetchWithRetry } from '@/lib/clientUpload'
 import {
   ChevronLeft,
   Upload,
@@ -86,18 +86,18 @@ export default function CollectionPageEditor({
   const [isClearingAll, setIsClearingAll] = useState<boolean>(false)
   const [confirmClearOpen, setConfirmClearOpen] = useState<boolean>(false)
 
-  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [toastMessage, setToastMessage] = useState<{ text: string; isError?: boolean } | null>(null)
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg)
-    setTimeout(() => setToastMessage(null), 3000)
+  const showToast = (msg: string, isError = false) => {
+    setToastMessage({ text: msg, isError })
+    setTimeout(() => setToastMessage(null), isError ? 4500 : 3000)
   }
 
   const loadCategoryData = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/catalog?limit=1')
-      const json = await res.json()
+      const res = await fetchWithRetry('/api/catalog?limit=1')
+      const json = await parseApiResponse(res)
       if (json.success && json.categories) {
         const found = json.categories.find((c: any) => c.slug === collectionSlug)
         if (found) {
@@ -152,7 +152,7 @@ export default function CollectionPageEditor({
     setSavingSub(true)
 
     try {
-      const res = await fetch('/api/catalog/category', {
+      const res = await fetchWithRetry('/api/catalog/category', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -166,13 +166,29 @@ export default function CollectionPageEditor({
 
       const json = await parseApiResponse(res)
       if (res.ok && json.success) {
+        const updatedSub: SubcategoryData = {
+          ...selectedSubcategory,
+          name: subNameInput,
+          description: subDescInput,
+          coverImage: subImageInput,
+        }
+        setSelectedSubcategory(updatedSub)
+        setCategory((prev) =>
+          prev
+            ? {
+                ...prev,
+                subcategories: prev.subcategories?.map((s) =>
+                  s.slug === selectedSubcategory.slug ? updatedSub : s
+                ),
+              }
+            : prev
+        )
         showToast('Subcategory saved & live on website!')
-        await loadCategoryData()
       } else {
-        alert(json.error || 'Failed to update')
+        showToast(json.error || 'Failed to update subcategory', true)
       }
-    } catch (e: any) {
-      alert('Error updating subcategory: ' + e.message)
+    } catch {
+      showToast('Connection interrupted. Please check internet and tap Save again.', true)
     } finally {
       setSavingSub(false)
     }
@@ -186,16 +202,16 @@ export default function CollectionPageEditor({
       const file = await prepareImageForUpload(rawFile)
       const formData = new FormData()
       formData.append('file', file)
-      const res = await fetch('/api/upload', { method: 'POST', body: formData })
+      const res = await fetchWithRetry('/api/upload', { method: 'POST', body: formData })
       const json = await parseApiResponse(res)
       if (res.ok && json.success && json.url) {
         setSubImageInput(json.url)
         showToast('Cover photo uploaded! Tap Save to publish.')
       } else {
-        alert(json.error || 'Cover upload failed')
+        showToast(json.error || 'Cover upload failed', true)
       }
     } catch (err: any) {
-      alert('Error uploading cover: ' + (err?.message || 'Upload failed'))
+      showToast('Cover upload failed: ' + (err?.message || 'Connection interrupted'), true)
     }
   }
 
@@ -216,7 +232,7 @@ export default function CollectionPageEditor({
         formData.append('subcategorySlug', targetSub.slug)
         formData.append('files', prepared)
 
-        const res = await fetch('/api/catalog/bulk', {
+        const res = await fetchWithRetry('/api/catalog/bulk', {
           method: 'POST',
           body: formData,
         })
@@ -235,7 +251,7 @@ export default function CollectionPageEditor({
       await loadCategoryData()
     } catch (err: any) {
       setUploadSuccess(null)
-      alert('Error during upload: ' + err.message)
+      showToast('Upload error: ' + (err?.message || 'Connection interrupted'), true)
       if (uploadedCount > 0) await loadCategoryData()
     } finally {
       setIsUploading(false)
@@ -246,19 +262,19 @@ export default function CollectionPageEditor({
     if (!confirm(`Are you sure you want to delete product "${code}"?`)) return
 
     try {
-      const res = await fetch(`/api/catalog?id=${encodeURIComponent(productId)}`, {
+      const res = await fetchWithRetry(`/api/catalog?id=${encodeURIComponent(productId)}`, {
         method: 'DELETE',
       })
-      const json = await res.json()
-      if (json.success) {
+      const json = await parseApiResponse(res)
+      if (res.ok && json.success) {
         showToast(`Product ${code} removed!`)
         if (selectedProduct?.id === productId) setSelectedProduct(null)
         await loadCategoryData()
       } else {
-        alert(json.error || 'Failed to delete')
+        showToast(json.error || 'Failed to delete', true)
       }
     } catch (e: any) {
-      alert('Error deleting product: ' + e.message)
+      showToast('Error deleting product: ' + (e?.message || 'Connection interrupted'), true)
     }
   }
 
@@ -268,23 +284,23 @@ export default function CollectionPageEditor({
 
     setIsClearingAll(true)
     try {
-      const res = await fetch(
+      const res = await fetchWithRetry(
         `/api/catalog?clearSubcategory=true&category=${encodeURIComponent(
           category.slug
         )}&subcategory=${encodeURIComponent(targetSub.slug)}`,
         { method: 'DELETE' }
       )
-      const json = await res.json()
-      if (json.success) {
+      const json = await parseApiResponse(res)
+      if (res.ok && json.success) {
         showToast(`Cleared all images from ${targetSub.name}`)
         setConfirmClearOpen(false)
         setSelectedProduct(null)
         await loadCategoryData()
       } else {
-        alert(json.error || 'Failed to clear subcategory images')
+        showToast(json.error || 'Failed to clear subcategory images', true)
       }
     } catch (e: any) {
-      alert('Error clearing images: ' + e.message)
+      showToast('Error clearing images: ' + (e?.message || 'Connection interrupted'), true)
     } finally {
       setIsClearingAll(false)
     }
@@ -317,9 +333,19 @@ export default function CollectionPageEditor({
     <div className="w-full h-full flex flex-col bg-[#F9F9F8] text-neutral-900 font-sans select-none overflow-hidden">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 right-6 z-50 bg-neutral-900 text-white font-medium px-4 py-2.5 rounded-xl shadow-xl text-xs flex items-center gap-2 border border-neutral-700">
-          <Check className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
+        <div
+          className={`fixed top-16 right-3 sm:right-6 max-w-[calc(100vw-24px)] z-50 text-white font-medium px-4 py-2.5 rounded-xl shadow-xl text-xs flex items-center gap-2 border ${
+            toastMessage.isError
+              ? 'bg-red-700 border-red-500'
+              : 'bg-neutral-900 border-neutral-700'
+          }`}
+        >
+          {toastMessage.isError ? (
+            <AlertTriangle className="w-4 h-4 text-white shrink-0" />
+          ) : (
+            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
+          <span>{toastMessage.text}</span>
         </div>
       )}
 

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import CountryWholesaleTerms from '@/components/CountryWholesaleTerms'
 import { CountryWholesaleInfo, getCountryBySlug } from '@/data/internationalCountries'
+import { fetchWithRetry, parseApiResponse } from '@/lib/clientUpload'
 
 interface CountryPageEditorProps {
   countrySlug: string
@@ -53,8 +54,8 @@ export default function CountryPageEditor({
   const fetchCountry = async (slug: string) => {
     setLoading(true)
     try {
-      const res = await fetch(`/api/editor/country?slug=${slug}`)
-      const json = await res.json()
+      const res = await fetchWithRetry(`/api/editor/country?slug=${slug}`)
+      const json = await parseApiResponse(res)
       if (json.success && json.country) {
         setCountryData(json.country)
       } else {
@@ -82,7 +83,7 @@ export default function CountryPageEditor({
   const handleSaveCountry = async () => {
     setSaving(true)
     try {
-      const res = await fetch('/api/editor/country', {
+      const res = await fetchWithRetry('/api/editor/country', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -90,7 +91,7 @@ export default function CountryPageEditor({
           overrides: countryData,
         }),
       })
-      const json = await res.json()
+      const json = await parseApiResponse(res)
       if (res.ok && json.success) {
         showToast(`Saved & published live for ${countryData.country}!`)
       } else {

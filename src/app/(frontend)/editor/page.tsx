@@ -17,6 +17,7 @@ import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
 import EditorLoginGate from '@/components/cms/EditorLoginGate'
 import MobilePuckStudio from '@/components/cms/MobilePuckStudio'
+import { fetchWithRetry, parseApiResponse } from '@/lib/clientUpload'
 import {
   Palette,
   Package,
@@ -393,13 +394,13 @@ export default function EditorPage() {
     setSaveStatus('Publishing changes live...')
 
     try {
-      const res = await fetch('/api/editor/publish', {
+      const res = await fetchWithRetry('/api/editor/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: dataToPublish }),
       })
 
-      const json = await res.json()
+      const json = await parseApiResponse(res)
       if (res.ok && json.success) {
         setSaveStatus('Published to Live Website!')
         setSaveLink({
