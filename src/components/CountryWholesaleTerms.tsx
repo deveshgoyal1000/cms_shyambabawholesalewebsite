@@ -115,7 +115,7 @@ export default function CountryWholesaleTerms({ country }: CountryWholesaleTerms
               <span>International ({country.shortName})</span>
             </span>
             <span className="text-[18px] sm:text-[20px] font-bold text-[#195799]">
-              &#8377;20,000/-
+              {country.minOrderValue || '₹20,000/-'}
             </span>
           </div>
         </div>
@@ -208,6 +208,7 @@ export default function CountryWholesaleTerms({ country }: CountryWholesaleTerms
         <div className="space-y-3 text-[14.5px] sm:text-[15.5px] text-[#3F3F46] leading-[1.65]">
           <p className="font-medium text-[#111111]">
             Shipping charges depend on total parcel weight, delivery location in {country.country}, and courier partner ({country.courierPartner}).
+            {country.deliveryTime ? ` Estimated Delivery: ${country.deliveryTime}.` : ''}
           </p>
           <p>
             Delivery options available: <strong className="text-[#111111]">1. Self Service</strong> or{' '}

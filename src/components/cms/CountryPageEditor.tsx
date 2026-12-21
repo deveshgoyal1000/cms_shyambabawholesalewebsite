@@ -224,7 +224,7 @@ export default function CountryPageEditor({
               <div className="w-12 h-[2px] bg-[#C9A84C] mx-auto my-3.5 rounded-full" />
 
               <p className="text-[14px] sm:text-[16px] text-[#3F3F46] max-w-lg mx-auto leading-[1.65]">
-                Direct Jaipur manufacturing supply (est. 1998) to boutiques, retailers &amp; resellers across {countryData.country}.
+                {countryData.overviewText || `Direct Jaipur manufacturing supply (est. 1998) to boutiques, retailers & resellers across ${countryData.country}.`}
               </p>
             </div>
 

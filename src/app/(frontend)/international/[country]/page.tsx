@@ -66,7 +66,7 @@ export default async function CountryWholesalePage({ params }: PageProps) {
             <div className="w-12 h-[2px] bg-[#C9A84C] mx-auto my-3.5 rounded-full" />
 
             <p className="text-[14.5px] sm:text-[16px] text-[#3F3F46] max-w-lg mx-auto leading-[1.65]">
-              Direct Jaipur manufacturing supply (est. 1998) to boutiques, retailers &amp; resellers across {country.country}.
+              {country.overviewText || `Direct Jaipur manufacturing supply (est. 1998) to boutiques, retailers & resellers across ${country.country}.`}
             </p>
 
             <p className="mt-3 text-[13px] font-medium text-[#195799]">
