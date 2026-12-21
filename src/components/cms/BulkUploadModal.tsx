@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { prepareImageForUpload, parseApiResponse } from '@/lib/clientUpload'
+import { prepareImageForUpload, parseApiResponse, fetchWithRetry } from '@/lib/clientUpload'
 import {
   Upload,
   X,
@@ -48,8 +48,8 @@ export default function BulkUploadModal({
   useEffect(() => {
     async function loadCategories() {
       try {
-        const res = await fetch('/api/catalog?limit=1')
-        const json = await res.json()
+        const res = await fetchWithRetry('/api/catalog?limit=1')
+        const json = await parseApiResponse(res)
         if (json.success && json.categories) {
           setCategories(
             json.categories.map((c: any) => ({
@@ -152,7 +152,7 @@ export default function BulkUploadModal({
         }
         formData.append('files', prepared)
 
-        const res = await fetch('/api/catalog/bulk', {
+        const res = await fetchWithRetry('/api/catalog/bulk', {
           method: 'POST',
           body: formData,
         })

@@ -1,0 +1,92 @@
+export type EditorView = 'home' | 'collection' | 'country'
+export type EditorTab = 'preview' | 'sections' | 'edit'
+
+export interface EditorUrlState {
+  view: EditorView
+  country?: string
+  collection?: string
+  sub?: string
+  gallery?: boolean
+  tab?: EditorTab
+}
+
+const VALID_VIEWS = new Set<string>(['home', 'collection', 'country'])
+const VALID_TABS = new Set<string>(['preview', 'sections', 'edit'])
+
+export function readEditorUrlState(): EditorUrlState {
+  if (typeof window === 'undefined') {
+    return { view: 'home' }
+  }
+
+  const params = new URLSearchParams(window.location.search)
+  const rawView = params.get('view') || 'home'
+  const view: EditorView = VALID_VIEWS.has(rawView) ? (rawView as EditorView) : 'home'
+
+  const rawTab = params.get('tab') || ''
+  const tab: EditorTab | undefined = VALID_TABS.has(rawTab) ? (rawTab as EditorTab) : undefined
+
+  return {
+    view,
+    country: params.get('country') || undefined,
+    collection: params.get('collection') || undefined,
+    sub: params.get('sub') || undefined,
+    gallery: params.get('gallery') === '1',
+    tab,
+  }
+}
+
+export function writeEditorUrlState(next: Partial<EditorUrlState>, replaceView = false): void {
+  if (typeof window === 'undefined') return
+
+  const url = new URL(window.location.href)
+  const params = replaceView ? new URLSearchParams() : new URLSearchParams(url.search)
+
+  if (next.view !== undefined) {
+    if (next.view === 'home') {
+      params.set('view', 'home')
+      params.delete('country')
+      params.delete('collection')
+      params.delete('sub')
+      params.delete('gallery')
+    } else if (next.view === 'country') {
+      params.set('view', 'country')
+      params.delete('collection')
+      params.delete('sub')
+      params.delete('gallery')
+    } else if (next.view === 'collection') {
+      params.set('view', 'collection')
+      params.delete('country')
+    }
+  }
+
+  if ('country' in next) {
+    if (next.country) params.set('country', next.country)
+    else params.delete('country')
+  }
+
+  if ('collection' in next) {
+    if (next.collection) params.set('collection', next.collection)
+    else params.delete('collection')
+  }
+
+  if ('sub' in next) {
+    if (next.sub) params.set('sub', next.sub)
+    else params.delete('sub')
+  }
+
+  if ('gallery' in next) {
+    if (next.gallery) params.set('gallery', '1')
+    else params.delete('gallery')
+  }
+
+  if ('tab' in next) {
+    if (next.tab && VALID_TABS.has(next.tab)) params.set('tab', next.tab)
+    else params.delete('tab')
+  }
+
+  const nextSearch = params.toString()
+  const nextUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash}`
+  if (`${url.pathname}${url.search}${url.hash}` !== nextUrl) {
+    window.history.replaceState(null, '', nextUrl)
+  }
+}
