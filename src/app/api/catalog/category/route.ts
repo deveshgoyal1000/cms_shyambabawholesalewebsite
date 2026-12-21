@@ -49,7 +49,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: 'Category updated & live on website!',
-      category,
     })
   } catch (err: any) {
     console.error('Error updating category:', err)

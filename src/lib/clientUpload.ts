@@ -46,6 +46,35 @@ export async function prepareImageForUpload(file: File): Promise<File> {
   }
 }
 
+export async function fetchWithRetry(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  retries = 2
+): Promise<Response> {
+  let lastError: unknown
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(input, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        ...init,
+      })
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < retries) {
+        await new Promise((r) => setTimeout(r, 350 * (attempt + 1)))
+        continue
+      }
+      return res
+    } catch (err) {
+      lastError = err
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 350 * (attempt + 1)))
+        continue
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Network connection failed. Please try again.')
+}
+
 export async function parseApiResponse(res: Response): Promise<any> {
   const text = await res.text()
   try {
