@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { put } from '@vercel/blob'
 import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
+import { saveCmsMedia, hasCmsDatabase } from '@/lib/cmsStorage'
 
 export async function POST(request: NextRequest) {
   if (!getEditorSessionFromRequest(request).valid) {
@@ -21,33 +21,16 @@ export async function POST(request: NextRequest) {
 
     const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
     const fileName = `${Date.now()}-${cleanName}`
+    const contentType = file.type || 'image/jpeg'
 
-    // 1. If Vercel Blob is configured (Production), upload directly to Vercel Blob CDN
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      try {
-        const blob = await put(`uploads/${fileName}`, buffer, {
-          access: 'public',
-        })
-        return NextResponse.json({
-          success: true,
-          url: blob.url,
-        })
-      } catch (blobErr: any) {
-        console.warn('Vercel Blob upload failed:', blobErr)
-        if (process.env.VERCEL) {
-          return NextResponse.json(
-            {
-              success: false,
-              error:
-                'Vercel Blob storage is currently suspended or unavailable. Please restore/update BLOB_READ_WRITE_TOKEN in Vercel.',
-            },
-            { status: 503 }
-          )
-        }
-      }
+    if (hasCmsDatabase()) {
+      await saveCmsMedia(fileName, file.name, contentType, buffer)
+      return NextResponse.json({
+        success: true,
+        url: `/api/media/${encodeURIComponent(fileName)}`,
+      })
     }
 
-    // 2. Local filesystem fallback (Local dev)
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads')
     await mkdir(uploadsDir, { recursive: true })
     const filePath = path.join(uploadsDir, fileName)

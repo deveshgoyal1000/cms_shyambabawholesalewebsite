@@ -6,7 +6,11 @@ import Footer from '@/components/Footer'
 import FloatingActionButtons from '@/components/FloatingActionButtons'
 import CatalogImageGallery from '@/components/CatalogImageGallery'
 import CollectionNavPills, { NavPillItem } from '@/components/CollectionNavPills'
-import { getSubcategory, getAllCategories } from '@/lib/catalog'
+import { getAllCategories } from '@/lib/catalog'
+import { getDynamicSubcategory } from '@/lib/catalogServer'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function generateStaticParams() {
   const categories = getAllCategories()
@@ -33,7 +37,7 @@ export default async function SubcategoryPage({
   params: Promise<{ slug: string; subslug: string }>
 }) {
   const { slug, subslug } = await params
-  const result = getSubcategory(slug, subslug)
+  const result = await getDynamicSubcategory(slug, subslug)
 
   if (!result) {
     notFound()

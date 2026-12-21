@@ -1,74 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFile, writeFile } from 'fs/promises'
-import path from 'path'
-import { put, list } from '@vercel/blob'
 import { revalidatePath } from 'next/cache'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
+import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
 
 export const dynamic = 'force-dynamic'
-
-const catalogFilePath = path.join(process.cwd(), 'src', 'data', 'catalog.json')
-
-async function getCatalogData() {
-  // 1. Try local filesystem first (Primary source of truth with 1,000+ real products)
-  try {
-    const raw = await readFile(catalogFilePath, 'utf-8')
-    const parsed = JSON.parse(raw)
-    if (parsed && Array.isArray(parsed) && parsed.length > 0) {
-      return parsed
-    }
-  } catch (fsErr) {
-    // If not found on local, fallback to Blob
-  }
-
-  // 2. Fallback to Vercel Blob (for serverless environments without local filesystem)
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    try {
-      const { blobs } = await list({ prefix: 'catalog.json' })
-      if (blobs.length > 0) {
-        const sorted = blobs.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime())
-        const res = await fetch(`${sorted[0].url}?t=${Date.now()}`, { cache: 'no-store' })
-        if (res.ok) {
-          return await res.json()
-        }
-      }
-    } catch (blobErr) {
-      console.warn('Vercel Blob catalog fetch fallback:', blobErr)
-    }
-  }
-
-  return []
-}
-
-async function saveCatalogData(data: any) {
-  const jsonString = JSON.stringify(data, null, 2)
-
-  // 1. Save to Vercel Blob if available
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    try {
-      await put('catalog.json', jsonString, {
-        access: 'public',
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        cacheControlMaxAge: 0,
-      })
-    } catch (blobErr) {
-      console.error('Error saving catalog to Vercel Blob:', blobErr)
-    }
-  }
-
-  // 2. Also save to local filesystem if available
-  try {
-    await writeFile(catalogFilePath, jsonString, 'utf-8')
-  } catch (fsErr) {
-    // Ignored in read-only environments
-  }
-
-  try {
-    revalidatePath('/collections', 'layout')
-    revalidatePath('/', 'layout')
-  } catch (e) {}
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -81,7 +16,6 @@ export async function GET(request: NextRequest) {
 
     const categories = await getCatalogData()
 
-    // Flatten products
     let allProducts: any[] = []
 
     categories.forEach((cat: any) => {
@@ -114,7 +48,6 @@ export async function GET(request: NextRequest) {
       }
     })
 
-    // Filter by category
     if (categorySlug && categorySlug !== 'all') {
       allProducts = allProducts.filter(
         (p) => p.categorySlug === categorySlug || p.subcategorySlug === categorySlug
@@ -125,7 +58,6 @@ export async function GET(request: NextRequest) {
       allProducts = allProducts.filter((p) => p.subcategorySlug === subcategorySlug)
     }
 
-    // Filter by search keyword
     if (search) {
       allProducts = allProducts.filter(
         (p) =>
@@ -139,7 +71,6 @@ export async function GET(request: NextRequest) {
     const startIndex = (page - 1) * limit
     const paginatedProducts = allProducts.slice(startIndex, startIndex + limit)
 
-    // Summary of categories with subcategories and their image items
     const categoriesSummary = categories.map((c: any) => ({
       slug: c.slug,
       name: c.name,
@@ -226,6 +157,11 @@ export async function POST(request: NextRequest) {
 
     await saveCatalogData(categories)
 
+    try {
+      revalidatePath('/collections', 'layout')
+      revalidatePath('/', 'layout')
+    } catch {}
+
     return NextResponse.json({
       success: true,
       message: 'Product added successfully to catalog',
@@ -251,7 +187,6 @@ export async function DELETE(request: NextRequest) {
     const categorySlug = searchParams.get('category')
     const subcategorySlug = searchParams.get('subcategory')
 
-    // Handle clearing all images from a subcategory
     if (clearSubcategory && categorySlug && subcategorySlug) {
       const categories = await getCatalogData()
       const targetCat = categories.find((c: any) => c.slug === categorySlug)
@@ -263,6 +198,10 @@ export async function DELETE(request: NextRequest) {
           targetSub.itemCount = 0
           targetCat.totalItems = Math.max(0, (targetCat.totalItems || 0) - removedCount)
           await saveCatalogData(categories)
+          try {
+            revalidatePath('/collections', 'layout')
+            revalidatePath('/', 'layout')
+          } catch {}
           return NextResponse.json({
             success: true,
             message: `Cleared all ${removedCount} images from ${targetSub.name}`,
@@ -313,6 +252,11 @@ export async function DELETE(request: NextRequest) {
     }
 
     await saveCatalogData(categories)
+
+    try {
+      revalidatePath('/collections', 'layout')
+      revalidatePath('/', 'layout')
+    } catch {}
 
     return NextResponse.json({ success: true, message: 'Product deleted successfully' })
   } catch (error: any) {

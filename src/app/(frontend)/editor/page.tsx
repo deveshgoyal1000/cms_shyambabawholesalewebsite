@@ -15,7 +15,6 @@ import { DEFAULT_MARQUEE_ITEMS } from '@/components/HeroMarqueeBar'
 import CollectionPageEditor from '@/components/cms/CollectionPageEditor'
 import CountryPageEditor from '@/components/cms/CountryPageEditor'
 import BulkUploadModal from '@/components/cms/BulkUploadModal'
-import PublishOptionsModal from '@/components/cms/PublishOptionsModal'
 import EditorLoginGate from '@/components/cms/EditorLoginGate'
 import MobilePuckStudio from '@/components/cms/MobilePuckStudio'
 import {
@@ -220,10 +219,8 @@ export default function EditorPage() {
   const [isBulkModalOpen, setIsBulkModalOpen] = useState<boolean>(false)
   const [bulkCategorySlug, setBulkCategorySlug] = useState<string>('premium-jewellery')
 
-  // Publish Options Modal State
-  const [isPublishModalOpen, setIsPublishModalOpen] = useState<boolean>(false)
-  const [publishingTarget, setPublishingTarget] = useState<'staging' | 'main' | null>(null)
-  const [showPublishDropdown, setShowPublishDropdown] = useState<boolean>(false)
+  // Live Publish State
+  const [isPublishing, setIsPublishing] = useState<boolean>(false)
 
   // Global Listeners for In-Editor Navigation, Country Pages & Bulk Upload
   useEffect(() => {
@@ -376,159 +373,64 @@ export default function EditorPage() {
     setAuthStatus('unauthenticated')
   }
 
-  // Execute publish to staging or main site
-  const handleExecutePublish = async (target: 'staging' | 'main', overrideData?: Data<ComponentProps>) => {
+  // Execute direct live publish
+  const handleExecutePublish = async (overrideData?: Data<ComponentProps>) => {
     const dataToPublish = overrideData || data
-    setPublishingTarget(target)
-    setSaveStatus(
-      target === 'main'
-        ? 'Deploying to Main Live Website (shyambabawholesale)...'
-        : 'Saving to Staging Site (localhost:3000)...'
-    )
-    setShowPublishDropdown(false)
+    setIsPublishing(true)
+    setSaveStatus('Publishing changes live...')
 
     try {
       const res = await fetch('/api/editor/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target, data: dataToPublish }),
+        body: JSON.stringify({ data: dataToPublish }),
       })
 
       const json = await res.json()
-      if (json.success) {
-        if (target === 'main') {
-          setSaveStatus('✓ Published to Main Live Website! Changes are now deploying live.')
-          setSaveLink({
-            url: 'https://shyambabawholesalewebsite.vercel.app',
-            label: 'Open Main Live Site ↗',
-          })
-        } else {
-          setSaveStatus('✓ Published to Staging Site! You can preview changes safely.')
-          setSaveLink({
-            url: 'http://localhost:3000',
-            label: 'Open Staging Site ↗',
-          })
-        }
+      if (res.ok && json.success) {
+        setSaveStatus('Published to Live Website!')
+        setSaveLink({
+          url: 'https://shyambabawholesalewebsite.vercel.app',
+          label: 'Open Live Site ↗',
+        })
       } else {
-        setSaveStatus('Error publishing: ' + (json.error || 'Failed'))
+        setSaveStatus('Publish failed: ' + (json.error || `Server error (${res.status})`))
       }
     } catch (err: any) {
-      setSaveStatus('Error publishing: ' + err.message)
+      setSaveStatus('Publish failed: ' + (err.message || 'Network error'))
     } finally {
-      setPublishingTarget(null)
+      setIsPublishing(false)
       setTimeout(() => {
         setSaveStatus('')
         setSaveLink(null)
-      }, 7000)
+      }, 6000)
     }
   }
 
   // When Puck triggers publish
   const handlePuckPublish = async (savedData: Data<ComponentProps>) => {
     setData(savedData)
-    setIsPublishModalOpen(true)
+    await handleExecutePublish(savedData)
   }
 
-  // Custom Header Actions for Puck to keep only one Publish button with both options
+  // Custom Header Actions for Desktop Puck: Single direct Publish button (no Staging)
   const PuckHeaderActions = () => {
     const { appState } = usePuck()
-    const [dropdownOpen, setDropdownOpen] = useState(false)
-    const dropdownRef = useRef<HTMLDivElement>(null)
-
-    useEffect(() => {
-      const handleClickOutside = (e: MouseEvent) => {
-        if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-          setDropdownOpen(false)
-        }
-      }
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          setDropdownOpen(false)
-        }
-      }
-      document.addEventListener('mousedown', handleClickOutside)
-      document.addEventListener('keydown', handleKeyDown)
-      return () => {
-        document.removeEventListener('mousedown', handleClickOutside)
-        document.removeEventListener('keydown', handleKeyDown)
-      }
-    }, [])
 
     return (
-      <div className="relative inline-flex items-center" ref={dropdownRef}>
-        <div className="inline-flex items-center rounded-lg bg-[#0052cc] hover:bg-[#0047b3] text-white shadow-xs font-semibold text-xs overflow-hidden">
-          <button
-            type="button"
-            onClick={() => {
-              const currentData = appState.data as Data<ComponentProps>
-              setData(currentData)
-              setIsPublishModalOpen(true)
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-white hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <Globe className="w-3.5 h-3.5 text-white" />
-            <span className="font-semibold text-xs">Publish</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setDropdownOpen((prev) => !prev)}
-            className="px-2 py-1.5 text-white/90 hover:text-white hover:bg-white/10 border-l border-white/20 transition-colors cursor-pointer"
-            title="Publish Options"
-          >
-            <ChevronDown className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {dropdownOpen && (
-          <div className="absolute right-0 top-10 w-64 bg-white border border-neutral-200 rounded-xl shadow-2xl p-1.5 z-50 animate-scale-up space-y-1 text-left">
-            <button
-              type="button"
-              onClick={() => {
-                setDropdownOpen(false)
-                const currentData = appState.data as Data<ComponentProps>
-                setData(currentData)
-                handleExecutePublish('staging', currentData)
-              }}
-              className="w-full p-2.5 rounded-lg hover:bg-neutral-100 text-left transition-colors flex items-start gap-2.5 group cursor-pointer"
-            >
-              <div className="w-6 h-6 rounded-md bg-blue-50 text-blue-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-xs">
-                1
-              </div>
-              <div>
-                <p className="text-xs font-bold text-neutral-900 group-hover:text-blue-700">
-                  Publish to Staging Site
-                </p>
-                <p className="text-[10px] text-neutral-500">
-                  Instant preview on localhost:3000
-                </p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setDropdownOpen(false)
-                const currentData = appState.data as Data<ComponentProps>
-                setData(currentData)
-                handleExecutePublish('main', currentData)
-              }}
-              className="w-full p-2.5 rounded-lg hover:bg-neutral-100 text-left transition-colors flex items-start gap-2.5 group cursor-pointer border-t border-neutral-100"
-            >
-              <div className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-xs">
-                2
-              </div>
-              <div>
-                <p className="text-xs font-bold text-neutral-900 group-hover:text-emerald-700">
-                  Publish to Main Live Site
-                </p>
-                <p className="text-[10px] text-neutral-500">
-                  Deploys live worldwide on Vercel
-                </p>
-              </div>
-            </button>
-          </div>
-        )}
-      </div>
+      <button
+        type="button"
+        disabled={isPublishing}
+        onClick={() => {
+          const currentData = appState.data as Data<ComponentProps>
+          setData(currentData)
+          handleExecutePublish(currentData)
+        }}
+        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white shadow-xs font-semibold text-xs transition-colors cursor-pointer"
+      >
+        <Rocket className="w-3.5 h-3.5 text-white" />
+        <span>{isPublishing ? 'Publishing...' : 'Publish'}</span>
+      </button>
     )
   }
 
@@ -575,6 +477,13 @@ export default function EditorPage() {
           max-width: 100vw !important;
           overflow-x: hidden !important;
           overscroll-behavior-y: none;
+        }
+        @media (max-width: 767px) {
+          input,
+          textarea,
+          select {
+            font-size: 16px !important;
+          }
         }
         nav[aria-label="Mobile Bottom Menu"] {
           display: none !important;
@@ -691,21 +600,22 @@ export default function EditorPage() {
           {currentView === 'home' && (
             <button
               type="button"
-              onClick={() => setIsPublishModalOpen(true)}
-              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
+              disabled={isPublishing}
+              onClick={() => handleExecutePublish()}
+              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
             >
               <Rocket className="w-3.5 h-3.5" />
-              <span>Publish</span>
+              <span>{isPublishing ? 'Saving...' : 'Publish'}</span>
             </button>
           )}
 
           <a
             href={
               currentView === 'country'
-                ? `/international/${activeCountrySlug}`
+                ? `https://shyambabawholesalewebsite.vercel.app/international/${activeCountrySlug}`
                 : currentView === 'collection'
-                ? `/collections/${activeCollectionSlug}`
-                : '/'
+                ? `https://shyambabawholesalewebsite.vercel.app/collections/${activeCollectionSlug}`
+                : 'https://shyambabawholesalewebsite.vercel.app/'
             }
             target="_blank"
             rel="noopener noreferrer"
@@ -731,7 +641,7 @@ export default function EditorPage() {
 
       {/* Save / Status Toast */}
       {saveStatus && (
-        <div className="fixed top-16 right-6 z-50 bg-[#195799] text-white font-bold px-5 py-2.5 rounded-xl shadow-2xl text-sm border border-[#C9A84C] animate-fade-in flex items-center gap-2.5">
+        <div className="fixed top-16 right-3 sm:right-6 z-50 max-w-[calc(100vw-24px)] bg-[#195799] text-white font-bold px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm border border-[#C9A84C] animate-fade-in flex flex-wrap items-center gap-2">
           <span>{saveStatus}</span>
           {saveLink && (
             <a
@@ -927,14 +837,6 @@ export default function EditorPage() {
         isOpen={isBulkModalOpen}
         onClose={() => setIsBulkModalOpen(false)}
         initialCategorySlug={bulkCategorySlug}
-      />
-
-      {/* Publish Options Modal (Staging vs Main Live Site) */}
-      <PublishOptionsModal
-        isOpen={isPublishModalOpen}
-        onClose={() => setIsPublishModalOpen(false)}
-        onPublish={handleExecutePublish}
-        publishingTarget={publishingTarget}
       />
     </div>
   )

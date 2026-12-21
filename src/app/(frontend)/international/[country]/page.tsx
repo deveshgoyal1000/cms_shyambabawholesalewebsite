@@ -5,8 +5,11 @@ import FloatingActionButtons from '@/components/FloatingActionButtons'
 import CountryWholesaleTerms from '@/components/CountryWholesaleTerms'
 import {
   internationalCountries,
-  getCountryBySlug,
 } from '@/data/internationalCountries'
+import { getCountryBySlugDynamic } from '@/lib/countryServer'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 interface PageProps {
   params: Promise<{
@@ -22,7 +25,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps) {
   const resolvedParams = await params
-  const country = getCountryBySlug(resolvedParams.country)
+  const country = await getCountryBySlugDynamic(resolvedParams.country)
 
   return {
     title: `Wholesale Jewellery Supply for ${country.country} | Shyambaba Wholesale Jaipur`,
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function CountryWholesalePage({ params }: PageProps) {
   const resolvedParams = await params
-  const country = getCountryBySlug(resolvedParams.country)
+  const country = await getCountryBySlugDynamic(resolvedParams.country)
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">

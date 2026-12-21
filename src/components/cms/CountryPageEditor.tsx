@@ -91,10 +91,10 @@ export default function CountryPageEditor({
         }),
       })
       const json = await res.json()
-      if (json.success) {
-        showToast(`Saved settings for ${countryData.country}!`)
+      if (res.ok && json.success) {
+        showToast(`Saved & published live for ${countryData.country}!`)
       } else {
-        showToast('Error saving: ' + (json.error || 'Failed'))
+        showToast('Error saving: ' + (json.error || `Server error (${res.status})`))
       }
     } catch (e: any) {
       showToast('Error saving country settings')
@@ -152,7 +152,7 @@ export default function CountryPageEditor({
                 setSelectedSlug(e.target.value)
                 fetchCountry(e.target.value)
               }}
-              className="px-2 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-semibold text-neutral-800 max-w-[140px] truncate"
+              className="px-2 py-1.5 rounded-lg border border-neutral-300 bg-white text-base md:text-xs font-semibold text-neutral-800 max-w-[140px] truncate"
             >
               {SUPPORTED_COUNTRIES.map((item) => (
                 <option key={item.slug} value={item.slug}>
@@ -165,7 +165,7 @@ export default function CountryPageEditor({
 
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <a
-            href={`/international/${selectedSlug}`}
+            href={`https://shyambabawholesalewebsite.vercel.app/international/${selectedSlug}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-medium transition-colors"

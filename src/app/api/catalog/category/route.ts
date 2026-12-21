@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { put, list } from '@vercel/blob'
-import { readFile, writeFile } from 'fs/promises'
-import path from 'path'
+import { revalidatePath } from 'next/cache'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
+import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
 
 export async function POST(request: NextRequest) {
   if (!getEditorSessionFromRequest(request).valid) {
@@ -16,23 +15,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'categorySlug is required' }, { status: 400 })
     }
 
-    const catalogPath = path.join(process.cwd(), 'src', 'data', 'catalog.json')
-    let catalog: any[] | null = null
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      try {
-        const { blobs } = await list({ prefix: 'catalog.json' })
-        if (blobs.length > 0) {
-          const r = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' })
-          if (r.ok) catalog = await r.json()
-        }
-      } catch {}
-    }
-    if (!catalog) {
-      const catalogRaw = await readFile(catalogPath, 'utf8')
-      catalog = JSON.parse(catalogRaw)
-    }
-
-    const category = catalog!.find((c: any) => c.slug === categorySlug)
+    const catalog = await getCatalogData()
+    const category = catalog.find((c: any) => c.slug === categorySlug)
     if (!category) {
       return NextResponse.json({ success: false, error: 'Category not found' }, { status: 404 })
     }
@@ -51,24 +35,20 @@ export async function POST(request: NextRequest) {
       if (coverImage !== undefined) category.coverImage = coverImage
     }
 
-    const jsonString = JSON.stringify(catalog, null, 2)
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      try {
-        await put('catalog.json', jsonString, {
-          access: 'public',
-          addRandomSuffix: false,
-          allowOverwrite: true,
-          cacheControlMaxAge: 0,
-        })
-      } catch {}
-    }
+    await saveCatalogData(catalog)
+
     try {
-      await writeFile(catalogPath, jsonString, 'utf8')
+      revalidatePath('/collections', 'layout')
+      revalidatePath(`/collections/${categorySlug}`, 'page')
+      if (subcategorySlug) {
+        revalidatePath(`/collections/${categorySlug}/${subcategorySlug}`, 'page')
+      }
+      revalidatePath('/', 'layout')
     } catch {}
 
     return NextResponse.json({
       success: true,
-      message: 'Category updated successfully!',
+      message: 'Category updated & live on website!',
       category,
     })
   } catch (err: any) {

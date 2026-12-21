@@ -1,7 +1,7 @@
 import React from 'react'
 import { Render } from '@measured/puck/rsc'
 import { puckConfig } from '@/puck.config'
-import { list } from '@vercel/blob'
+import { readCmsJson } from '@/lib/cmsStorage'
 import { readFile } from 'fs/promises'
 import path from 'path'
 
@@ -133,23 +133,10 @@ async function getProducts(): Promise<ProductData[]> {
 }
 
 async function getPuckData() {
-  // 1. Try Vercel Blob first (Contains the latest live published content from editor)
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    try {
-      const { blobs } = await list({ prefix: 'home-puck.json' })
-      if (blobs.length > 0) {
-        const sorted = blobs.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime())
-        const res = await fetch(`${sorted[0].url}?t=${Date.now()}`, { cache: 'no-store' })
-        if (res.ok) {
-          const json = await res.json()
-          if (json && json.content && json.content.length > 0) {
-            return json
-          }
-        }
-      }
-    } catch (blobErr) {
-      console.warn('Error reading from Vercel Blob:', blobErr)
-    }
+  // 1. Try shared Neon Postgres first (Contains the latest live published content from editor)
+  const dbPuck = await readCmsJson<any>('home-puck')
+  if (dbPuck && dbPuck.content && dbPuck.content.length > 0) {
+    return dbPuck
   }
 
   // 2. Fallback to local bundled JSON file

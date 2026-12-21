@@ -91,7 +91,7 @@ export default function EditorLoginGate({ onSuccess }: EditorLoginGateProps) {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Username"
               disabled={submitting}
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-neutral-300 rounded-lg text-[#111111] placeholder:text-neutral-400 focus:outline-none focus:border-[#195799] focus:ring-1 focus:ring-[#195799] transition-colors"
+              className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-neutral-300 rounded-lg text-[#111111] placeholder:text-neutral-400 focus:outline-none focus:border-[#195799] focus:ring-1 focus:ring-[#195799] transition-colors"
             />
           </div>
 
@@ -111,7 +111,7 @@ export default function EditorLoginGate({ onSuccess }: EditorLoginGateProps) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 disabled={submitting}
-                className="w-full px-3.5 py-2.5 pr-10 text-sm bg-white border border-neutral-300 rounded-lg text-[#111111] placeholder:text-neutral-400 focus:outline-none focus:border-[#195799] focus:ring-1 focus:ring-[#195799] transition-colors"
+                className="w-full px-3.5 py-2.5 pr-10 text-base sm:text-sm bg-white border border-neutral-300 rounded-lg text-[#111111] placeholder:text-neutral-400 focus:outline-none focus:border-[#195799] focus:ring-1 focus:ring-[#195799] transition-colors"
               />
               <button
                 type="button"
