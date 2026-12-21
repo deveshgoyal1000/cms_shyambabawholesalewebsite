@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { Upload, Check, Loader2, Image as ImageIcon } from 'lucide-react'
-import { prepareImageForUpload, parseApiResponse } from '@/lib/clientUpload'
+import { prepareImageForUpload, parseApiResponse, fetchWithRetry } from '@/lib/clientUpload'
 
 interface ImageUploadFieldProps {
   value: string
@@ -32,7 +32,7 @@ export default function ImageUploadField({
       const formData = new FormData()
       formData.append('file', prepared)
 
-      const res = await fetch('/api/upload', {
+      const res = await fetchWithRetry('/api/upload', {
         method: 'POST',
         body: formData,
       })

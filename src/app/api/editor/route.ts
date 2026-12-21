@@ -14,14 +14,23 @@ export async function GET() {
   try {
     const dbData = await readCmsJson<any>('home-puck')
     if (dbData && dbData.content?.length > 0) {
-      return NextResponse.json({ success: true, data: dbData })
+      return NextResponse.json(
+        { success: true, data: dbData },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      )
     }
 
     const raw = await readFile(localFilePath, 'utf-8')
     const data = JSON.parse(raw)
-    return NextResponse.json({ success: true, data })
+    return NextResponse.json(
+      { success: true, data },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    )
   } catch {
-    return NextResponse.json({ success: false, data: null })
+    return NextResponse.json(
+      { success: false, data: null },
+      { status: 500, headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    )
   }
 }
 

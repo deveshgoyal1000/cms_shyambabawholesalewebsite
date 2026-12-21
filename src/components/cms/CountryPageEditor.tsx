@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   ChevronLeft,
   ExternalLink,
@@ -16,10 +16,12 @@ import {
 import CountryWholesaleTerms from '@/components/CountryWholesaleTerms'
 import { CountryWholesaleInfo, getCountryBySlug } from '@/data/internationalCountries'
 import { fetchWithRetry, parseApiResponse } from '@/lib/clientUpload'
+import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 
 interface CountryPageEditorProps {
   countrySlug: string
   onBackToHome: () => void
+  onCountryChange?: (slug: string) => void
   onOpenLiveSite?: (path: string) => void
 }
 
@@ -34,7 +36,7 @@ const SUPPORTED_COUNTRIES = [
 export default function CountryPageEditor({
   countrySlug,
   onBackToHome,
-  onOpenLiveSite,
+  onCountryChange,
 }: CountryPageEditorProps) {
   const [selectedSlug, setSelectedSlug] = useState<string>(countrySlug)
   const [countryData, setCountryData] = useState<CountryWholesaleInfo>(() =>
@@ -44,6 +46,19 @@ export default function CountryPageEditor({
   const [saving, setSaving] = useState<boolean>(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
+  const tabHydratedRef = useRef(false)
+  const requestSeqRef = useRef(0)
+
+  useEffect(() => {
+    const initialTab = readEditorUrlState().tab
+    if (initialTab) setMobileTab(initialTab)
+    tabHydratedRef.current = true
+  }, [])
+
+  useEffect(() => {
+    if (!tabHydratedRef.current) return
+    writeEditorUrlState({ tab: mobileTab })
+  }, [mobileTab])
 
   // Update country when countrySlug prop changes
   useEffect(() => {
@@ -52,20 +67,30 @@ export default function CountryPageEditor({
   }, [countrySlug])
 
   const fetchCountry = async (slug: string) => {
+    const seq = ++requestSeqRef.current
     setLoading(true)
     try {
-      const res = await fetchWithRetry(`/api/editor/country?slug=${slug}`)
+      const res = await fetchWithRetry(`/api/editor/country?slug=${encodeURIComponent(slug)}`)
       const json = await parseApiResponse(res)
-      if (json.success && json.country) {
+      if (seq !== requestSeqRef.current) return
+      if (res.ok && json.success && json.country) {
         setCountryData(json.country)
       } else {
         setCountryData(getCountryBySlug(slug))
       }
-    } catch (e) {
+    } catch {
+      if (seq !== requestSeqRef.current) return
       setCountryData(getCountryBySlug(slug))
     } finally {
-      setLoading(false)
+      if (seq === requestSeqRef.current) setLoading(false)
     }
+  }
+
+  const handleSelectCountry = (slug: string) => {
+    setSelectedSlug(slug)
+    writeEditorUrlState({ view: 'country', country: slug })
+    onCountryChange?.(slug)
+    fetchCountry(slug)
   }
 
   const showToast = (msg: string) => {
@@ -130,10 +155,7 @@ export default function CountryPageEditor({
             {SUPPORTED_COUNTRIES.map((item) => (
               <button
                 key={item.slug}
-                onClick={() => {
-                  setSelectedSlug(item.slug)
-                  fetchCountry(item.slug)
-                }}
+                onClick={() => handleSelectCountry(item.slug)}
                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                   selectedSlug === item.slug
                     ? 'bg-white text-[#195799] shadow-xs font-semibold'
@@ -149,10 +171,7 @@ export default function CountryPageEditor({
           <div className="md:hidden min-w-0">
             <select
               value={selectedSlug}
-              onChange={(e) => {
-                setSelectedSlug(e.target.value)
-                fetchCountry(e.target.value)
-              }}
+              onChange={(e) => handleSelectCountry(e.target.value)}
               className="px-2 py-1.5 rounded-lg border border-neutral-300 bg-white text-base md:text-xs font-semibold text-neutral-800 max-w-[140px] truncate"
             >
               {SUPPORTED_COUNTRIES.map((item) => (
@@ -265,8 +284,7 @@ export default function CountryPageEditor({
                     key={item.slug}
                     type="button"
                     onClick={() => {
-                      setSelectedSlug(item.slug)
-                      fetchCountry(item.slug)
+                      handleSelectCountry(item.slug)
                       setMobileTab('edit')
                     }}
                     className={`w-full px-3.5 py-3 rounded-xl border text-left flex items-center justify-between text-xs font-semibold transition-colors ${

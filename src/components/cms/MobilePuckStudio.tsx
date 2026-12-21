@@ -1,14 +1,27 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Puck, usePuck } from '@measured/puck'
 import { Eye, Layers, SlidersHorizontal, Undo2, Redo2, Plus, ArrowRight } from 'lucide-react'
 import { puckConfig } from '@/puck.config'
+import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 
 export default function MobilePuckStudio() {
   const { selectedItem, history } = usePuck()
   const [activeTab, setActiveTab] = useState<'preview' | 'sections' | 'edit'>('preview')
   const [showAddBlocks, setShowAddBlocks] = useState(false)
+  const tabHydratedRef = useRef(false)
+
+  useEffect(() => {
+    const initialTab = readEditorUrlState().tab
+    if (initialTab) setActiveTab(initialTab)
+    tabHydratedRef.current = true
+  }, [])
+
+  useEffect(() => {
+    if (!tabHydratedRef.current) return
+    writeEditorUrlState({ tab: activeTab })
+  }, [activeTab])
 
   const selectedLabel = selectedItem
     ? (puckConfig.components as any)[selectedItem.type]?.label || selectedItem.type

@@ -9,6 +9,7 @@ import {
 } from '@/lib/countryServer'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,11 +18,17 @@ export async function GET(request: NextRequest) {
 
     if (slug) {
       const countryData = await getCountryBySlugDynamic(slug)
-      return NextResponse.json({ success: true, country: countryData })
+      return NextResponse.json(
+        { success: true, country: countryData },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      )
     }
 
     const countries = await getAllCountriesDynamic()
-    return NextResponse.json({ success: true, countries })
+    return NextResponse.json(
+      { success: true, countries },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    )
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 })
   }

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+import { fetchWithRetry, parseApiResponse } from '@/lib/clientUpload'
 
 interface EditorLoginGateProps {
   onSuccess: (user: string) => void
@@ -25,12 +26,12 @@ export default function EditorLoginGate({ onSuccess }: EditorLoginGateProps) {
 
     setSubmitting(true)
     try {
-      const res = await fetch('/api/editor/auth', {
+      const res = await fetchWithRetry('/api/editor/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
       })
-      const json = await res.json()
+      const json = await parseApiResponse(res)
       if (!res.ok || !json.success) {
         setError(json.error || 'Invalid username or password.')
         return

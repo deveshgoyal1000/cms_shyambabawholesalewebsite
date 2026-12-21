@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import { prepareImageForUpload, parseApiResponse, fetchWithRetry } from '@/lib/clientUpload'
+import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 import {
   ChevronLeft,
   Upload,
@@ -62,11 +63,16 @@ export default function CollectionPageEditor({
 }: CollectionPageEditorProps) {
   const [category, setCategory] = useState<CategoryData | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [activeSubcategory, setActiveSubcategory] = useState<SubcategoryData | null>(null)
 
   // Selected subcategory for editing in the right inspector (Subcategory view)
   const [selectedSubcategory, setSelectedSubcategory] = useState<SubcategoryData | null>(null)
   const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
+  const tabHydratedRef = useRef(false)
+  const desiredSubSlugRef = useRef<string | null>(null)
+  const desiredGalleryRef = useRef<boolean>(false)
+  const loadSeqRef = useRef(0)
   const [subNameInput, setSubNameInput] = useState<string>('')
   const [subDescInput, setSubDescInput] = useState<string>('')
   const [subImageInput, setSubImageInput] = useState<string>('')
@@ -93,58 +99,125 @@ export default function CollectionPageEditor({
     setTimeout(() => setToastMessage(null), isError ? 4500 : 3000)
   }
 
-  const loadCategoryData = async () => {
+  useEffect(() => {
+    const initialTab = readEditorUrlState().tab
+    if (initialTab) setMobileTab(initialTab)
+    tabHydratedRef.current = true
+  }, [])
+
+  useEffect(() => {
+    if (!tabHydratedRef.current) return
+    writeEditorUrlState({ tab: mobileTab })
+  }, [mobileTab])
+
+  const loadCategoryData = async (restoreSubSlug?: string | null, restoreGallery?: boolean) => {
+    const seq = ++loadSeqRef.current
     setLoading(true)
+    setLoadError(null)
     try {
       const res = await fetchWithRetry('/api/catalog?limit=1')
       const json = await parseApiResponse(res)
-      if (json.success && json.categories) {
-        const found = json.categories.find((c: any) => c.slug === collectionSlug)
-        if (found) {
-          setCategory(found)
+      if (seq !== loadSeqRef.current) return
+      if (!res.ok || !json.success || !Array.isArray(json.categories)) {
+        throw new Error(json?.error || `Unable to load collection (${res.status})`)
+      }
+      const found = json.categories.find((c: any) => c.slug === collectionSlug)
+      if (found) {
+        setCategory(found)
 
-          // Set default selected subcategory if none selected
-          if (!selectedSubcategory && found.subcategories && found.subcategories.length > 0) {
-            selectSubcategoryForEditing(found.subcategories[0])
-          } else if (selectedSubcategory && found.subcategories) {
-            const refreshed = found.subcategories.find((s: any) => s.slug === selectedSubcategory.slug)
-            if (refreshed) {
-              selectSubcategoryForEditing(refreshed)
-            }
+        const targetSubSlug = restoreSubSlug || selectedSubcategory?.slug || null
+        const matchedSub =
+          (targetSubSlug && found.subcategories?.find((s: any) => s.slug === targetSubSlug)) ||
+          found.subcategories?.[0] ||
+          null
+
+        if (matchedSub) {
+          selectSubcategoryForEditing(matchedSub, false)
+          if (restoreGallery) {
+            setActiveSubcategory(matchedSub)
           }
+        }
 
-          // If inside a gallery view, refresh active subcategory
-          if (activeSubcategory && found.subcategories) {
-            const refreshedSub = found.subcategories.find((s: any) => s.slug === activeSubcategory.slug)
-            if (refreshedSub) {
-              setActiveSubcategory(refreshedSub)
-              if (selectedProduct && refreshedSub.images) {
-                const refreshedProd = refreshedSub.images.find((p: any) => p.id === selectedProduct.id)
-                setSelectedProduct(refreshedProd || null)
-              }
+        // If already inside a gallery view, refresh active subcategory items
+        if (!restoreGallery && activeSubcategory && found.subcategories) {
+          const refreshedSub = found.subcategories.find((s: any) => s.slug === activeSubcategory.slug)
+          if (refreshedSub) {
+            setActiveSubcategory(refreshedSub)
+            if (selectedProduct && refreshedSub.images) {
+              const refreshedProd = refreshedSub.images.find((p: any) => p.id === selectedProduct.id)
+              setSelectedProduct(refreshedProd || null)
             }
           }
         }
+      } else {
+        setCategory(null)
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (seq !== loadSeqRef.current) return
       console.error('Failed to load collection data:', err)
+      setLoadError(err?.message || 'Connection interrupted while loading collection.')
     } finally {
-      setLoading(false)
+      if (seq === loadSeqRef.current) setLoading(false)
     }
   }
 
   useEffect(() => {
+    const urlState = readEditorUrlState()
+    const shouldRestore = urlState.view === 'collection' && urlState.collection === collectionSlug
+    desiredSubSlugRef.current = shouldRestore ? urlState.sub || null : null
+    desiredGalleryRef.current = shouldRestore ? Boolean(urlState.gallery) : false
+
     setActiveSubcategory(null)
     setSelectedSubcategory(null)
     setSelectedProduct(null)
-    loadCategoryData()
+    setUploadFiles([])
+    setUploadSuccess(null)
+    setConfirmClearOpen(false)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+
+    loadCategoryData(desiredSubSlugRef.current, desiredGalleryRef.current)
   }, [collectionSlug])
 
-  const selectSubcategoryForEditing = (sub: SubcategoryData) => {
+  const selectSubcategoryForEditing = (sub: SubcategoryData, syncUrl = true) => {
     setSelectedSubcategory(sub)
     setSubNameInput(sub.name)
     setSubDescInput(sub.description || '')
     setSubImageInput(sub.coverImage || '')
+    if (syncUrl) {
+      writeEditorUrlState({ view: 'collection', collection: collectionSlug, sub: sub.slug })
+    }
+  }
+
+  const enterGallery = (sub: SubcategoryData, nextTab?: 'preview' | 'sections' | 'edit') => {
+    setUploadFiles([])
+    setUploadSuccess(null)
+    setConfirmClearOpen(false)
+    setSelectedProduct(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    selectSubcategoryForEditing(sub, false)
+    setActiveSubcategory(sub)
+    writeEditorUrlState({
+      view: 'collection',
+      collection: collectionSlug,
+      sub: sub.slug,
+      gallery: true,
+    })
+    if (nextTab) setMobileTab(nextTab)
+  }
+
+  const exitGallery = () => {
+    setUploadFiles([])
+    setUploadSuccess(null)
+    setConfirmClearOpen(false)
+    setActiveSubcategory(null)
+    setSelectedProduct(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    writeEditorUrlState({
+      view: 'collection',
+      collection: collectionSlug,
+      sub: selectedSubcategory?.slug,
+      gallery: false,
+    })
   }
 
   const handleSaveSubcategory = async () => {
@@ -315,6 +388,31 @@ export default function CollectionPageEditor({
     )
   }
 
+  if (loadError && !category) {
+    return (
+      <div className="p-8 text-center bg-[#FAF8F5] h-full flex flex-col items-center justify-center font-sans space-y-3">
+        <p className="text-neutral-800 font-semibold">Unable to load collection</p>
+        <p className="text-neutral-500 text-xs max-w-xs">{loadError}</p>
+        <div className="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => loadCategoryData(desiredSubSlugRef.current, desiredGalleryRef.current)}
+            className="px-4 py-2 rounded-xl bg-[#195799] text-white text-xs font-semibold cursor-pointer"
+          >
+            Retry
+          </button>
+          <button
+            type="button"
+            onClick={onBackToHome}
+            className="px-4 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs font-semibold cursor-pointer"
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (!category) {
     return (
       <div className="p-8 text-center bg-[#FAF8F5] h-full flex flex-col items-center justify-center font-sans">
@@ -355,10 +453,7 @@ export default function CollectionPageEditor({
           {activeSubcategory ? (
             <button
               type="button"
-              onClick={() => {
-                setActiveSubcategory(null)
-                setSelectedProduct(null)
-              }}
+              onClick={exitGallery}
               className="inline-flex items-center gap-1 text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -504,8 +599,7 @@ export default function CollectionPageEditor({
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()
-                              selectSubcategoryForEditing(sub)
-                              setActiveSubcategory(sub)
+                              enterGallery(sub)
                             }}
                             className="flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
                           >
@@ -539,10 +633,7 @@ export default function CollectionPageEditor({
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveSubcategory(null)
-                    setSelectedProduct(null)
-                  }}
+                  onClick={exitGallery}
                   className="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-100 text-neutral-700 text-xs font-medium items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -664,11 +755,7 @@ export default function CollectionPageEditor({
 
                         <button
                           type="button"
-                          onClick={() => {
-                            selectSubcategoryForEditing(sub)
-                            setActiveSubcategory(sub)
-                            setMobileTab('preview')
-                          }}
+                          onClick={() => enterGallery(sub, 'preview')}
                           className="px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-[11px] font-semibold shrink-0"
                         >
                           Gallery &rarr;
@@ -691,10 +778,7 @@ export default function CollectionPageEditor({
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveSubcategory(null)
-                      setSelectedProduct(null)
-                    }}
+                    onClick={exitGallery}
                     className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-700 text-xs font-semibold"
                   >
                     All Subcategories
@@ -838,10 +922,7 @@ export default function CollectionPageEditor({
                 <div className="pt-4 border-t border-neutral-200">
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveSubcategory(selectedSubcategory)
-                      setMobileTab('preview')
-                    }}
+                    onClick={() => enterGallery(selectedSubcategory, 'preview')}
                     className="w-full py-2.5 px-3 rounded-lg bg-neutral-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors"
                   >
                     <FolderOpen className="w-4 h-4 text-amber-400" />

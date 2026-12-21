@@ -4,6 +4,7 @@ import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/e
 import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET(request: NextRequest) {
   try {
@@ -88,14 +89,17 @@ export async function GET(request: NextRequest) {
       })),
     }))
 
-    return NextResponse.json({
-      success: true,
-      total,
-      page,
-      limit,
-      categories: categoriesSummary,
-      products: paginatedProducts,
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        total,
+        page,
+        limit,
+        categories: categoriesSummary,
+        products: paginatedProducts,
+      },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    )
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to fetch catalog' },

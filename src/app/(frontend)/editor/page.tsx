@@ -18,6 +18,7 @@ import BulkUploadModal from '@/components/cms/BulkUploadModal'
 import EditorLoginGate from '@/components/cms/EditorLoginGate'
 import MobilePuckStudio from '@/components/cms/MobilePuckStudio'
 import { fetchWithRetry, parseApiResponse } from '@/lib/clientUpload'
+import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 import {
   Palette,
   Package,
@@ -205,14 +206,16 @@ function PuckFieldsWrapper({ children }: { children: React.ReactNode }) {
 }
 
 export default function EditorPage() {
-  const [authStatus, setAuthStatus] = useState<'checking' | 'unauthenticated' | 'authenticated'>('checking')
+  const [authStatus, setAuthStatus] = useState<'checking' | 'unauthenticated' | 'authenticated' | 'network_error'>('checking')
   const [isMobileViewport, setIsMobileViewport] = useState(false)
   const [currentView, setCurrentView] = useState<'home' | 'collection' | 'country'>('home')
   const [activeCollectionSlug, setActiveCollectionSlug] = useState<string>('premium-jewellery')
   const [activeCountrySlug, setActiveCountrySlug] = useState<string>('united-states')
+  const urlHydratedRef = useRef(false)
 
   const [data, setData] = useState<Data<ComponentProps>>(defaultHomeData)
   const [loading, setLoading] = useState<boolean>(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [saveStatus, setSaveStatus] = useState<string>('')
   const [saveLink, setSaveLink] = useState<{ url: string; label: string } | null>(null)
 
@@ -223,10 +226,38 @@ export default function EditorPage() {
   // Live Publish State
   const [isPublishing, setIsPublishing] = useState<boolean>(false)
 
-  // Global Listeners for In-Editor Navigation, Country Pages & Bulk Upload
+  // Restore view/collection/country from URL on initial mount so browser refresh keeps current page
+  useEffect(() => {
+    const initial = readEditorUrlState()
+    if (initial.view === 'country') {
+      if (initial.country) setActiveCountrySlug(initial.country)
+      setCurrentView('country')
+    } else if (initial.view === 'collection') {
+      if (initial.collection) setActiveCollectionSlug(initial.collection)
+      setCurrentView('collection')
+    } else {
+      setCurrentView('home')
+    }
+    urlHydratedRef.current = true
+  }, [])
+
+  // Keep URL query params synced as the user navigates across Home / Country / Collection
+  useEffect(() => {
+    if (!urlHydratedRef.current) return
+    if (currentView === 'home') {
+      writeEditorUrlState({ view: 'home' })
+    } else if (currentView === 'country') {
+      writeEditorUrlState({ view: 'country', country: activeCountrySlug })
+    } else if (currentView === 'collection') {
+      writeEditorUrlState({ view: 'collection', collection: activeCollectionSlug })
+    }
+  }, [currentView, activeCollectionSlug, activeCountrySlug])
+
+  // Global Listeners for In-Editor Navigation, Country Pages, Bulk Upload & 401 Session Recovery
   useEffect(() => {
     const handleOpenCollection = (e: any) => {
       const slug = e.detail?.slug || 'premium-jewellery'
+      writeEditorUrlState({ view: 'collection', collection: slug, sub: undefined, gallery: false })
       setActiveCollectionSlug(slug)
       setCurrentView('collection')
     }
@@ -243,14 +274,20 @@ export default function EditorPage() {
       setIsBulkModalOpen(true)
     }
 
+    const handleUnauthorized = () => {
+      setAuthStatus('unauthenticated')
+    }
+
     window.addEventListener('sb_open_collection_editor', handleOpenCollection)
     window.addEventListener('sb_open_country_editor', handleOpenCountry)
     window.addEventListener('sb_open_bulk_upload', handleOpenBulk)
+    window.addEventListener('sb_editor_unauthorized', handleUnauthorized)
 
     return () => {
       window.removeEventListener('sb_open_collection_editor', handleOpenCollection)
       window.removeEventListener('sb_open_country_editor', handleOpenCountry)
       window.removeEventListener('sb_open_bulk_upload', handleOpenBulk)
+      window.removeEventListener('sb_editor_unauthorized', handleUnauthorized)
     }
   }, [])
 
@@ -276,20 +313,23 @@ export default function EditorPage() {
 
     let active = true
     const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 5000)
+    const timeoutId = setTimeout(() => controller.abort(), 12000)
 
     async function checkSession() {
       try {
-        const res = await fetch('/api/editor/auth', {
-          cache: 'no-store',
+        const res = await fetchWithRetry('/api/editor/auth', {
           signal: controller.signal,
         })
-        const json = await res.json()
+        const json = await parseApiResponse(res)
         if (!active) return
+        if (!res.ok) {
+          setAuthStatus(res.status === 401 ? 'unauthenticated' : 'network_error')
+          return
+        }
         setAuthStatus(json?.authenticated ? 'authenticated' : 'unauthenticated')
       } catch {
         if (!active) return
-        setAuthStatus('unauthenticated')
+        setAuthStatus('network_error')
       } finally {
         clearTimeout(timeoutId)
       }
@@ -303,81 +343,86 @@ export default function EditorPage() {
     }
   }, [])
 
+  const loadEditorData = async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const res = await fetchWithRetry('/api/editor')
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success || !json.data || !json.data.content?.length) {
+        throw new Error(json?.error || `Failed to load website data (${res.status})`)
+      }
+      const patchedContent = json.data.content.map((block: any) => {
+        const defaultBlock = defaultHomeData.content.find((b: any) => b.type === block.type)
+        const defaultProps = defaultBlock?.props || (puckConfig.components as any)[block.type]?.defaultProps || {}
+
+        const mergedProps = { ...defaultProps, ...block.props }
+
+        // Fill any missing or blank string values with default/current values
+        Object.keys(defaultProps).forEach((key) => {
+          if (mergedProps[key] === undefined || mergedProps[key] === null || mergedProps[key] === '') {
+            mergedProps[key] = defaultProps[key]
+          }
+        })
+
+        // Guarantee arrays are properly populated with real items
+        if (block.type === 'HeroMarqueeBarBlock') {
+          if (!mergedProps.items || mergedProps.items.length === 0) {
+            mergedProps.items = DEFAULT_MARQUEE_ITEMS
+          }
+        }
+        if (block.type === 'ShopByCategoriesBlock') {
+          if (!mergedProps.categories || mergedProps.categories.length === 0) {
+            mergedProps.categories = DEFAULT_CATEGORIES
+          }
+        }
+        if (block.type === 'JewelleryCollectionsBlock') {
+          if (!mergedProps.collections || mergedProps.collections.length === 0) {
+            mergedProps.collections = DEFAULT_JEWELLERY_COLLECTIONS
+          }
+        }
+        if (block.type === 'GallerySectionBlock') {
+          if (!mergedProps.items || mergedProps.items.length === 0) {
+            mergedProps.items = DEFAULT_GALLERY_ITEMS
+          }
+        }
+        if (block.type === 'InternationalWholesaleBlock') {
+          if (!mergedProps.countries || mergedProps.countries.length === 0) {
+            mergedProps.countries = DEFAULT_COUNTRIES
+          }
+        }
+        if (block.type === 'ManufacturerComparisonBlock') {
+          if (!mergedProps.rows || mergedProps.rows.length === 0) {
+            mergedProps.rows = DEFAULT_COMPARISON_ROWS
+          }
+        }
+        if (block.type === 'InfluencerCollaborationsBlock') {
+          if (!mergedProps.items || mergedProps.items.length === 0) {
+            mergedProps.items = DEFAULT_INFLUENCER_COLLABS
+          }
+        }
+
+        return {
+          ...block,
+          props: mergedProps,
+        }
+      })
+      setData({
+        ...json.data,
+        content: patchedContent,
+      })
+    } catch (err: any) {
+      console.error('Failed to load editor data:', err)
+      setLoadError(err?.message || 'Unable to load saved website content.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   // Load existing saved data from /api/editor once authenticated
   useEffect(() => {
     if (authStatus !== 'authenticated') return
-    async function loadData() {
-      try {
-        const res = await fetch('/api/editor')
-        const json = await res.json()
-        if (json.success && json.data && json.data.content?.length > 0) {
-          const patchedContent = json.data.content.map((block: any) => {
-            const defaultBlock = defaultHomeData.content.find((b: any) => b.type === block.type)
-            const defaultProps = defaultBlock?.props || (puckConfig.components as any)[block.type]?.defaultProps || {}
-            
-            const mergedProps = { ...defaultProps, ...block.props }
-            
-            // Fill any missing or blank string values with default/current values
-            Object.keys(defaultProps).forEach((key) => {
-              if (mergedProps[key] === undefined || mergedProps[key] === null || mergedProps[key] === '') {
-                mergedProps[key] = defaultProps[key]
-              }
-            })
-
-            // Guarantee arrays are properly populated with real items
-            if (block.type === 'HeroMarqueeBarBlock') {
-              if (!mergedProps.items || mergedProps.items.length === 0) {
-                mergedProps.items = DEFAULT_MARQUEE_ITEMS
-              }
-            }
-            if (block.type === 'ShopByCategoriesBlock') {
-              if (!mergedProps.categories || mergedProps.categories.length === 0) {
-                mergedProps.categories = DEFAULT_CATEGORIES
-              }
-            }
-            if (block.type === 'JewelleryCollectionsBlock') {
-              if (!mergedProps.collections || mergedProps.collections.length === 0) {
-                mergedProps.collections = DEFAULT_JEWELLERY_COLLECTIONS
-              }
-            }
-            if (block.type === 'GallerySectionBlock') {
-              if (!mergedProps.items || mergedProps.items.length === 0) {
-                mergedProps.items = DEFAULT_GALLERY_ITEMS
-              }
-            }
-            if (block.type === 'InternationalWholesaleBlock') {
-              if (!mergedProps.countries || mergedProps.countries.length === 0) {
-                mergedProps.countries = DEFAULT_COUNTRIES
-              }
-            }
-            if (block.type === 'ManufacturerComparisonBlock') {
-              if (!mergedProps.rows || mergedProps.rows.length === 0) {
-                mergedProps.rows = DEFAULT_COMPARISON_ROWS
-              }
-            }
-            if (block.type === 'InfluencerCollaborationsBlock') {
-              if (!mergedProps.items || mergedProps.items.length === 0) {
-                mergedProps.items = DEFAULT_INFLUENCER_COLLABS
-              }
-            }
-
-            return {
-              ...block,
-              props: mergedProps,
-            }
-          })
-          setData({
-            ...json.data,
-            content: patchedContent,
-          })
-        }
-      } catch (err) {
-        console.error('Failed to load editor data:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
+    loadEditorData()
   }, [authStatus])
 
   const handleLogout = async () => {
@@ -463,6 +508,29 @@ export default function EditorPage() {
     )
   }
 
+  if (authStatus === 'network_error') {
+    return (
+      <div className="fixed inset-0 md:static w-full md:h-[100dvh] bg-[#141416] flex flex-col items-center justify-center text-white text-sm space-y-4 px-6 text-center">
+        <div className="w-9 h-9 rounded-lg bg-[#195799] flex items-center justify-center text-white font-bold text-xs shadow-sm">
+          SB
+        </div>
+        <div className="space-y-1">
+          <p className="font-semibold text-white">Connection Interrupted</p>
+          <p className="text-neutral-400 text-xs max-w-xs">
+            Could not verify your CMS session. Please check your internet connection and retry.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-xs font-semibold cursor-pointer"
+        >
+          Retry Connection
+        </button>
+      </div>
+    )
+  }
+
   if (authStatus === 'unauthenticated') {
     return (
       <EditorLoginGate
@@ -479,6 +547,26 @@ export default function EditorPage() {
       <div className="fixed inset-0 md:static w-full md:h-[100dvh] bg-[#141416] flex flex-col items-center justify-center text-white text-sm space-y-3">
         <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
         <p className="text-neutral-400">Loading ShyamBaba Store Studio &amp; CMS...</p>
+      </div>
+    )
+  }
+
+  if (loadError && currentView === 'home') {
+    return (
+      <div className="fixed inset-0 md:static w-full md:h-[100dvh] bg-[#141416] flex flex-col items-center justify-center text-white text-sm space-y-4 px-6 text-center">
+        <div className="space-y-1">
+          <p className="font-semibold text-white">Unable to Load Saved Home Page</p>
+          <p className="text-neutral-400 text-xs max-w-xs">
+            {loadError} — Retrying protects your live website from accidentally saving blank defaults.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => loadEditorData()}
+          className="px-4 py-2 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-xs font-semibold cursor-pointer"
+        >
+          Retry Loading Data
+        </button>
       </div>
     )
   }
@@ -541,11 +629,21 @@ export default function EditorPage() {
               onChange={(e) => {
                 const val = e.target.value
                 if (val === 'home') {
+                  writeEditorUrlState({ view: 'home', tab: 'preview' })
                   setCurrentView('home')
                 } else if (val.startsWith('country:')) {
-                  setActiveCountrySlug(val.replace('country:', ''))
+                  const nextCountry = val.replace('country:', '')
+                  writeEditorUrlState({ view: 'country', country: nextCountry, tab: 'preview' })
+                  setActiveCountrySlug(nextCountry)
                   setCurrentView('country')
                 } else {
+                  writeEditorUrlState({
+                    view: 'collection',
+                    collection: val,
+                    sub: undefined,
+                    gallery: false,
+                    tab: 'preview',
+                  })
                   setActiveCollectionSlug(val)
                   setCurrentView('collection')
                 }
@@ -680,6 +778,7 @@ export default function EditorPage() {
             <CountryPageEditor
               countrySlug={activeCountrySlug}
               onBackToHome={() => setCurrentView('home')}
+              onCountryChange={(slug) => setActiveCountrySlug(slug)}
             />
           </div>
         ) : currentView === 'collection' ? (

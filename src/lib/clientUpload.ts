@@ -59,6 +59,14 @@ export async function fetchWithRetry(
         cache: 'no-store',
         ...init,
       })
+      if (
+        res.status === 401 &&
+        typeof window !== 'undefined' &&
+        typeof input === 'string' &&
+        !input.includes('/api/editor/auth')
+      ) {
+        window.dispatchEvent(new CustomEvent('sb_editor_unauthorized'))
+      }
       if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < retries) {
         await new Promise((r) => setTimeout(r, 350 * (attempt + 1)))
         continue
