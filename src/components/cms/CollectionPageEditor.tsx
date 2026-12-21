@@ -323,16 +323,17 @@ export default function CollectionPageEditor({
         </div>
       )}
 
-      {/* Top Header Matching Puck Editor / Live Website */}
-      <header className="w-full bg-[#195799] border-b border-[#124378] py-2 px-2.5 sm:px-6 shadow-xs z-30 flex items-center justify-between gap-2 shrink-0">
+      {/* Clean Sub-Header matching Country Editor */}
+      <header className="w-full h-12 bg-white border-b border-neutral-200 px-2.5 sm:px-6 z-30 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {activeSubcategory ? (
             <button
+              type="button"
               onClick={() => {
                 setActiveSubcategory(null)
                 setSelectedProduct(null)
               }}
-              className="inline-flex items-center gap-1 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-colors shrink-0"
+              className="inline-flex items-center gap-1 text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Back to {category.name}</span>
@@ -340,8 +341,9 @@ export default function CollectionPageEditor({
             </button>
           ) : (
             <button
+              type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-medium transition-colors shrink-0"
+              className="inline-flex items-center gap-1 text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Back to Home Editor</span>
@@ -350,16 +352,26 @@ export default function CollectionPageEditor({
           )}
 
           <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-xs sm:text-base font-semibold text-white tracking-tight truncate">
+            <h1 className="text-xs sm:text-sm font-bold text-neutral-900 tracking-tight truncate">
               {activeSubcategory ? activeSubcategory.name : category.name}
             </h1>
-            <span className="hidden md:inline-flex text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/20 shrink-0">
-              Internal Page Editor
+            <span className="hidden md:inline-flex text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#195799]/10 text-[#195799] border border-[#195799]/20 shrink-0">
+              Collection Editor
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {activeSubcategory && (
+            <button
+              type="button"
+              onClick={() => setMobileTab('edit')}
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-xs font-semibold shrink-0 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload</span>
+            </button>
+          )}
           <a
             href={
               activeSubcategory
@@ -368,12 +380,12 @@ export default function CollectionPageEditor({
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/20 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-semibold transition-colors"
             title="View Live Page"
           >
             <span className="hidden sm:inline">View Live Site</span>
             <span className="sm:hidden">Live</span>
-            <ExternalLink className="w-3 h-3 text-white/70" />
+            <ExternalLink className="w-3 h-3 text-neutral-500" />
           </a>
         </div>
       </header>
@@ -382,31 +394,37 @@ export default function CollectionPageEditor({
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative isolate z-0">
         {/* LEFT COLUMN / MOBILE PREVIEW TAB: Main Interactive Canvas */}
         <main
-          className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-7 pb-20 md:pb-7 ${
+          className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3 sm:p-7 pb-20 md:pb-7 ${
             mobileTab === 'preview' ? 'block' : 'hidden md:block'
           }`}
         >
           {/* VIEW 1: Subcategories Overview (e.g. Premium Jewellery) */}
           {!activeSubcategory && (
-            <div className="max-w-5xl mx-auto space-y-6">
-              <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
-                <div>
-                  <h2 className="text-xl font-bold text-neutral-900 tracking-tight">
-                    {category.name} Subcategories
-                  </h2>
-                  <p className="text-xs text-neutral-500 mt-1">
-                    Select any subcategory card to edit details on the right panel, or enter its product gallery.
+            <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-neutral-200 pb-3.5">
+                <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight leading-snug">
+                      {category.name} Subcategories
+                    </h2>
+                    <span className="sm:hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200 whitespace-nowrap shrink-0">
+                      {category.totalItems || 0} items
+                    </span>
+                  </div>
+                  <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                    Tap Edit to rename or change cover, or Open Gallery to manage product photos.
                   </p>
                 </div>
-                <div className="text-xs font-medium px-3 py-1.5 rounded-lg bg-neutral-100 text-neutral-700 border border-neutral-200">
+                <div className="hidden sm:inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-neutral-100 text-neutral-700 border border-neutral-200 whitespace-nowrap shrink-0">
                   Total Items: {category.totalItems || 0}
                 </div>
               </div>
 
               {/* Subcategories Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {category.subcategories?.map((sub) => {
                   const isSelected = selectedSubcategory?.slug === sub.slug
+                  const count = sub.itemCount || sub.images?.length || 0
 
                   return (
                     <div
@@ -418,42 +436,57 @@ export default function CollectionPageEditor({
                           : 'border-neutral-200 hover:border-neutral-300 hover:shadow-sm'
                       }`}
                     >
-                      {/* Image Container */}
+                      {/* Clean Full-Bleed Image */}
                       <div className="relative aspect-4/5 bg-neutral-100 overflow-hidden">
                         <img
                           src={sub.coverImage || '/images/categories/cat-premium-earrings.jpg'}
                           alt={sub.name}
                           className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
                         />
-                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-white text-[10px] font-mono">
-                          {sub.itemCount || sub.images?.length || 0} items
-                        </div>
 
                         {isSelected && (
-                          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#195799] text-white text-[10px] font-medium flex items-center gap-1 shadow-xs">
+                          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#195799] text-white text-[10px] font-semibold flex items-center gap-1 shadow-xs">
                             <Check className="w-3 h-3" />
                             <span>Editing</span>
                           </div>
                         )}
                       </div>
 
-                      {/* Card Content & Action */}
-                      <div className="p-3 bg-white border-t border-neutral-100 flex flex-col gap-2">
-                        <h3 className="text-xs font-bold text-neutral-900 truncate">
-                          {sub.name}
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            selectSubcategoryForEditing(sub)
-                            setActiveSubcategory(sub)
-                          }}
-                          className="w-full py-2 px-3 rounded-xl bg-[#195799] hover:bg-[#124378] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
-                        >
-                          <span>Open Gallery</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-white" />
-                        </button>
+                      {/* Card Content & Clean Actions */}
+                      <div className="p-2.5 sm:p-3 bg-white border-t border-neutral-100 flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <h3 className="text-[12.5px] sm:text-xs font-bold text-neutral-900 truncate">
+                            {sub.name}
+                          </h3>
+                          <span className="text-[10.5px] font-medium text-neutral-500 whitespace-nowrap shrink-0">
+                            {count}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              selectSubcategoryForEditing(sub)
+                              setMobileTab('edit')
+                            }}
+                            className="md:hidden py-1.5 px-2.5 rounded-lg border border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-[11px] font-semibold shrink-0 transition-colors cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              selectSubcategoryForEditing(sub)
+                              setActiveSubcategory(sub)
+                            }}
+                            className="flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <span>Gallery</span>
+                            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )
@@ -464,17 +497,17 @@ export default function CollectionPageEditor({
 
           {/* VIEW 2: Subcategory Products Gallery (e.g. Kundan, Rajwadi) */}
           {activeSubcategory && (
-            <div className="max-w-6xl mx-auto space-y-6">
-              <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
-                <div>
-                  <h2 className="text-xl font-bold text-neutral-900 tracking-tight flex items-center gap-2">
-                    <span>{activeSubcategory.name}</span>
-                    <span className="text-xs font-normal text-neutral-500">
+            <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-neutral-200 pb-3.5">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight flex flex-wrap items-baseline gap-2">
+                    <span className="truncate">{activeSubcategory.name}</span>
+                    <span className="text-xs font-medium text-neutral-500 whitespace-nowrap">
                       ({activeSubcategory.images?.length || 0} Photos)
                     </span>
                   </h2>
-                  <p className="text-xs text-neutral-500 mt-1">
-                    Wholesale product codes and catalog photos. Upload more or manage items on the right panel.
+                  <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                    Wholesale product codes and catalog photos. Tap Upload or Edit to add or remove items.
                   </p>
                 </div>
 
@@ -484,7 +517,7 @@ export default function CollectionPageEditor({
                     setActiveSubcategory(null)
                     setSelectedProduct(null)
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-100 text-neutral-700 text-xs font-medium flex items-center gap-1.5 transition-colors"
+                  className="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-100 text-neutral-700 text-xs font-medium items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>All Subcategories</span>
@@ -493,15 +526,15 @@ export default function CollectionPageEditor({
 
               {/* Products Grid - Wholesale Only: NO PRICES */}
               {(!activeSubcategory.images || activeSubcategory.images.length === 0) ? (
-                <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-neutral-300 p-8">
+                <div className="py-16 sm:py-20 text-center bg-white rounded-2xl border border-dashed border-neutral-300 p-6 sm:p-8">
                   <ImageIcon className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
                   <h3 className="text-sm font-semibold text-neutral-800">No photos in {activeSubcategory.name} yet</h3>
                   <p className="text-xs text-neutral-500 mt-1 mb-4">
-                    Use the upload box on the right panel to add jewellery photos in bulk.
+                    Tap Edit or Upload to add jewellery photos in bulk.
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-3.5">
                   {activeSubcategory.images.map((item) => {
                     const isSelected = selectedProduct?.id === item.id
 
@@ -522,31 +555,30 @@ export default function CollectionPageEditor({
                             className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-200"
                           />
 
-                          {/* Quick delete button */}
+                          {isSelected && (
+                            <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#195799] text-white text-[9px] font-medium shadow-xs">
+                              Selected
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Card Info - Product Code + Clean Delete Icon (NO PRICES!) */}
+                        <div className="px-2.5 py-2 bg-white border-t border-neutral-100 flex items-center justify-between gap-1.5">
+                          <p className="font-mono font-bold text-[11.5px] sm:text-xs text-neutral-900 truncate" title={item.code}>
+                            {item.code}
+                          </p>
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()
                               handleDeleteProduct(item.id, item.code)
                             }}
-                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-neutral-900/80 hover:bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-xs"
+                            className="p-1 rounded-md text-neutral-400 hover:text-red-600 hover:bg-red-50 active:text-red-600 transition-colors shrink-0 cursor-pointer"
                             title="Delete photo"
+                            aria-label={`Delete ${item.code}`}
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
-
-                          {isSelected && (
-                            <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#195799] text-white text-[9px] font-medium">
-                              Selected
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Card Info - ONLY Product Code / Image Title. NO PRICES! */}
-                        <div className="p-2.5 bg-white border-t border-neutral-100">
-                          <p className="font-mono font-bold text-xs text-neutral-900 truncate" title={item.code}>
-                            {item.code}
-                          </p>
                         </div>
                       </div>
                     )
