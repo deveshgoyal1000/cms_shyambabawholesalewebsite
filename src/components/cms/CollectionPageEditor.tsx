@@ -69,7 +69,6 @@ export default function CollectionPageEditor({
   // Selected subcategory for editing in the right inspector (Subcategory view)
   const [selectedSubcategory, setSelectedSubcategory] = useState<SubcategoryData | null>(null)
   const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
-  const tabHydratedRef = useRef(false)
   const desiredSubSlugRef = useRef<string | null>(null)
   const desiredGalleryRef = useRef<boolean>(false)
   const loadSeqRef = useRef(0)
@@ -102,13 +101,12 @@ export default function CollectionPageEditor({
   useEffect(() => {
     const initialTab = readEditorUrlState().tab
     if (initialTab) setMobileTab(initialTab)
-    tabHydratedRef.current = true
   }, [])
 
-  useEffect(() => {
-    if (!tabHydratedRef.current) return
-    writeEditorUrlState({ tab: mobileTab })
-  }, [mobileTab])
+  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+    setMobileTab(nextTab)
+    writeEditorUrlState({ tab: nextTab })
+  }
 
   const loadCategoryData = async (restoreSubSlug?: string | null, restoreGallery?: boolean) => {
     const seq = ++loadSeqRef.current
@@ -202,7 +200,7 @@ export default function CollectionPageEditor({
       sub: sub.slug,
       gallery: true,
     })
-    if (nextTab) setMobileTab(nextTab)
+    if (nextTab) selectMobileTab(nextTab)
   }
 
   const exitGallery = () => {
@@ -486,7 +484,7 @@ export default function CollectionPageEditor({
           {activeSubcategory && (
             <button
               type="button"
-              onClick={() => setMobileTab('edit')}
+              onClick={() => selectMobileTab('edit')}
               className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-xs font-semibold shrink-0 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
@@ -589,7 +587,7 @@ export default function CollectionPageEditor({
                             onClick={(e) => {
                               e.stopPropagation()
                               selectSubcategoryForEditing(sub)
-                              setMobileTab('edit')
+                              selectMobileTab('edit')
                             }}
                             className="md:hidden py-1.5 px-2.5 rounded-lg border border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-[11px] font-semibold shrink-0 transition-colors cursor-pointer"
                           >
@@ -736,7 +734,7 @@ export default function CollectionPageEditor({
                           type="button"
                           onClick={() => {
                             selectSubcategoryForEditing(sub)
-                            setMobileTab('edit')
+                            selectMobileTab('edit')
                           }}
                           className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
                         >
@@ -787,7 +785,7 @@ export default function CollectionPageEditor({
 
                 <button
                   type="button"
-                  onClick={() => setMobileTab('edit')}
+                  onClick={() => selectMobileTab('edit')}
                   className="w-full p-3.5 rounded-xl border border-[#195799]/30 bg-[#195799]/5 text-left flex items-center justify-between"
                 >
                   <div>
@@ -1145,7 +1143,7 @@ export default function CollectionPageEditor({
       >
         <button
           type="button"
-          onClick={() => setMobileTab('preview')}
+          onClick={() => selectMobileTab('preview')}
           className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'preview' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
@@ -1156,7 +1154,7 @@ export default function CollectionPageEditor({
 
         <button
           type="button"
-          onClick={() => setMobileTab('sections')}
+          onClick={() => selectMobileTab('sections')}
           className={`h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'sections' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
@@ -1167,7 +1165,7 @@ export default function CollectionPageEditor({
 
         <button
           type="button"
-          onClick={() => setMobileTab('edit')}
+          onClick={() => selectMobileTab('edit')}
           className={`h-14 relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
             mobileTab === 'edit' ? 'text-amber-400 bg-white/5' : 'text-neutral-400 hover:text-white'
           }`}
