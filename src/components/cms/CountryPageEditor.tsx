@@ -253,17 +253,6 @@ export default function CountryPageEditor({
           </div>
         </div>
 
-        {mobileTab === 'preview' && (
-          <button
-            type="button"
-            onClick={() => setMobileTab('edit')}
-            className="md:hidden absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#195799] text-white text-xs font-semibold shadow-lg border border-white/20"
-          >
-            <span>Edit {countryData.shortName || countryData.country}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        )}
-
         {/* Mobile-Only Sections Tab */}
         {mobileTab === 'sections' && (
           <div className="md:hidden flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3.5 pb-16 space-y-5">
