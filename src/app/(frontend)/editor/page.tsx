@@ -253,6 +253,19 @@ export default function EditorPage() {
     }
   }, [])
 
+  // Completely disable pinch/focus zoom across CMS on mobile browsers
+  useEffect(() => {
+    const metaContent =
+      'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+    let meta = document.querySelector('meta[name="viewport"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.setAttribute('name', 'viewport')
+      document.head.appendChild(meta)
+    }
+    meta.setAttribute('content', metaContent)
+  }, [])
+
   // Verify active CMS login session on mount + track mobile viewport (< 768px)
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)')
@@ -477,8 +490,10 @@ export default function EditorPage() {
           max-width: 100vw !important;
           overflow-x: hidden !important;
           overscroll-behavior-y: none;
+          touch-action: pan-x pan-y !important;
+          -webkit-text-size-adjust: 100% !important;
         }
-        @media (max-width: 767px) {
+        @media (max-width: 1024px) {
           input,
           textarea,
           select {

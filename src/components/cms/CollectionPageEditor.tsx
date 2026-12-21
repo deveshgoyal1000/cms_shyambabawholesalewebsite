@@ -703,7 +703,7 @@ export default function CollectionPageEditor({
                     type="text"
                     value={subNameInput}
                     onChange={(e) => setSubNameInput(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
                   />
                 </div>
 
@@ -717,7 +717,7 @@ export default function CollectionPageEditor({
                     value={subDescInput}
                     onChange={(e) => setSubDescInput(e.target.value)}
                     placeholder="Brief description of this collection..."
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-xs font-normal text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799] resize-none"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-normal text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799] resize-none"
                   />
                 </div>
 
@@ -761,7 +761,7 @@ export default function CollectionPageEditor({
                     value={subImageInput}
                     onChange={(e) => setSubImageInput(e.target.value)}
                     placeholder="/images/categories/..."
-                    className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-md text-[11px] text-neutral-600 font-mono"
+                    className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-md text-base md:text-[11px] text-neutral-600 font-mono"
                   />
                 </div>
 

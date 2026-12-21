@@ -337,7 +337,7 @@ export default function CountryPageEditor({
                 type="text"
                 value={countryData.country}
                 onChange={(e) => handleFieldChange('country', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
               />
             </div>
 
@@ -349,7 +349,7 @@ export default function CountryPageEditor({
                 type="text"
                 value={countryData.shortName}
                 onChange={(e) => handleFieldChange('shortName', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
               />
             </div>
 
@@ -361,7 +361,7 @@ export default function CountryPageEditor({
                 type="text"
                 value={countryData.flag}
                 onChange={(e) => handleFieldChange('flag', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
               />
             </div>
           </div>
@@ -380,7 +380,7 @@ export default function CountryPageEditor({
                 type="text"
                 value={countryData.minOrderValue}
                 onChange={(e) => handleFieldChange('minOrderValue', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
               />
             </div>
 
@@ -392,7 +392,7 @@ export default function CountryPageEditor({
                 type="text"
                 value={countryData.deliveryTime}
                 onChange={(e) => handleFieldChange('deliveryTime', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
               />
             </div>
 
@@ -404,7 +404,7 @@ export default function CountryPageEditor({
                 type="text"
                 value={countryData.courierPartner}
                 onChange={(e) => handleFieldChange('courierPartner', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
               />
             </div>
 
@@ -416,7 +416,7 @@ export default function CountryPageEditor({
                 type="text"
                 value={countryData.currency}
                 onChange={(e) => handleFieldChange('currency', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white"
               />
             </div>
           </div>
@@ -432,7 +432,7 @@ export default function CountryPageEditor({
               rows={4}
               value={countryData.overviewText}
               onChange={(e) => handleFieldChange('overviewText', e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white leading-relaxed"
+              className="w-full px-3 py-2 rounded-lg border border-neutral-300 text-base md:text-xs focus:ring-1 focus:ring-[#195799] focus:border-[#195799] bg-neutral-50 focus:bg-white leading-relaxed"
             />
           </div>
 
