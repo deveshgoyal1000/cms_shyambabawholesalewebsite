@@ -1445,14 +1445,11 @@ export default function CollectionPageEditor({
                       onChange={(e) => {
                         if (e.target.files) {
                           const picked = Array.from(e.target.files).map((file) => {
-                            const baseName = file.name.replace(/\.[^/.]+$/, '').trim()
-                            const defaultCode = baseName
-                              ? baseName.toUpperCase().replace(/\s+/g, '-')
-                              : ''
+                            const defaultTitle = file.name.replace(/\.[^/.]+$/, '').trim()
                             return {
                               file,
                               preview: URL.createObjectURL(file),
-                              code: defaultCode,
+                              code: defaultTitle,
                             }
                           })
                           setUploadItems((prev) => [...prev, ...picked])

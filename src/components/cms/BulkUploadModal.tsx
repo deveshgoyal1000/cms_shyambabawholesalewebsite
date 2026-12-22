@@ -107,18 +107,12 @@ export default function BulkUploadModal({
       const file = selectedFiles[i]
       if (!file.type.startsWith('image/')) continue
 
-      const baseName = file.name.replace(/\.[^/.]+$/, '').toUpperCase()
-      const codeMatch = baseName.match(/(SB-[A-Z0-9]+|[A-Z]{1,3}-[0-9]+|[0-9]{3,6})/)
-      const derivedCode = codeMatch
-        ? codeMatch[0].startsWith('SB-')
-          ? codeMatch[0]
-          : `SB-${codeMatch[0]}`
-        : `SB-${baseName.slice(0, 8)}`
+      const defaultTitle = file.name.replace(/\.[^/.]+$/, '').trim()
 
       newItems.push({
         file,
         preview: URL.createObjectURL(file),
-        code: derivedCode,
+        code: defaultTitle || `SB-${Date.now().toString(36).toUpperCase().slice(-4)}`,
       })
     }
 
