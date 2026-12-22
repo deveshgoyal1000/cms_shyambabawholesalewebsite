@@ -18,7 +18,7 @@ import BulkUploadModal from '@/components/cms/BulkUploadModal'
 import EditorLoginGate from '@/components/cms/EditorLoginGate'
 import MobilePuckStudio from '@/components/cms/MobilePuckStudio'
 import { fetchWithRetry, parseApiResponse } from '@/lib/clientUpload'
-import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
+import { readEditorUrlState, writeEditorUrlState, canGoBackInCms } from '@/lib/editorUrl'
 import {
   Palette,
   Package,
@@ -271,40 +271,56 @@ export default function EditorPage() {
   }
 
   const navigateToHome = () => {
-    writeEditorUrlState({ view: 'home', tab: 'preview' })
+    writeEditorUrlState({ view: 'home', tab: 'preview' }, { push: true })
     setCurrentView('home')
   }
 
   const navigateToCountry = (slug: string) => {
-    writeEditorUrlState({ view: 'country', country: slug, tab: 'preview' })
+    writeEditorUrlState({ view: 'country', country: slug, tab: 'preview' }, { push: true })
     setActiveCountrySlug(slug)
     setCurrentView('country')
   }
 
   const navigateToCollection = (slug: string, subSlug?: string) => {
-    writeEditorUrlState({
-      view: 'collection',
-      collection: slug,
-      sub: subSlug,
-      gallery: false,
-      tab: 'preview',
-    })
+    writeEditorUrlState(
+      {
+        view: 'collection',
+        collection: slug,
+        sub: subSlug,
+        gallery: false,
+        tab: 'preview',
+      },
+      { push: true }
+    )
     setActiveCollectionSlug(slug)
     setCurrentView('collection')
   }
 
-  // Restore view/collection/country from URL on initial mount so browser refresh keeps current page
-  useEffect(() => {
-    const initial = readEditorUrlState()
-    if (initial.view === 'country') {
-      if (initial.country) setActiveCountrySlug(initial.country)
-      setCurrentView('country')
-    } else if (initial.view === 'collection') {
-      if (initial.collection) setActiveCollectionSlug(initial.collection)
-      setCurrentView('collection')
+  const handleStepBack = () => {
+    if (canGoBackInCms()) {
+      window.history.back()
     } else {
-      setCurrentView('home')
+      navigateToHome()
     }
+  }
+
+  // Restore view/collection/country from URL on mount & sync when user hits Browser Back/Forward
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const state = readEditorUrlState()
+      if (state.view === 'country') {
+        if (state.country) setActiveCountrySlug(state.country)
+        setCurrentView('country')
+      } else if (state.view === 'collection') {
+        if (state.collection) setActiveCollectionSlug(state.collection)
+        setCurrentView('collection')
+      } else {
+        setCurrentView('home')
+      }
+    }
+    syncFromUrl()
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
   // Global Listeners for In-Editor Navigation, Country Pages, Bulk Upload & 401 Session Recovery
@@ -796,14 +812,20 @@ export default function EditorPage() {
           </div>
         </div>
 
-        {/* Center: Desktop Return to Home Editor (Mobile uses sub-header Back button cleanly) */}
+        {/* Center: Desktop Back to Previous Page (or Home) */}
         {currentView !== 'home' && (
           <div className="hidden sm:flex items-center gap-2">
             <button
-              onClick={navigateToHome}
+              onClick={handleStepBack}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold transition-all cursor-pointer"
             >
-              <span>&larr; Back to Home Page Editor</span>
+              <span>&larr; Back</span>
+            </button>
+            <button
+              onClick={navigateToHome}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 text-xs font-medium border border-neutral-700 transition-all cursor-pointer"
+            >
+              <span>Home</span>
             </button>
           </div>
         )}
@@ -876,7 +898,7 @@ export default function EditorPage() {
           <div className="w-full h-full">
             <CountryPageEditor
               countrySlug={activeCountrySlug}
-              onBackToHome={navigateToHome}
+              onBackToHome={handleStepBack}
               onCountryChange={(slug) => setActiveCountrySlug(slug)}
             />
           </div>
@@ -885,7 +907,7 @@ export default function EditorPage() {
           <div className="w-full h-full">
             <CollectionPageEditor
               collectionSlug={activeCollectionSlug}
-              onBackToHome={navigateToHome}
+              onBackToHome={handleStepBack}
             />
           </div>
         ) : (

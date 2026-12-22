@@ -46,16 +46,42 @@ export default function CountryPageEditor({
   const [saving, setSaving] = useState<boolean>(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
+  const [savedSnapshot, setSavedSnapshot] = useState<string>(() =>
+    JSON.stringify(getCountryBySlug(countrySlug))
+  )
+  const prevTabRef = useRef<'preview' | 'sections'>('preview')
   const requestSeqRef = useRef(0)
 
   useEffect(() => {
-    const initialTab = readEditorUrlState().tab
-    if (initialTab) setMobileTab(initialTab)
+    const syncFromUrl = () => {
+      const state = readEditorUrlState()
+      if (state.view === 'country') {
+        if (state.country && state.country !== selectedSlug) {
+          setSelectedSlug(state.country)
+          fetchCountry(state.country)
+        }
+        setMobileTab(state.tab || 'preview')
+      }
+    }
+    syncFromUrl()
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
   const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+    if (nextTab === 'edit' && mobileTab !== 'edit') {
+      prevTabRef.current = mobileTab
+    }
     setMobileTab(nextTab)
-    writeEditorUrlState({ tab: nextTab })
+    writeEditorUrlState({ tab: nextTab }, { push: true })
+  }
+
+  const handleClosestBack = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768 && mobileTab !== 'preview') {
+      selectMobileTab(mobileTab === 'edit' ? prevTabRef.current : 'preview')
+      return
+    }
+    onBackToHome()
   }
 
   // Update country when countrySlug prop changes
@@ -71,14 +97,15 @@ export default function CountryPageEditor({
       const res = await fetchWithRetry(`/api/editor/country?slug=${encodeURIComponent(slug)}`)
       const json = await parseApiResponse(res)
       if (seq !== requestSeqRef.current) return
-      if (res.ok && json.success && json.country) {
-        setCountryData(json.country)
-      } else {
-        setCountryData(getCountryBySlug(slug))
-      }
+      const nextData =
+        res.ok && json.success && json.country ? json.country : getCountryBySlug(slug)
+      setCountryData(nextData)
+      setSavedSnapshot(JSON.stringify(nextData))
     } catch {
       if (seq !== requestSeqRef.current) return
-      setCountryData(getCountryBySlug(slug))
+      const fallback = getCountryBySlug(slug)
+      setCountryData(fallback)
+      setSavedSnapshot(JSON.stringify(fallback))
     } finally {
       if (seq === requestSeqRef.current) setLoading(false)
     }
@@ -86,7 +113,7 @@ export default function CountryPageEditor({
 
   const handleSelectCountry = (slug: string) => {
     setSelectedSlug(slug)
-    writeEditorUrlState({ view: 'country', country: slug })
+    writeEditorUrlState({ view: 'country', country: slug }, { push: true })
     onCountryChange?.(slug)
     fetchCountry(slug)
   }
@@ -116,6 +143,7 @@ export default function CountryPageEditor({
       })
       const json = await parseApiResponse(res)
       if (res.ok && json.success) {
+        setSavedSnapshot(JSON.stringify(countryData))
         showToast(`Saved & published live for ${countryData.country}!`)
       } else {
         showToast('Error saving: ' + (json.error || `Server error (${res.status})`))
@@ -141,11 +169,13 @@ export default function CountryPageEditor({
       <div className="h-12 sm:h-13 bg-white border-b border-neutral-200 px-2.5 sm:px-6 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
-            onClick={onBackToHome}
+            type="button"
+            onClick={handleClosestBack}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold transition-colors cursor-pointer shrink-0"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Back to Home</span>
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back</span>
           </button>
 
           {/* Country Tabs (Desktop) */}
@@ -443,7 +473,12 @@ export default function CountryPageEditor({
           </div>
 
           {/* Save Button */}
-          <div className="pt-4 border-t border-neutral-200">
+          <div className="pt-4 border-t border-neutral-200 space-y-2">
+            {JSON.stringify(countryData) !== savedSnapshot && (
+              <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-center">
+                Unsaved changes — tap Save below to update live site
+              </p>
+            )}
             <button
               type="button"
               onClick={handleSaveCountry}
