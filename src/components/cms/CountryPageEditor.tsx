@@ -68,17 +68,17 @@ export default function CountryPageEditor({
     return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
-  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit', push = true) => {
     if (nextTab === 'edit' && mobileTab !== 'edit') {
       prevTabRef.current = mobileTab
     }
     setMobileTab(nextTab)
-    writeEditorUrlState({ tab: nextTab }, { push: true })
+    writeEditorUrlState({ tab: nextTab }, { push })
   }
 
   const handleClosestBack = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 768 && mobileTab !== 'preview') {
-      selectMobileTab(mobileTab === 'edit' ? prevTabRef.current : 'preview')
+      selectMobileTab(mobileTab === 'edit' ? prevTabRef.current : 'preview', false)
       return
     }
     onBackToHome()

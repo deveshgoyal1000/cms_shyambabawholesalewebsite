@@ -119,12 +119,12 @@ export default function CollectionPageEditor({
     setTimeout(() => setToastMessage(null), isError ? 4500 : 3000)
   }
 
-  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit', push = true) => {
     if (nextTab === 'edit' && mobileTab !== 'edit') {
       prevTabRef.current = mobileTab
     }
     setMobileTab(nextTab)
-    writeEditorUrlState({ tab: nextTab }, { push: true })
+    writeEditorUrlState({ tab: nextTab }, { push })
   }
 
   // Keep local state in sync when user navigates back/forward with Browser Back or iPhone swipe-back
@@ -174,16 +174,16 @@ export default function CollectionPageEditor({
   const handleClosestBack = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       if (mobileTab === 'edit') {
-        selectMobileTab(prevTabRef.current || 'preview')
+        selectMobileTab(prevTabRef.current || 'preview', false)
         return
       }
       if (mobileTab === 'sections') {
-        selectMobileTab('preview')
+        selectMobileTab('preview', false)
         return
       }
     }
     if (activeSubcategory || isDirectGalleryMode) {
-      exitGallery()
+      exitGallery(false)
       return
     }
     onBackToHome()
@@ -374,7 +374,7 @@ export default function CollectionPageEditor({
     if (nextTab) setMobileTab(nextTab)
   }
 
-  const exitGallery = () => {
+  const exitGallery = (push = false) => {
     resetUploadAndConfirm()
     setActiveSubcategory(null)
     setIsDirectGalleryMode(false)
@@ -386,7 +386,7 @@ export default function CollectionPageEditor({
         gallery: false,
         tab: 'preview',
       },
-      { push: true }
+      { push }
     )
     setMobileTab('preview')
   }
@@ -1015,7 +1015,7 @@ export default function CollectionPageEditor({
 
                 <button
                   type="button"
-                  onClick={exitGallery}
+                  onClick={() => exitGallery(false)}
                   className="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-100 text-neutral-700 text-xs font-medium items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -1205,7 +1205,7 @@ export default function CollectionPageEditor({
                   </div>
                   <button
                     type="button"
-                    onClick={exitGallery}
+                    onClick={() => exitGallery(false)}
                     className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-700 text-xs font-semibold"
                   >
                     Back
