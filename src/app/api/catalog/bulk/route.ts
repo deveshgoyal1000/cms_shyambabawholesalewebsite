@@ -63,9 +63,7 @@ export async function POST(request: NextRequest) {
       const baseName = file.name.replace(/\.[^/.]+$/, '').trim()
       const derivedCode = customCode
         ? customCode
-        : baseName
-        ? baseName.toUpperCase().replace(/\s+/g, '-')
-        : `SB-${Date.now().toString(36).toUpperCase().slice(-4)}${i}`
+        : baseName || `SB-${Date.now().toString(36).toUpperCase().slice(-4)}${i}`
 
       const newProductItem = {
         id: `${targetSub ? targetSub.slug : targetCategory.slug}-${Date.now()}-${i}`,
