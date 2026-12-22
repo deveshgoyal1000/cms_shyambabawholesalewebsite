@@ -94,8 +94,8 @@ export default function CollectionPageEditor({
   // Selected product in gallery view
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
 
-  // Direct Bulk Upload in inspector
-  const [uploadFiles, setUploadFiles] = useState<File[]>([])
+  // Direct Bulk Upload in inspector (with editable image name / code per item)
+  const [uploadItems, setUploadItems] = useState<{ file: File; preview: string; code: string }[]>([])
   const [isUploading, setIsUploading] = useState<boolean>(false)
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -240,7 +240,7 @@ export default function CollectionPageEditor({
     setIsDirectGalleryMode(false)
     setSelectedSubcategory(null)
     setSelectedProduct(null)
-    setUploadFiles([])
+    clearUploadItems()
     setUploadSuccess(null)
     setConfirmClearOpen(false)
     setConfirmDeleteSubOpen(false)
@@ -252,12 +252,23 @@ export default function CollectionPageEditor({
     loadCategoryData(desiredSubSlugRef.current, desiredGalleryRef.current)
   }, [collectionSlug])
 
+  const clearUploadItems = () => {
+    setUploadItems((prev) => {
+      prev.forEach((item) => {
+        try {
+          URL.revokeObjectURL(item.preview)
+        } catch {}
+      })
+      return []
+    })
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
   const resetUploadAndConfirm = () => {
-    setUploadFiles([])
+    clearUploadItems()
     setUploadSuccess(null)
     setConfirmClearOpen(false)
     setSelectedProduct(null)
-    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const enterSubGallery = (sub: SubcategoryData, nextTab?: 'preview' | 'sections' | 'edit') => {
@@ -455,7 +466,7 @@ export default function CollectionPageEditor({
   }
 
   const handleDirectBulkUpload = async () => {
-    if (!category || uploadFiles.length === 0) return
+    if (!category || uploadItems.length === 0) return
     if (!activeSubcategory && !isDirectGalleryMode) return
 
     setIsUploading(true)
@@ -463,15 +474,19 @@ export default function CollectionPageEditor({
 
     let uploadedCount = 0
     try {
-      for (let i = 0; i < uploadFiles.length; i++) {
-        setUploadSuccess(`Uploading ${i + 1} of ${uploadFiles.length}...`)
-        const prepared = await prepareImageForUpload(uploadFiles[i])
+      for (let i = 0; i < uploadItems.length; i++) {
+        const currentItem = uploadItems[i]
+        setUploadSuccess(`Uploading ${i + 1} of ${uploadItems.length}...`)
+        const prepared = await prepareImageForUpload(currentItem.file)
         const formData = new FormData()
         formData.append('categorySlug', category.slug)
         if (activeSubcategory) {
           formData.append('subcategorySlug', activeSubcategory.slug)
         }
         formData.append('files', prepared)
+        if (currentItem.code.trim()) {
+          formData.append('customCodes', currentItem.code.trim())
+        }
 
         const res = await fetchWithRetry('/api/catalog/bulk', {
           method: 'POST',
@@ -480,15 +495,14 @@ export default function CollectionPageEditor({
 
         const json = await parseApiResponse(res)
         if (!res.ok || !json.success) {
-          throw new Error(json.error || `Failed on ${uploadFiles[i].name}`)
+          throw new Error(json.error || `Failed on ${currentItem.file.name}`)
         }
         uploadedCount += json.count || 1
       }
 
-      showToast(`Uploaded ${uploadedCount} photos live! Filenames saved as product codes.`)
+      showToast(`Uploaded ${uploadedCount} photos live!`)
       setUploadSuccess(`Successfully uploaded ${uploadedCount} items!`)
-      setUploadFiles([])
-      if (fileInputRef.current) fileInputRef.current.value = ''
+      clearUploadItems()
       notifyCatalogChanged()
       await loadCategoryData(
         activeSubcategory?.slug || null,
@@ -1417,10 +1431,10 @@ export default function CollectionPageEditor({
                   >
                     <Upload className="w-6 h-6 text-neutral-400 mx-auto mb-1.5" />
                     <p className="text-xs font-semibold text-neutral-800">
-                      {uploadFiles.length > 0 ? `${uploadFiles.length} file(s) selected` : 'Choose photos to upload'}
+                      {uploadItems.length > 0 ? `${uploadItems.length} file(s) selected` : 'Choose photos to upload'}
                     </p>
                     <p className="text-[10px] text-neutral-500 mt-0.5">
-                      Filename automatically becomes product code (e.g., SB-015.jpg → SB-015)
+                      Enter a custom Image Name / Code below, or keep filename code
                     </p>
                     <input
                       ref={fileInputRef}
@@ -1430,35 +1444,81 @@ export default function CollectionPageEditor({
                       className="hidden"
                       onChange={(e) => {
                         if (e.target.files) {
-                          setUploadFiles(Array.from(e.target.files))
+                          const picked = Array.from(e.target.files).map((file) => {
+                            const baseName = file.name.replace(/\.[^/.]+$/, '').trim()
+                            const defaultCode = baseName
+                              ? baseName.toUpperCase().replace(/\s+/g, '-')
+                              : ''
+                            return {
+                              file,
+                              preview: URL.createObjectURL(file),
+                              code: defaultCode,
+                            }
+                          })
+                          setUploadItems((prev) => [...prev, ...picked])
                           setUploadSuccess(null)
+                          if (fileInputRef.current) fileInputRef.current.value = ''
                         }
                       }}
                     />
                   </div>
 
-                  {uploadFiles.length > 0 && (
-                    <div className="space-y-2">
-                      <div className="max-h-24 overflow-y-auto border border-neutral-200 rounded-lg p-2 bg-neutral-50 text-[11px] font-mono space-y-1">
-                        {uploadFiles.slice(0, 5).map((f, idx) => (
-                          <div key={idx} className="truncate text-neutral-600">
-                            • {f.name}
+                  {uploadItems.length > 0 && (
+                    <div className="space-y-2.5">
+                      <div className="max-h-64 overflow-y-auto space-y-2 pr-0.5">
+                        {uploadItems.map((item, idx) => (
+                          <div
+                            key={`${item.file.name}-${idx}`}
+                            className="p-2.5 rounded-xl border border-neutral-200 bg-neutral-50 flex items-center gap-2.5"
+                          >
+                            <img
+                              src={item.preview}
+                              alt={item.code || item.file.name}
+                              className="w-11 h-11 rounded-lg object-cover border border-neutral-200 shrink-0 bg-white"
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                                Image Name / Code
+                              </label>
+                              <input
+                                type="text"
+                                value={item.code}
+                                disabled={isUploading}
+                                onChange={(e) => {
+                                  const nextVal = e.target.value
+                                  setUploadItems((prev) =>
+                                    prev.map((entry, entryIdx) =>
+                                      entryIdx === idx ? { ...entry, code: nextVal } : entry
+                                    )
+                                  )
+                                }}
+                                placeholder="e.g. SB-501 or Gold Jhumka"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-base md:text-xs font-semibold text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              disabled={isUploading}
+                              onClick={() => {
+                                try {
+                                  URL.revokeObjectURL(item.preview)
+                                } catch {}
+                                setUploadItems((prev) => prev.filter((_, entryIdx) => entryIdx !== idx))
+                              }}
+                              className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 shrink-0 cursor-pointer"
+                              title="Remove file"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         ))}
-                        {uploadFiles.length > 5 && (
-                          <div className="text-neutral-400 font-sans italic">
-                            + {uploadFiles.length - 5} more files...
-                          </div>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => {
-                            setUploadFiles([])
-                            if (fileInputRef.current) fileInputRef.current.value = ''
-                          }}
+                          disabled={isUploading}
+                          onClick={clearUploadItems}
                           className="px-3 py-2 rounded-lg border border-neutral-300 hover:bg-neutral-100 text-neutral-600 text-xs font-medium"
                         >
                           Cancel
@@ -1467,7 +1527,7 @@ export default function CollectionPageEditor({
                           type="button"
                           disabled={isUploading}
                           onClick={handleDirectBulkUpload}
-                          className="flex-1 py-2 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                          className="flex-1 py-2 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                         >
                           {isUploading ? (
                             <>
@@ -1477,7 +1537,7 @@ export default function CollectionPageEditor({
                           ) : (
                             <>
                               <Upload className="w-3.5 h-3.5" />
-                              <span>Upload {uploadFiles.length} Photos Now</span>
+                              <span>Upload {uploadItems.length} Photo{uploadItems.length > 1 ? 's' : ''} Now</span>
                             </>
                           )}
                         </button>

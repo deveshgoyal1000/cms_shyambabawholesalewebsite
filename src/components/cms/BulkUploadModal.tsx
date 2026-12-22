@@ -151,6 +151,9 @@ export default function BulkUploadModal({
           formData.append('subcategorySlug', selectedSubcategory)
         }
         formData.append('files', prepared)
+        if (files[i].code.trim()) {
+          formData.append('customCodes', files[i].code.trim())
+        }
 
         const res = await fetchWithRetry('/api/catalog/bulk', {
           method: 'POST',
@@ -308,14 +311,28 @@ export default function BulkUploadModal({
                     key={idx}
                     className="flex items-center justify-between p-2 rounded-xl bg-neutral-50 border border-neutral-200 text-xs"
                   >
-                    <div className="flex items-center gap-2.5 overflow-hidden">
+                    <div className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0">
                       <img
                         src={item.preview}
                         alt="preview"
                         className="w-10 h-10 object-cover rounded-lg border border-neutral-200 shrink-0"
                       />
-                      <div className="overflow-hidden">
-                        <p className="font-mono font-bold text-neutral-900 truncate">{item.code}</p>
+                      <div className="overflow-hidden flex-1 min-w-0 space-y-1">
+                        <input
+                          type="text"
+                          value={item.code}
+                          disabled={uploading}
+                          onChange={(e) => {
+                            const nextCode = e.target.value
+                            setFiles((prev) =>
+                              prev.map((entry, entryIdx) =>
+                                entryIdx === idx ? { ...entry, code: nextCode } : entry
+                              )
+                            )
+                          }}
+                          placeholder="Image Name / Code"
+                          className="w-full px-2 py-1 rounded-md border border-neutral-300 bg-white font-mono font-bold text-base sm:text-xs text-neutral-900"
+                        />
                         <p className="text-[10px] text-neutral-500 truncate">{item.file.name}</p>
                       </div>
                     </div>
