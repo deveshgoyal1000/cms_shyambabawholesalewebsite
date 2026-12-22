@@ -179,6 +179,73 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  if (!getEditorSessionFromRequest(request).valid) {
+    return unauthorizedEditorResponse()
+  }
+  try {
+    const body = await request.json()
+    const id = typeof body?.id === 'string' ? body.id.trim() : ''
+    const code = typeof body?.code === 'string' ? body.code.trim() : ''
+
+    if (!id || !code) {
+      return NextResponse.json(
+        { success: false, error: 'Product ID and image name/code are required' },
+        { status: 400 }
+      )
+    }
+
+    const categories = await getCatalogData()
+    let updatedProduct: any = null
+
+    for (const cat of categories as any[]) {
+      if (Array.isArray(cat.images)) {
+        const hit = cat.images.find((img: any) => img.id === id)
+        if (hit) {
+          hit.code = code
+          updatedProduct = hit
+          break
+        }
+      }
+      if (Array.isArray(cat.subcategories)) {
+        for (const sub of cat.subcategories) {
+          if (Array.isArray(sub.images)) {
+            const hit = sub.images.find((img: any) => img.id === id)
+            if (hit) {
+              hit.code = code
+              updatedProduct = hit
+              break
+            }
+          }
+        }
+        if (updatedProduct) break
+      }
+    }
+
+    if (!updatedProduct) {
+      return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 })
+    }
+
+    await saveCatalogData(categories)
+
+    try {
+      revalidatePath('/collections', 'layout')
+      revalidatePath('/', 'layout')
+    } catch {}
+
+    return NextResponse.json({
+      success: true,
+      message: 'Image name updated!',
+      product: updatedProduct,
+    })
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to rename product' },
+      { status: 500 }
+    )
+  }
+}
+
 export async function DELETE(request: NextRequest) {
   if (!getEditorSessionFromRequest(request).valid) {
     return unauthorizedEditorResponse()

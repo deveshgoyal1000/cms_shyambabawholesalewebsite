@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Puck, usePuck } from '@measured/puck'
-import { Eye, Layers, SlidersHorizontal, Undo2, Redo2, Plus } from 'lucide-react'
+import { Eye, Layers, SlidersHorizontal, Undo2, Redo2, Plus, ChevronLeft } from 'lucide-react'
 import { puckConfig } from '@/puck.config'
 import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 
@@ -10,15 +10,34 @@ export default function MobilePuckStudio() {
   const { selectedItem, history } = usePuck()
   const [activeTab, setActiveTab] = useState<'preview' | 'sections' | 'edit'>('preview')
   const [showAddBlocks, setShowAddBlocks] = useState(false)
+  const prevTabRef = useRef<'preview' | 'sections'>('preview')
 
   useEffect(() => {
-    const initialTab = readEditorUrlState().tab
-    if (initialTab) setActiveTab(initialTab)
+    const syncFromUrl = () => {
+      const state = readEditorUrlState()
+      if (state.view === 'home') {
+        setActiveTab(state.tab || 'preview')
+      }
+    }
+    syncFromUrl()
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
   const selectTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+    if (nextTab === 'edit' && activeTab !== 'edit') {
+      prevTabRef.current = activeTab
+    }
     setActiveTab(nextTab)
-    writeEditorUrlState({ tab: nextTab })
+    writeEditorUrlState({ tab: nextTab }, { push: true })
+  }
+
+  const handleStepBack = () => {
+    if (activeTab === 'edit') {
+      selectTab(prevTabRef.current || 'preview')
+    } else if (activeTab === 'sections') {
+      selectTab('preview')
+    }
   }
 
   const selectedLabel = selectedItem
@@ -132,15 +151,25 @@ export default function MobilePuckStudio() {
         {/* TAB 2: Sections List (1-tap jump into Edit) + Add Component */}
         {activeTab === 'sections' && (
           <div className="w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-20 space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
-              <div>
-                <h2 className="text-sm font-bold text-neutral-900">Page Sections</h2>
-                <p className="text-[11px] text-neutral-500">Tap any section to edit it</p>
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5 gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={handleStepBack}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold shrink-0 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-bold text-neutral-900 truncate">Page Sections</h2>
+                  <p className="text-[11px] text-neutral-500 truncate">Tap any section to edit it</p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddBlocks((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-xs font-semibold shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{showAddBlocks ? 'Hide Add' : 'Add Block'}</span>
@@ -170,14 +199,24 @@ export default function MobilePuckStudio() {
         {/* TAB 3: Full-Width Edit Fields */}
         {activeTab === 'edit' && (
           <div className="sb-mobile-fields w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white p-3 pb-24">
-            <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5 mb-3">
-              <div className="min-w-0 pr-2">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#195799]">
-                  Editing Section
-                </p>
-                <h2 className="text-sm font-bold text-neutral-900 truncate">
-                  {selectedLabel}
-                </h2>
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5 mb-3 gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={handleStepBack}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold shrink-0 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
+                <div className="min-w-0 pr-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#195799]">
+                    Editing Section
+                  </p>
+                  <h2 className="text-sm font-bold text-neutral-900 truncate">
+                    {selectedLabel}
+                  </h2>
+                </div>
               </div>
               <button
                 type="button"

@@ -10,6 +10,11 @@ export interface EditorUrlState {
   tab?: EditorTab
 }
 
+export interface WriteEditorUrlOptions {
+  push?: boolean
+  replaceView?: boolean
+}
+
 const VALID_VIEWS = new Set<string>(['home', 'collection', 'country'])
 const VALID_TABS = new Set<string>(['preview', 'sections', 'edit'])
 
@@ -39,11 +44,22 @@ export function readEditorUrlState(): EditorUrlState {
   }
 }
 
-export function writeEditorUrlState(next: Partial<EditorUrlState>, replaceView = false): void {
+export function canGoBackInCms(): boolean {
+  if (typeof window === 'undefined') return false
+  return Boolean(window.history.state && window.history.state.sbCmsDepth > 0)
+}
+
+export function writeEditorUrlState(
+  next: Partial<EditorUrlState>,
+  options: WriteEditorUrlOptions | boolean = false
+): void {
   if (typeof window === 'undefined') return
 
+  const opts: WriteEditorUrlOptions =
+    typeof options === 'boolean' ? { replaceView: options } : options
+
   const url = new URL(window.location.href)
-  const params = replaceView ? new URLSearchParams() : new URLSearchParams(url.search)
+  const params = opts.replaceView ? new URLSearchParams() : new URLSearchParams(url.search)
 
   if (next.view !== undefined) {
     if (next.view === 'home') {
@@ -91,7 +107,14 @@ export function writeEditorUrlState(next: Partial<EditorUrlState>, replaceView =
 
   const nextSearch = params.toString()
   const nextUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash}`
-  if (`${url.pathname}${url.search}${url.hash}` !== nextUrl) {
-    window.history.replaceState(null, '', nextUrl)
+  const currentUrl = `${url.pathname}${url.search}${url.hash}`
+  if (currentUrl !== nextUrl) {
+    const currentDepth =
+      typeof window.history.state?.sbCmsDepth === 'number' ? window.history.state.sbCmsDepth : 0
+    if (opts.push) {
+      window.history.pushState({ sbCms: true, sbCmsDepth: currentDepth + 1 }, '', nextUrl)
+    } else {
+      window.history.replaceState({ sbCms: true, sbCmsDepth: currentDepth }, '', nextUrl)
+    }
   }
 }

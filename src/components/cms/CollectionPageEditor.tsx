@@ -91,8 +91,15 @@ export default function CollectionPageEditor({
   const [creatingSub, setCreatingSub] = useState<boolean>(false)
   const newSubCoverInputRef = useRef<HTMLInputElement>(null)
 
-  // Selected product in gallery view
+  // Selected product in gallery view + rename/delete state
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
+  const [editCodeInput, setEditCodeInput] = useState<string>('')
+  const [renamingProduct, setRenamingProduct] = useState<boolean>(false)
+  const [confirmDeleteProdId, setConfirmDeleteProdId] = useState<string | null>(null)
+  const [subFilter, setSubFilter] = useState<string>('')
+  const prevTabRef = useRef<'preview' | 'sections'>('preview')
+  const categoryRef = useRef<CategoryData | null>(null)
+  categoryRef.current = category
 
   // Direct Bulk Upload in inspector (with editable image name / code per item)
   const [uploadItems, setUploadItems] = useState<{ file: File; preview: string; code: string }[]>([])
@@ -113,14 +120,73 @@ export default function CollectionPageEditor({
   }
 
   const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+    if (nextTab === 'edit' && mobileTab !== 'edit') {
+      prevTabRef.current = mobileTab
+    }
     setMobileTab(nextTab)
-    writeEditorUrlState({ tab: nextTab })
+    writeEditorUrlState({ tab: nextTab }, { push: true })
   }
+
+  // Keep local state in sync when user navigates back/forward with Browser Back or iPhone swipe-back
+  useEffect(() => {
+    const handlePopState = () => {
+      const state = readEditorUrlState()
+      if (state.view !== 'collection') return
+      setMobileTab(state.tab || 'preview')
+      const currentCat = categoryRef.current
+      if (!currentCat) return
+      const subs = currentCat.subcategories || []
+      if (state.gallery === 'direct') {
+        setActiveSubcategory(null)
+        setIsDirectGalleryMode(true)
+      } else if (state.gallery === true && state.sub) {
+        const matched = subs.find((s) => s.slug === state.sub)
+        if (matched) {
+          setIsDirectGalleryMode(false)
+          setActiveSubcategory(matched)
+          selectSubcategoryForEditing(matched, false, currentCat.slug)
+        }
+      } else {
+        setActiveSubcategory(null)
+        setIsDirectGalleryMode(false)
+        if (state.sub) {
+          const matched = subs.find((s) => s.slug === state.sub)
+          if (matched) selectSubcategoryForEditing(matched, false, currentCat.slug)
+        }
+      }
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   const notifyCatalogChanged = () => {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('sb_catalog_updated'))
     }
+  }
+
+  const selectProductForEditing = (item: ProductItem | null) => {
+    setSelectedProduct(item)
+    setEditCodeInput(item?.code || '')
+    setConfirmDeleteProdId(null)
+  }
+
+  const handleClosestBack = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      if (mobileTab === 'edit') {
+        selectMobileTab(prevTabRef.current || 'preview')
+        return
+      }
+      if (mobileTab === 'sections') {
+        selectMobileTab('preview')
+        return
+      }
+    }
+    if (activeSubcategory || isDirectGalleryMode) {
+      exitGallery()
+      return
+    }
+    onBackToHome()
   }
 
   const jumpToCreateSubcategory = () => {
@@ -247,6 +313,8 @@ export default function CollectionPageEditor({
     setNewSubName('')
     setNewSubDesc('')
     setNewSubCover('')
+    setSubFilter('')
+    setConfirmDeleteProdId(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
 
     loadCategoryData(desiredSubSlugRef.current, desiredGalleryRef.current)
@@ -276,38 +344,51 @@ export default function CollectionPageEditor({
     selectSubcategoryForEditing(sub, false)
     setIsDirectGalleryMode(false)
     setActiveSubcategory(sub)
-    writeEditorUrlState({
-      view: 'collection',
-      collection: resolvedSlug,
-      sub: sub.slug,
-      gallery: true,
-    })
-    if (nextTab) selectMobileTab(nextTab)
+    writeEditorUrlState(
+      {
+        view: 'collection',
+        collection: resolvedSlug,
+        sub: sub.slug,
+        gallery: true,
+        ...(nextTab ? { tab: nextTab } : {}),
+      },
+      { push: true }
+    )
+    if (nextTab) setMobileTab(nextTab)
   }
 
   const enterDirectGallery = (nextTab?: 'preview' | 'sections' | 'edit') => {
     resetUploadAndConfirm()
     setActiveSubcategory(null)
     setIsDirectGalleryMode(true)
-    writeEditorUrlState({
-      view: 'collection',
-      collection: resolvedSlug,
-      sub: undefined,
-      gallery: 'direct',
-    })
-    if (nextTab) selectMobileTab(nextTab)
+    writeEditorUrlState(
+      {
+        view: 'collection',
+        collection: resolvedSlug,
+        sub: undefined,
+        gallery: 'direct',
+        ...(nextTab ? { tab: nextTab } : {}),
+      },
+      { push: true }
+    )
+    if (nextTab) setMobileTab(nextTab)
   }
 
   const exitGallery = () => {
     resetUploadAndConfirm()
     setActiveSubcategory(null)
     setIsDirectGalleryMode(false)
-    writeEditorUrlState({
-      view: 'collection',
-      collection: resolvedSlug,
-      sub: selectedSubcategory?.slug,
-      gallery: false,
-    })
+    writeEditorUrlState(
+      {
+        view: 'collection',
+        collection: resolvedSlug,
+        sub: selectedSubcategory?.slug,
+        gallery: false,
+        tab: 'preview',
+      },
+      { push: true }
+    )
+    setMobileTab('preview')
   }
 
   const uploadSingleImage = async (rawFile: File): Promise<string | null> => {
@@ -522,9 +603,41 @@ export default function CollectionPageEditor({
     }
   }
 
-  const handleDeleteProduct = async (productId: string, code: string) => {
-    if (!confirm(`Are you sure you want to delete product "${code}"?`)) return
+  const handleRenameSelectedProduct = async () => {
+    if (!selectedProduct || !editCodeInput.trim()) {
+      showToast('Please enter a valid image name/code.', true)
+      return
+    }
+    setRenamingProduct(true)
+    try {
+      const res = await fetchWithRetry('/api/catalog', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: selectedProduct.id,
+          code: editCodeInput.trim(),
+        }),
+      })
+      const json = await parseApiResponse(res)
+      if (res.ok && json.success) {
+        const nextCode = editCodeInput.trim()
+        setSelectedProduct((prev) => (prev ? { ...prev, code: nextCode } : prev))
+        showToast(`Renamed to "${nextCode}"!`)
+        await loadCategoryData(
+          activeSubcategory?.slug || null,
+          activeSubcategory ? true : isDirectGalleryMode ? 'direct' : false
+        )
+      } else {
+        showToast(json.error || 'Failed to rename image', true)
+      }
+    } catch (e: any) {
+      showToast('Error renaming photo: ' + (e?.message || 'Connection interrupted'), true)
+    } finally {
+      setRenamingProduct(false)
+    }
+  }
 
+  const handleDeleteProduct = async (productId: string, code: string) => {
     try {
       const res = await fetchWithRetry(`/api/catalog?id=${encodeURIComponent(productId)}`, {
         method: 'DELETE',
@@ -532,7 +645,8 @@ export default function CollectionPageEditor({
       const json = await parseApiResponse(res)
       if (res.ok && json.success) {
         showToast(`Product ${code} removed!`)
-        if (selectedProduct?.id === productId) setSelectedProduct(null)
+        setConfirmDeleteProdId(null)
+        if (selectedProduct?.id === productId) selectProductForEditing(null)
         notifyCatalogChanged()
         await loadCategoryData(
           activeSubcategory?.slug || null,
@@ -654,34 +768,24 @@ export default function CollectionPageEditor({
         </div>
       )}
 
-      {/* Clean Sub-Header matching Country Editor */}
+      {/* Clean Sub-Header with Smart Closest-Step Back Button */}
       <header className="w-full h-12 bg-white border-b border-neutral-200 px-2.5 sm:px-6 z-30 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          {inGallery ? (
-            <button
-              type="button"
-              onClick={exitGallery}
-              className="inline-flex items-center gap-1 text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Back to {category.name}</span>
-              <span className="sm:hidden">Back</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onBackToHome}
-              className="inline-flex items-center gap-1 text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Back to Home Editor</span>
-              <span className="sm:hidden">Home</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleClosestBack}
+            className="inline-flex items-center gap-1 text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">
+              {inGallery ? `Back to ${category.name}` : 'Back'}
+            </span>
+          </button>
 
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
             <h1 className="text-xs sm:text-sm font-bold text-neutral-900 tracking-tight truncate">
-              {inGallery ? galleryTitle : category.name}
+              {inGallery ? `${category.name} › ${galleryTitle}` : category.name}
             </h1>
             <span className="hidden md:inline-flex text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#195799]/10 text-[#195799] border border-[#195799]/20 shrink-0">
               Collection Editor
@@ -943,7 +1047,7 @@ export default function CollectionPageEditor({
                     return (
                       <div
                         key={item.id}
-                        onClick={() => setSelectedProduct(item)}
+                        onClick={() => selectProductForEditing(item)}
                         className={`group cursor-pointer bg-white rounded-xl border overflow-hidden transition-all flex flex-col justify-between ${
                           isSelected
                             ? 'border-[#195799] ring-2 ring-[#195799]/20 shadow-md'
@@ -967,18 +1071,37 @@ export default function CollectionPageEditor({
                           <p className="font-mono font-bold text-[11.5px] sm:text-xs text-neutral-900 truncate" title={item.code}>
                             {item.code}
                           </p>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleDeleteProduct(item.id, item.code)
-                            }}
-                            className="p-1 rounded-md text-neutral-400 hover:text-red-600 hover:bg-red-50 active:text-red-600 transition-colors shrink-0 cursor-pointer"
-                            title="Delete photo"
-                            aria-label={`Delete ${item.code}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {confirmDeleteProdId === item.id ? (
+                            <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteProduct(item.id, item.code)}
+                                className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteProdId(null)}
+                                className="px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 text-[10px] font-semibold cursor-pointer"
+                              >
+                                No
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setConfirmDeleteProdId(item.id)
+                              }}
+                              className="p-1 rounded-md text-neutral-400 hover:text-red-600 hover:bg-red-50 active:text-red-600 transition-colors shrink-0 cursor-pointer"
+                              title="Delete photo"
+                              aria-label={`Delete ${item.code}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     )
@@ -1211,6 +1334,14 @@ export default function CollectionPageEditor({
                       />
                     </div>
 
+                    {(subNameInput !== selectedSubcategory.name ||
+                      subDescInput !== (selectedSubcategory.description || '') ||
+                      subImageInput !== (selectedSubcategory.coverImage || '')) && (
+                      <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-center">
+                        Unsaved changes — tap Save below
+                      </p>
+                    )}
+
                     <button
                       type="button"
                       disabled={savingSub}
@@ -1235,28 +1366,43 @@ export default function CollectionPageEditor({
                       </p>
                     </div>
 
-                    {/* Quick subcategory switcher list */}
+                    {/* Quick subcategory switcher list with search filter */}
                     <div className="pt-4 border-t border-neutral-200">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
                         All Subcategories ({subcategories.length})
                       </span>
+                      {subcategories.length > 5 && (
+                        <input
+                          type="text"
+                          value={subFilter}
+                          onChange={(e) => setSubFilter(e.target.value)}
+                          placeholder="Search subcategories..."
+                          className="w-full mb-2 px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 text-base md:text-xs text-neutral-800 focus:outline-hidden focus:border-[#195799]"
+                        />
+                      )}
                       <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
-                        {subcategories.map((s) => (
-                          <button
-                            key={s.slug}
-                            onClick={() => selectSubcategoryForEditing(s)}
-                            className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs flex items-center justify-between transition-colors ${
-                              selectedSubcategory.slug === s.slug
-                                ? 'bg-[#195799]/10 text-[#195799] font-bold'
-                                : 'hover:bg-neutral-100 text-neutral-700 font-normal'
-                            }`}
-                          >
-                            <span className="truncate">{s.name}</span>
-                            <span className="font-mono text-[10px] text-neutral-400">
-                              {s.images?.length ?? s.itemCount ?? 0}
-                            </span>
-                          </button>
-                        ))}
+                        {subcategories
+                          .filter((s) =>
+                            !subFilter.trim()
+                              ? true
+                              : s.name.toLowerCase().includes(subFilter.trim().toLowerCase())
+                          )
+                          .map((s) => (
+                            <button
+                              key={s.slug}
+                              onClick={() => selectSubcategoryForEditing(s)}
+                              className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs flex items-center justify-between transition-colors ${
+                                selectedSubcategory.slug === s.slug
+                                  ? 'bg-[#195799]/10 text-[#195799] font-bold'
+                                  : 'hover:bg-neutral-100 text-neutral-700 font-normal'
+                              }`}
+                            >
+                              <span className="truncate">{s.name}</span>
+                              <span className="font-mono text-[10px] text-neutral-400">
+                                {s.images?.length ?? s.itemCount ?? 0}
+                              </span>
+                            </button>
+                          ))}
                       </div>
                     </div>
 
@@ -1555,28 +1701,62 @@ export default function CollectionPageEditor({
                     <span className="text-xs font-bold uppercase tracking-wider text-neutral-700 block">
                       Selected Photo
                     </span>
-                    <div className="p-3 bg-neutral-50 rounded-xl border border-neutral-200 flex items-center gap-3">
-                      <img
-                        src={selectedProduct.src}
-                        alt={selectedProduct.code}
-                        className="w-14 h-14 rounded-lg object-cover border border-neutral-200 shrink-0 bg-white"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-mono font-bold text-xs text-neutral-900 truncate">
-                          {selectedProduct.code}
-                        </p>
-                        <p className="text-[10px] text-neutral-500 truncate mt-0.5">
-                          ID: {selectedProduct.id}
-                        </p>
+                    <div className="p-3 bg-neutral-50 rounded-xl border border-neutral-200 space-y-2.5">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={selectedProduct.src}
+                          alt={selectedProduct.code}
+                          className="w-14 h-14 rounded-lg object-cover border border-neutral-200 shrink-0 bg-white"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                            Image Name / Code
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={editCodeInput}
+                              onChange={(e) => setEditCodeInput(e.target.value)}
+                              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-base md:text-xs font-semibold text-neutral-900"
+                            />
+                            <button
+                              type="button"
+                              disabled={renamingProduct || !editCodeInput.trim() || editCodeInput.trim() === selectedProduct.code}
+                              onClick={handleRenameSelectedProduct}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#195799] disabled:opacity-40 text-white text-xs font-semibold shrink-0 cursor-pointer"
+                            >
+                              {renamingProduct ? '...' : 'Save'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      {confirmDeleteProdId === selectedProduct.id ? (
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(selectedProduct.id, selectedProduct.code)}
+                            className="px-2.5 py-1 rounded-md bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            Confirm Delete
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteProdId(null)}
+                            className="px-2.5 py-1 rounded-md border border-neutral-300 bg-white text-neutral-700 text-[11px] font-semibold cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => handleDeleteProduct(selectedProduct.id, selectedProduct.code)}
-                          className="mt-1 text-red-600 hover:text-red-700 text-[11px] font-semibold flex items-center gap-1"
+                          onClick={() => setConfirmDeleteProdId(selectedProduct.id)}
+                          className="text-red-600 hover:text-red-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Delete this photo</span>
                         </button>
-                      </div>
+                      )}
                     </div>
                   </div>
                 )}
