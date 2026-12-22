@@ -70,11 +70,11 @@ export default function CollectionPageEditor({
   // Selected subcategory for editing in inspector
   const [selectedSubcategory, setSelectedSubcategory] = useState<SubcategoryData | null>(null)
   const [mobileTab, setMobileTab] = useState<'preview' | 'sections' | 'edit'>('preview')
-  const [editInspectorMode, setEditInspectorMode] = useState<'subcategory' | 'new-sub' | 'category'>('subcategory')
 
   const desiredSubSlugRef = useRef<string | null>(null)
   const desiredGalleryRef = useRef<boolean | 'direct'>(false)
   const loadSeqRef = useRef(0)
+  const createSubSectionRef = useRef<HTMLDivElement>(null)
 
   // Subcategory metadata inputs
   const [subNameInput, setSubNameInput] = useState<string>('')
@@ -90,13 +90,6 @@ export default function CollectionPageEditor({
   const [newSubCover, setNewSubCover] = useState<string>('')
   const [creatingSub, setCreatingSub] = useState<boolean>(false)
   const newSubCoverInputRef = useRef<HTMLInputElement>(null)
-
-  // Top-level Category metadata inputs
-  const [catNameInput, setCatNameInput] = useState<string>('')
-  const [catDescInput, setCatDescInput] = useState<string>('')
-  const [catCoverInput, setCatCoverInput] = useState<string>('')
-  const [savingCat, setSavingCat] = useState<boolean>(false)
-  const catCoverInputRef = useRef<HTMLInputElement>(null)
 
   // Selected product in gallery view
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
@@ -130,13 +123,19 @@ export default function CollectionPageEditor({
     }
   }
 
+  const jumpToCreateSubcategory = () => {
+    selectMobileTab('edit')
+    setTimeout(() => {
+      createSubSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
+  }
+
   const selectSubcategoryForEditing = (sub: SubcategoryData, syncUrl = true, parentSlug = resolvedSlug) => {
     setSelectedSubcategory(sub)
     setSubNameInput(sub.name)
     setSubDescInput(sub.description || '')
     setSubImageInput(sub.coverImage || '')
     setConfirmDeleteSubOpen(false)
-    setEditInspectorMode('subcategory')
     if (syncUrl) {
       writeEditorUrlState({ view: 'collection', collection: parentSlug, sub: sub.slug })
     }
@@ -180,9 +179,6 @@ export default function CollectionPageEditor({
       if (found) {
         setCategory(found)
         setResolvedSlug(found.slug)
-        setCatNameInput(found.name || '')
-        setCatDescInput(found.description || '')
-        setCatCoverInput(found.coverImage || '')
 
         const subs = found.subcategories || []
         const targetSubSlug = restoreSubSlug || matchedSubFromSlug?.slug || selectedSubcategory?.slug || null
@@ -201,7 +197,6 @@ export default function CollectionPageEditor({
           }
         } else {
           setSelectedSubcategory(null)
-          setEditInspectorMode('category')
         }
 
         // Refresh open gallery photos if already in gallery mode
@@ -403,8 +398,6 @@ export default function CollectionPageEditor({
       await loadCategoryData(created.slug, openGalleryAfter ? true : false)
       if (openGalleryAfter) {
         enterSubGallery(created, 'edit')
-      } else {
-        setEditInspectorMode('subcategory')
       }
     } catch (err: any) {
       showToast('Error creating subcategory: ' + (err?.message || 'Connection interrupted'), true)
@@ -440,52 +433,9 @@ export default function CollectionPageEditor({
     }
   }
 
-  const handleSaveCategoryDetails = async () => {
-    if (!category) return
-    if (!catNameInput.trim()) {
-      showToast('Collection title cannot be empty.', true)
-      return
-    }
-    setSavingCat(true)
-    try {
-      const res = await fetchWithRetry('/api/catalog/category', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update',
-          categorySlug: category.slug,
-          name: catNameInput.trim(),
-          description: catDescInput.trim(),
-          coverImage: catCoverInput.trim(),
-        }),
-      })
-      const json = await parseApiResponse(res)
-      if (res.ok && json.success) {
-        setCategory((prev) =>
-          prev
-            ? {
-                ...prev,
-                name: catNameInput.trim(),
-                description: catDescInput.trim(),
-                coverImage: catCoverInput.trim(),
-              }
-            : prev
-        )
-        notifyCatalogChanged()
-        showToast('Collection page details saved!')
-      } else {
-        showToast(json.error || 'Failed to update collection details', true)
-      }
-    } catch {
-      showToast('Connection interrupted. Please tap Save again.', true)
-    } finally {
-      setSavingCat(false)
-    }
-  }
-
   const handleCoverUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    target: 'sub' | 'new-sub' | 'cat'
+    target: 'sub' | 'new-sub'
   ) => {
     const rawFile = e.target.files?.[0]
     if (!rawFile) return
@@ -495,12 +445,9 @@ export default function CollectionPageEditor({
       if (target === 'sub') {
         setSubImageInput(url)
         showToast('Cover photo uploaded! Tap Save to publish.')
-      } else if (target === 'new-sub') {
+      } else {
         setNewSubCover(url)
         showToast('New subcategory cover ready!')
-      } else {
-        setCatCoverInput(url)
-        showToast('Collection cover uploaded! Tap Save to publish.')
       }
     } catch (err: any) {
       showToast('Cover upload failed: ' + (err?.message || 'Connection interrupted'), true)
@@ -741,10 +688,7 @@ export default function CollectionPageEditor({
           ) : (
             <button
               type="button"
-              onClick={() => {
-                setEditInspectorMode('new-sub')
-                selectMobileTab('edit')
-              }}
+              onClick={jumpToCreateSubcategory}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-xs font-semibold shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -778,21 +722,23 @@ export default function CollectionPageEditor({
             mobileTab === 'preview' ? 'block' : 'hidden md:block'
           }`}
         >
-          {/* VIEW 1: Overview (Subcategories + Direct Gallery option) */}
+          {/* VIEW 1: Overview (Clean Subcategories Grid OR Direct Photos Preview) */}
           {!inGallery && (
-            <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6">
+            <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-neutral-200 pb-3.5">
                 <div className="min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight leading-snug">
-                      {category.name}
+                      {subcategories.length > 0 ? `${category.name} Subcategories` : category.name}
                     </h2>
                     <span className="sm:hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200 whitespace-nowrap shrink-0">
                       {category.totalItems || 0} items
                     </span>
                   </div>
                   <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
-                    Create subcategories, open a gallery to upload photos, or manage direct collection photos.
+                    {subcategories.length > 0
+                      ? 'Tap Edit to rename or change cover, or Gallery to manage product photos.'
+                      : 'Manage direct gallery photos below or tap + Add Sub to create subcategories.'}
                   </p>
                 </div>
                 <div className="hidden sm:inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-neutral-100 text-neutral-700 border border-neutral-200 whitespace-nowrap shrink-0">
@@ -800,149 +746,133 @@ export default function CollectionPageEditor({
                 </div>
               </div>
 
-              {/* Action Strip for Direct Gallery vs Adding Subcategories */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => enterDirectGallery()}
-                  className="p-3.5 rounded-xl bg-white border border-neutral-200 hover:border-[#195799] text-left flex items-center justify-between gap-3 transition-colors shadow-2xs cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-                      <FolderOpen className="w-4 h-4 text-[#195799] shrink-0" />
-                      <span>Direct Page Gallery ({directImages.length} Photos)</span>
-                    </p>
-                    <p className="text-[11px] text-neutral-500 mt-0.5">
-                      Upload or delete photos shown directly on /collections/{category.slug}
-                    </p>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-[#195799] shrink-0" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditInspectorMode('new-sub')
-                    selectMobileTab('edit')
-                  }}
-                  className="p-3.5 rounded-xl bg-[#195799]/5 border border-[#195799]/25 hover:border-[#195799] text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#195799] flex items-center gap-1.5">
-                      <Plus className="w-4 h-4 shrink-0" />
-                      <span>Add New Subcategory ({subcategories.length} existing)</span>
-                    </p>
-                    <p className="text-[11px] text-neutral-600 mt-0.5">
-                      Create a new sub-level category with its own gallery
-                    </p>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-[#195799] shrink-0" />
-                </button>
-              </div>
-
-              {/* Subcategories Grid (or helpful starter card when none yet) */}
+              {/* Subcategories Grid (when collection has subcategories) */}
               {subcategories.length > 0 ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600">
-                      Subcategories ({subcategories.length})
-                    </h3>
-                  </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                  {subcategories.map((sub) => {
+                    const isSelected = selectedSubcategory?.slug === sub.slug
+                    const count = sub.images?.length ?? sub.itemCount ?? 0
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                    {subcategories.map((sub) => {
-                      const isSelected = selectedSubcategory?.slug === sub.slug
-                      const count = sub.images?.length ?? sub.itemCount ?? 0
+                    return (
+                      <div
+                        key={sub.slug}
+                        onClick={() => selectSubcategoryForEditing(sub)}
+                        className={`group cursor-pointer rounded-xl overflow-hidden bg-white border transition-all flex flex-col justify-between ${
+                          isSelected
+                            ? 'border-[#195799] ring-2 ring-[#195799]/20 shadow-md'
+                            : 'border-neutral-200 hover:border-neutral-300 hover:shadow-sm'
+                        }`}
+                      >
+                        <div className="relative aspect-4/5 bg-neutral-100 overflow-hidden">
+                          <img
+                            src={sub.coverImage || '/images/categories/cat-premium-earrings.jpg'}
+                            alt={sub.name}
+                            className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
+                          />
+                          {isSelected && (
+                            <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#195799] text-white text-[10px] font-semibold flex items-center gap-1 shadow-xs">
+                              <Check className="w-3 h-3" />
+                              <span>Editing</span>
+                            </div>
+                          )}
+                        </div>
 
-                      return (
-                        <div
-                          key={sub.slug}
-                          onClick={() => selectSubcategoryForEditing(sub)}
-                          className={`group cursor-pointer rounded-xl overflow-hidden bg-white border transition-all flex flex-col justify-between ${
-                            isSelected
-                              ? 'border-[#195799] ring-2 ring-[#195799]/20 shadow-md'
-                              : 'border-neutral-200 hover:border-neutral-300 hover:shadow-sm'
-                          }`}
-                        >
-                          <div className="relative aspect-4/5 bg-neutral-100 overflow-hidden">
-                            <img
-                              src={sub.coverImage || '/images/categories/cat-premium-earrings.jpg'}
-                              alt={sub.name}
-                              className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-                            />
-                            {isSelected && (
-                              <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#195799] text-white text-[10px] font-semibold flex items-center gap-1 shadow-xs">
-                                <Check className="w-3 h-3" />
-                                <span>Editing</span>
-                              </div>
-                            )}
+                        <div className="p-2.5 sm:p-3 bg-white border-t border-neutral-100 flex flex-col gap-2">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <h3 className="text-[12.5px] sm:text-xs font-bold text-neutral-900 truncate">
+                              {sub.name}
+                            </h3>
+                            <span className="text-[10.5px] font-medium text-neutral-500 whitespace-nowrap shrink-0">
+                              {count}
+                            </span>
                           </div>
-
-                          <div className="p-2.5 sm:p-3 bg-white border-t border-neutral-100 flex flex-col gap-2">
-                            <div className="flex items-center justify-between gap-1.5">
-                              <h3 className="text-[12.5px] sm:text-xs font-bold text-neutral-900 truncate">
-                                {sub.name}
-                              </h3>
-                              <span className="text-[10.5px] font-medium text-neutral-500 whitespace-nowrap shrink-0">
-                                {count}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  selectSubcategoryForEditing(sub)
-                                  selectMobileTab('edit')
-                                }}
-                                className="md:hidden py-1.5 px-2.5 rounded-lg border border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-[11px] font-semibold shrink-0 transition-colors cursor-pointer"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  enterSubGallery(sub)
-                                }}
-                                className="flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
-                              >
-                                <span>Gallery</span>
-                                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
-                              </button>
-                            </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                selectSubcategoryForEditing(sub)
+                                selectMobileTab('edit')
+                              }}
+                              className="md:hidden py-1.5 px-2.5 rounded-lg border border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-[11px] font-semibold shrink-0 transition-colors cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                enterSubGallery(sub)
+                              }}
+                              className="flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg bg-[#195799] hover:bg-[#124378] text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              <span>Gallery</span>
+                              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
+                            </button>
                           </div>
                         </div>
-                      )
-                    })}
+                      </div>
+                    )
+                  })}
 
-                    {/* Add New Subcategory Tile */}
+                  {/* Add New Subcategory Tile */}
+                  <button
+                    type="button"
+                    onClick={jumpToCreateSubcategory}
+                    className="rounded-xl border-2 border-dashed border-neutral-300 hover:border-[#195799] bg-white/70 hover:bg-[#195799]/5 p-4 flex flex-col items-center justify-center text-center gap-2 min-h-[200px] transition-colors cursor-pointer"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-[#195799]/10 text-[#195799] flex items-center justify-center">
+                      <Plus className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs font-bold text-neutral-900">Add New Subcategory</span>
+                    <span className="text-[11px] text-neutral-500">Create gallery folder</span>
+                  </button>
+                </div>
+              ) : directImages.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-neutral-600">
+                      {directImages.length} Direct Photos
+                    </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setEditInspectorMode('new-sub')
-                        selectMobileTab('edit')
-                      }}
-                      className="rounded-xl border-2 border-dashed border-neutral-300 hover:border-[#195799] bg-white/70 hover:bg-[#195799]/5 p-4 flex flex-col items-center justify-center text-center gap-2 min-h-[200px] transition-colors cursor-pointer"
+                      onClick={() => enterDirectGallery('edit')}
+                      className="px-3 py-1.5 rounded-lg bg-[#195799] text-white text-xs font-semibold cursor-pointer"
                     >
-                      <div className="w-10 h-10 rounded-full bg-[#195799]/10 text-[#195799] flex items-center justify-center">
-                        <Plus className="w-5 h-5" />
-                      </div>
-                      <span className="text-xs font-bold text-neutral-900">Add New Subcategory</span>
-                      <span className="text-[11px] text-neutral-500">Create gallery folder</span>
+                      Manage / Upload Photos →
                     </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-3.5">
+                    {directImages.map((item) => (
+                      <div
+                        key={item.id}
+                        onClick={() => enterDirectGallery()}
+                        className="group cursor-pointer bg-white rounded-xl border border-neutral-200 hover:border-[#195799] overflow-hidden flex flex-col justify-between transition-all"
+                      >
+                        <div className="relative aspect-square bg-[#F7F4EE] overflow-hidden">
+                          <img
+                            src={item.src}
+                            alt={item.code}
+                            className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-200"
+                          />
+                        </div>
+                        <div className="px-2.5 py-2 bg-white border-t border-neutral-100">
+                          <p className="font-mono font-bold text-[11.5px] sm:text-xs text-neutral-900 truncate">
+                            {item.code}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ) : (
-                <div className="bg-white rounded-2xl border border-neutral-200 p-5 sm:p-7 text-center space-y-3">
+                <div className="bg-white rounded-2xl border border-dashed border-neutral-300 p-6 sm:p-8 text-center space-y-3">
                   <ImageIcon className="w-9 h-9 text-neutral-300 mx-auto" />
                   <h3 className="text-sm font-bold text-neutral-900">
-                    {directImages.length > 0
-                      ? `${category.name} has ${directImages.length} direct gallery photos`
-                      : `${category.name} has no subcategories or photos yet`}
+                    {category.name} has no photos or subcategories yet
                   </h3>
                   <p className="text-xs text-neutral-500 max-w-md mx-auto">
-                    Use <strong>Direct Page Gallery</strong> above to add or edit photos directly on this page, or tap <strong>Add New Subcategory</strong> to create sub-level categories.
+                    Open the Edit tab to upload direct photos or scroll down to create your first subcategory.
                   </p>
                 </div>
               )}
@@ -1061,10 +991,7 @@ export default function CollectionPageEditor({
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setEditInspectorMode('new-sub')
-                      selectMobileTab('edit')
-                    }}
+                    onClick={jumpToCreateSubcategory}
                     className="px-2.5 py-1.5 rounded-lg bg-[#195799] text-white text-[11px] font-semibold shrink-0"
                   >
                     + New Sub
@@ -1176,11 +1103,9 @@ export default function CollectionPageEditor({
             <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
               {inGallery
                 ? 'Gallery & Upload Panel'
-                : editInspectorMode === 'new-sub'
-                ? 'New Subcategory'
-                : editInspectorMode === 'category'
-                ? 'Collection Settings'
-                : 'Subcategory Details'}
+                : selectedSubcategory
+                ? 'Subcategory Details'
+                : `${category.name} Editor`}
             </span>
             {inGallery && (
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-neutral-200 text-neutral-700">
@@ -1189,411 +1114,288 @@ export default function CollectionPageEditor({
             )}
           </div>
 
-          {/* Mode Tabs inside Overview Inspector */}
-          {!inGallery && (
-            <div className="px-4 pt-3 flex items-center gap-1.5 border-b border-neutral-100 pb-3">
-              {selectedSubcategory && (
-                <button
-                  type="button"
-                  onClick={() => setEditInspectorMode('subcategory')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                    editInspectorMode === 'subcategory'
-                      ? 'bg-[#195799] text-white'
-                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                  }`}
-                >
-                  Edit Sub
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setEditInspectorMode('new-sub')}
-                className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                  editInspectorMode === 'new-sub'
-                    ? 'bg-[#195799] text-white'
-                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                }`}
-              >
-                + New Sub
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditInspectorMode('category')}
-                className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                  editInspectorMode === 'category'
-                    ? 'bg-[#195799] text-white'
-                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                }`}
-              >
-                Page Info
-              </button>
-            </div>
-          )}
-
           <div className="p-4 space-y-6 flex-1">
-            {/* PANEL MODE A: Edit Selected Subcategory */}
-            {!inGallery && editInspectorMode === 'subcategory' && selectedSubcategory && (
-              <div className="space-y-5">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                    Selected Subcategory
-                  </span>
-                  <h3 className="text-sm font-bold text-neutral-900 mt-0.5">
-                    {selectedSubcategory.name}
-                  </h3>
-                </div>
+            {/* PANEL STATE 1: Single Scrollable Overview Inspector (Edit Subcategory + Direct Gallery + Add New Subcategory) */}
+            {!inGallery && (
+              <div className="space-y-6">
+                {selectedSubcategory && (
+                  <div className="space-y-5">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                        Selected Subcategory
+                      </span>
+                      <h3 className="text-sm font-bold text-neutral-900 mt-0.5">
+                        {selectedSubcategory.name}
+                      </h3>
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Subcategory Title
-                  </label>
-                  <input
-                    type="text"
-                    value={subNameInput}
-                    onChange={(e) => setSubNameInput(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Description / Subtitle
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={subDescInput}
-                    onChange={(e) => setSubDescInput(e.target.value)}
-                    placeholder="Brief description of this collection..."
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-normal text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799] resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                    Cover Image
-                  </label>
-                  <div className="flex items-center gap-3 mb-2">
-                    {subImageInput ? (
-                      <img
-                        src={subImageInput}
-                        alt="cover preview"
-                        className="w-14 h-14 rounded-lg object-cover border border-neutral-200 shrink-0"
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                        Subcategory Title
+                      </label>
+                      <input
+                        type="text"
+                        value={subNameInput}
+                        onChange={(e) => setSubNameInput(e.target.value)}
+                        className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
                       />
-                    ) : (
-                      <div className="w-14 h-14 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-400 shrink-0">
-                        <ImageIcon className="w-5 h-5" />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                        Description / Subtitle
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={subDescInput}
+                        onChange={(e) => setSubDescInput(e.target.value)}
+                        placeholder="Brief description of this collection..."
+                        className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-normal text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799] resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                        Cover Image
+                      </label>
+                      <div className="flex items-center gap-3 mb-2">
+                        {subImageInput ? (
+                          <img
+                            src={subImageInput}
+                            alt="cover preview"
+                            className="w-14 h-14 rounded-lg object-cover border border-neutral-200 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-400 shrink-0">
+                            <ImageIcon className="w-5 h-5" />
+                          </div>
+                        )}
+                        <div className="flex-1">
+                          <button
+                            type="button"
+                            onClick={() => coverInputRef.current?.click()}
+                            className="w-full py-1.5 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <Upload className="w-3.5 h-3.5 text-neutral-500" />
+                            <span>Upload New Cover</span>
+                          </button>
+                          <input
+                            ref={coverInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleCoverUpload(e, 'sub')}
+                          />
+                        </div>
                       </div>
-                    )}
-                    <div className="flex-1">
+                      <input
+                        type="text"
+                        value={subImageInput}
+                        onChange={(e) => setSubImageInput(e.target.value)}
+                        placeholder="/images/categories/..."
+                        className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-md text-base md:text-[11px] text-neutral-600 font-mono"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={savingSub}
+                      onClick={handleSaveSubcategory}
+                      className="w-full py-2 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                    >
+                      {savingSub ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                      <span>Save Subcategory Details</span>
+                    </button>
+
+                    <div className="pt-4 border-t border-neutral-200">
                       <button
                         type="button"
-                        onClick={() => coverInputRef.current?.click()}
-                        className="w-full py-1.5 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        onClick={() => enterSubGallery(selectedSubcategory, 'preview')}
+                        className="w-full py-2.5 px-3 rounded-lg bg-neutral-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                      >
+                        <FolderOpen className="w-4 h-4 text-amber-400" />
+                        <span>Enter &amp; Edit Product Gallery →</span>
+                      </button>
+                      <p className="text-[11px] text-neutral-400 text-center mt-1.5">
+                        Upload photos, delete items or clear all gallery images.
+                      </p>
+                    </div>
+
+                    {/* Quick subcategory switcher list */}
+                    <div className="pt-4 border-t border-neutral-200">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
+                        All Subcategories ({subcategories.length})
+                      </span>
+                      <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
+                        {subcategories.map((s) => (
+                          <button
+                            key={s.slug}
+                            onClick={() => selectSubcategoryForEditing(s)}
+                            className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs flex items-center justify-between transition-colors ${
+                              selectedSubcategory.slug === s.slug
+                                ? 'bg-[#195799]/10 text-[#195799] font-bold'
+                                : 'hover:bg-neutral-100 text-neutral-700 font-normal'
+                            }`}
+                          >
+                            <span className="truncate">{s.name}</span>
+                            <span className="font-mono text-[10px] text-neutral-400">
+                              {s.images?.length ?? s.itemCount ?? 0}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Remove Subcategory */}
+                    <div className="pt-4 border-t border-neutral-200">
+                      {!confirmDeleteSubOpen ? (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteSubOpen(true)}
+                          className="w-full py-2 px-3 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Remove Subcategory</span>
+                        </button>
+                      ) : (
+                        <div className="p-3 rounded-xl bg-red-50 border border-red-200 space-y-2">
+                          <p className="text-xs text-red-800 font-medium">
+                            Delete subcategory &ldquo;{selectedSubcategory.name}&rdquo; and its photos?
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={deletingSub}
+                              onClick={handleDeleteSubcategory}
+                              className="flex-1 py-1.5 px-2 rounded-lg bg-red-600 text-white text-xs font-bold"
+                            >
+                              {deletingSub ? 'Removing...' : 'Yes, Remove'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteSubOpen(false)}
+                              className="px-3 py-1.5 rounded-lg border border-neutral-300 bg-white text-neutral-700 text-xs font-medium"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {subcategories.length === 0 && (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => enterDirectGallery('edit')}
+                      className="w-full py-2.5 px-3 rounded-lg bg-neutral-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <FolderOpen className="w-4 h-4 text-amber-400" />
+                      <span>Upload / Manage Direct Photos ({directImages.length}) →</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Inline Create New Subcategory Section (Same Scrollable Edit Page) */}
+                <div ref={createSubSectionRef} className="pt-5 border-t border-neutral-200 space-y-4">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#195799]">
+                      Add to {category.name}
+                    </span>
+                    <h3 className="text-sm font-bold text-neutral-900 mt-0.5">
+                      Add New Subcategory
+                    </h3>
+                    <p className="text-[11px] text-neutral-500 mt-0.5">
+                      Create a new sub-level category and upload its own jewellery gallery.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                      Subcategory Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={newSubName}
+                      onChange={(e) => setNewSubName(e.target.value)}
+                      placeholder="e.g. Bridal Gold Mangalsutra"
+                      className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                      Subtitle / Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={newSubDesc}
+                      onChange={(e) => setNewSubDesc(e.target.value)}
+                      placeholder="Optional short description..."
+                      className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-normal text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799] resize-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                      Cover Image (Optional)
+                    </label>
+                    <div className="flex items-center gap-3">
+                      {newSubCover ? (
+                        <img
+                          src={newSubCover}
+                          alt="new subcategory cover"
+                          className="w-12 h-12 rounded-lg object-cover border border-neutral-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-400 shrink-0">
+                          <ImageIcon className="w-5 h-5" />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => newSubCoverInputRef.current?.click()}
+                        className="flex-1 py-1.5 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5 text-neutral-500" />
-                        <span>Upload New Cover</span>
+                        <span>Upload Cover</span>
                       </button>
                       <input
-                        ref={coverInputRef}
+                        ref={newSubCoverInputRef}
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        onChange={(e) => handleCoverUpload(e, 'sub')}
+                        onChange={(e) => handleCoverUpload(e, 'new-sub')}
                       />
                     </div>
                   </div>
-                  <input
-                    type="text"
-                    value={subImageInput}
-                    onChange={(e) => setSubImageInput(e.target.value)}
-                    placeholder="/images/categories/..."
-                    className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-md text-base md:text-[11px] text-neutral-600 font-mono"
-                  />
-                </div>
 
-                <button
-                  type="button"
-                  disabled={savingSub}
-                  onClick={handleSaveSubcategory}
-                  className="w-full py-2 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                >
-                  {savingSub ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  <span>Save Subcategory Details</span>
-                </button>
-
-                <div className="pt-4 border-t border-neutral-200">
-                  <button
-                    type="button"
-                    onClick={() => enterSubGallery(selectedSubcategory, 'preview')}
-                    className="w-full py-2.5 px-3 rounded-lg bg-neutral-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
-                  >
-                    <FolderOpen className="w-4 h-4 text-amber-400" />
-                    <span>Enter &amp; Edit Product Gallery →</span>
-                  </button>
-                  <p className="text-[11px] text-neutral-400 text-center mt-1.5">
-                    Upload photos, delete items or clear all gallery images.
-                  </p>
-                </div>
-
-                {/* Quick subcategory switcher list */}
-                <div className="pt-4 border-t border-neutral-200">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
-                    All Subcategories ({subcategories.length})
-                  </span>
-                  <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
-                    {subcategories.map((s) => (
-                      <button
-                        key={s.slug}
-                        onClick={() => selectSubcategoryForEditing(s)}
-                        className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs flex items-center justify-between transition-colors ${
-                          selectedSubcategory.slug === s.slug
-                            ? 'bg-[#195799]/10 text-[#195799] font-bold'
-                            : 'hover:bg-neutral-100 text-neutral-700 font-normal'
-                        }`}
-                      >
-                        <span className="truncate">{s.name}</span>
-                        <span className="font-mono text-[10px] text-neutral-400">
-                          {s.images?.length ?? s.itemCount ?? 0}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Remove Subcategory */}
-                <div className="pt-4 border-t border-neutral-200">
-                  {!confirmDeleteSubOpen ? (
+                  <div className="space-y-2 pt-1">
                     <button
                       type="button"
-                      onClick={() => setConfirmDeleteSubOpen(true)}
-                      className="w-full py-2 px-3 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      disabled={creatingSub}
+                      onClick={() => handleCreateSubcategory(true)}
+                      className="w-full py-2.5 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Remove Subcategory</span>
+                      {creatingSub ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Plus className="w-3.5 h-3.5" />
+                      )}
+                      <span>Create &amp; Open Gallery →</span>
                     </button>
-                  ) : (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 space-y-2">
-                      <p className="text-xs text-red-800 font-medium">
-                        Delete subcategory &ldquo;{selectedSubcategory.name}&rdquo; and its photos?
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={deletingSub}
-                          onClick={handleDeleteSubcategory}
-                          className="flex-1 py-1.5 px-2 rounded-lg bg-red-600 text-white text-xs font-bold"
-                        >
-                          {deletingSub ? 'Removing...' : 'Yes, Remove'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteSubOpen(false)}
-                          className="px-3 py-1.5 rounded-lg border border-neutral-300 bg-white text-neutral-700 text-xs font-medium"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
 
-            {/* PANEL MODE B: Create New Subcategory */}
-            {!inGallery && editInspectorMode === 'new-sub' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#195799]">
-                    Add to {category.name}
-                  </span>
-                  <h3 className="text-sm font-bold text-neutral-900 mt-0.5">
-                    Create New Subcategory
-                  </h3>
-                  <p className="text-[11px] text-neutral-500 mt-0.5">
-                    Creates a new sub-level page where you can upload its own jewellery gallery.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Subcategory Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={newSubName}
-                    onChange={(e) => setNewSubName(e.target.value)}
-                    placeholder="e.g. Bridal Gold Mangalsutra"
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Subtitle / Description
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={newSubDesc}
-                    onChange={(e) => setNewSubDesc(e.target.value)}
-                    placeholder="Optional short description..."
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-normal text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799] resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                    Cover Image (Optional)
-                  </label>
-                  <div className="flex items-center gap-3 mb-2">
-                    {newSubCover ? (
-                      <img
-                        src={newSubCover}
-                        alt="new subcategory cover"
-                        className="w-12 h-12 rounded-lg object-cover border border-neutral-200 shrink-0"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-400 shrink-0">
-                        <ImageIcon className="w-5 h-5" />
-                      </div>
-                    )}
                     <button
                       type="button"
-                      onClick={() => newSubCoverInputRef.current?.click()}
-                      className="flex-1 py-1.5 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      disabled={creatingSub}
+                      onClick={() => handleCreateSubcategory(false)}
+                      className="w-full py-2 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 disabled:opacity-50 text-neutral-700 text-xs font-semibold cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>Upload Cover</span>
+                      Create Subcategory Only
                     </button>
-                    <input
-                      ref={newSubCoverInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleCoverUpload(e, 'new-sub')}
-                    />
                   </div>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <button
-                    type="button"
-                    disabled={creatingSub}
-                    onClick={() => handleCreateSubcategory(true)}
-                    className="w-full py-2.5 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
-                  >
-                    {creatingSub ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Plus className="w-3.5 h-3.5" />
-                    )}
-                    <span>Create &amp; Open Gallery →</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={creatingSub}
-                    onClick={() => handleCreateSubcategory(false)}
-                    className="w-full py-2 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 disabled:opacity-50 text-neutral-700 text-xs font-semibold cursor-pointer"
-                  >
-                    Create Subcategory Only
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* PANEL MODE C: Main Collection Page Info + Direct Gallery Trigger */}
-            {!inGallery && editInspectorMode === 'category' && (
-              <div className="space-y-5">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                    Collection Page Settings
-                  </span>
-                  <h3 className="text-sm font-bold text-neutral-900 mt-0.5">{category.name}</h3>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Collection Title
-                  </label>
-                  <input
-                    type="text"
-                    value={catNameInput}
-                    onChange={(e) => setCatNameInput(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-medium text-neutral-900"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Description
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={catDescInput}
-                    onChange={(e) => setCatDescInput(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs text-neutral-900 resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                    Collection Cover Image
-                  </label>
-                  <div className="flex items-center gap-3 mb-2">
-                    {catCoverInput ? (
-                      <img
-                        src={catCoverInput}
-                        alt="collection cover"
-                        className="w-12 h-12 rounded-lg object-cover border border-neutral-200 shrink-0"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-400 shrink-0">
-                        <ImageIcon className="w-5 h-5" />
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => catCoverInputRef.current?.click()}
-                      className="flex-1 py-1.5 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>Upload Cover</span>
-                    </button>
-                    <input
-                      ref={catCoverInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleCoverUpload(e, 'cat')}
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    value={catCoverInput}
-                    onChange={(e) => setCatCoverInput(e.target.value)}
-                    className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-md text-base md:text-[11px] text-neutral-600 font-mono"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  disabled={savingCat}
-                  onClick={handleSaveCategoryDetails}
-                  className="w-full py-2 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  {savingCat ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  <span>Save Collection Info</span>
-                </button>
-
-                <div className="pt-4 border-t border-neutral-200">
-                  <button
-                    type="button"
-                    onClick={() => enterDirectGallery('preview')}
-                    className="w-full py-2.5 px-3 rounded-lg bg-neutral-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <FolderOpen className="w-4 h-4 text-amber-400" />
-                    <span>Open Direct Page Gallery ({directImages.length}) →</span>
-                  </button>
                 </div>
               </div>
             )}
