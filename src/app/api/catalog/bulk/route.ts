@@ -15,6 +15,8 @@ export async function POST(request: NextRequest) {
     const categorySlug = (formData.get('categorySlug') as string) || 'premium-jewellery'
     const subcategorySlug = (formData.get('subcategorySlug') as string) || ''
     const files = formData.getAll('files') as File[]
+    const customCodes = formData.getAll('customCodes').map((v) => String(v || '').trim())
+    const singleCustomCode = String(formData.get('code') || '').trim()
 
     if (!files || files.length === 0) {
       return NextResponse.json({ success: false, error: 'No files provided for bulk upload' }, { status: 400 })
@@ -57,8 +59,11 @@ export async function POST(request: NextRequest) {
         await writeFile(localFilePath, buffer)
       }
 
+      const customCode = customCodes[i] || (files.length === 1 ? singleCustomCode : '')
       const baseName = file.name.replace(/\.[^/.]+$/, '').trim()
-      const derivedCode = baseName
+      const derivedCode = customCode
+        ? customCode
+        : baseName
         ? baseName.toUpperCase().replace(/\s+/g, '-')
         : `SB-${Date.now().toString(36).toUpperCase().slice(-4)}${i}`
 
