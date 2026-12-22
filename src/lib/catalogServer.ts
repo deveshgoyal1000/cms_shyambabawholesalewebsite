@@ -104,8 +104,9 @@ export async function findDynamicCategoryOrSubcategory(slug: string): Promise<
           return { type: 'subcategory', category: cat, subcategory: sub }
         }
       }
+      const hasSubs = Boolean(cat.subcategories && cat.subcategories.length > 0)
       return {
-        type: cat.hasSubcategories ? 'category-with-subs' : 'category-direct',
+        type: hasSubs ? 'category-with-subs' : 'category-direct',
         category: cat,
       }
     }
@@ -113,8 +114,9 @@ export async function findDynamicCategoryOrSubcategory(slug: string): Promise<
 
   const mainCat = slugMap.get(norm)
   if (mainCat) {
+    const hasSubs = Boolean(mainCat.subcategories && mainCat.subcategories.length > 0)
     return {
-      type: mainCat.hasSubcategories ? 'category-with-subs' : 'category-direct',
+      type: hasSubs ? 'category-with-subs' : 'category-direct',
       category: mainCat,
     }
   }

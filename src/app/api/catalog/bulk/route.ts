@@ -81,14 +81,14 @@ export async function POST(request: NextRequest) {
       newProducts.push(newProductItem)
     }
 
-    if (targetCategory.subcategories) {
-      targetCategory.totalItems = targetCategory.subcategories.reduce(
-        (sum: number, s: any) => sum + (s.images?.length || s.itemCount || 0),
-        0
-      )
-    } else if (targetCategory.images) {
-      targetCategory.totalItems = targetCategory.images.length
-    }
+    const directCount = Array.isArray(targetCategory.images) ? targetCategory.images.length : 0
+    const subsCount = Array.isArray(targetCategory.subcategories)
+      ? targetCategory.subcategories.reduce(
+          (sum: number, s: any) => sum + (s.images?.length || s.itemCount || 0),
+          0
+        )
+      : 0
+    targetCategory.totalItems = directCount + subsCount
 
     await saveCatalogData(catalog)
 
