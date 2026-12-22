@@ -6,7 +6,7 @@ export interface EditorUrlState {
   country?: string
   collection?: string
   sub?: string
-  gallery?: boolean
+  gallery?: boolean | 'direct'
   tab?: EditorTab
 }
 
@@ -25,12 +25,16 @@ export function readEditorUrlState(): EditorUrlState {
   const rawTab = params.get('tab') || ''
   const tab: EditorTab | undefined = VALID_TABS.has(rawTab) ? (rawTab as EditorTab) : undefined
 
+  const rawGallery = params.get('gallery')
+  const gallery: boolean | 'direct' =
+    rawGallery === 'direct' ? 'direct' : rawGallery === '1'
+
   return {
     view,
     country: params.get('country') || undefined,
     collection: params.get('collection') || undefined,
     sub: params.get('sub') || undefined,
-    gallery: params.get('gallery') === '1',
+    gallery,
     tab,
   }
 }
@@ -75,7 +79,8 @@ export function writeEditorUrlState(next: Partial<EditorUrlState>, replaceView =
   }
 
   if ('gallery' in next) {
-    if (next.gallery) params.set('gallery', '1')
+    if (next.gallery === 'direct') params.set('gallery', 'direct')
+    else if (next.gallery) params.set('gallery', '1')
     else params.delete('gallery')
   }
 

@@ -89,6 +89,7 @@ export type ComponentProps = {
     categories: CategoryItem[]
   }
   JewelleryCollectionsBlock: {
+    enterCollectionPages?: any
     heading: string
     collections?: CollectionCircleItem[]
   }
@@ -427,6 +428,54 @@ export const puckConfig: Config<ComponentProps> = {
     JewelleryCollectionsBlock: {
       label: '6. Jewellery Collections (Circle Grid)',
       fields: {
+        enterCollectionPages: {
+          type: 'custom',
+          render: () => (
+            <div className="space-y-2 p-3.5 rounded-xl bg-white border border-neutral-200 my-2 shadow-xs">
+              <p className="text-[11px] font-bold text-neutral-800 uppercase tracking-wider">
+                Edit Jewellery Collection Pages
+              </p>
+              <p className="text-[11px] text-neutral-500">
+                Open any collection below to add subcategories or upload gallery photos:
+              </p>
+              <div className="grid grid-cols-2 gap-1.5 pt-1">
+                {[
+                  { label: 'Necklaces', slug: 'necklaces' },
+                  { label: 'Earrings', slug: 'earrings' },
+                  { label: 'Bangles', slug: 'bangles' },
+                  { label: 'Bracelets', slug: 'bracelets' },
+                  { label: 'Finger Rings', slug: 'rings' },
+                  { label: 'Mangalsutra', slug: 'mangalsutra' },
+                  { label: 'Kundan Pendants', slug: 'kundan-pendants' },
+                  { label: 'Kundan Tika', slug: 'kundan-tika' },
+                  { label: 'Kanchain', slug: 'kanchain' },
+                  { label: 'Tika Combo', slug: 'tika-earrings-combo' },
+                ].map((c) => (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent('sb_open_collection_editor', { detail: { slug: c.slug } })
+                      )
+                    }
+                    className="py-1.5 px-2.5 rounded-lg bg-neutral-50 hover:bg-neutral-100 text-[#195799] font-medium text-[11px] flex items-center justify-between border border-neutral-200 transition-colors cursor-pointer"
+                  >
+                    <span className="truncate">{c.label}</span>
+                    <span>&rarr;</span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('sb_create_collection_page'))}
+                className="w-full mt-1 py-2 px-3 rounded-lg bg-[#195799] hover:bg-[#124378] text-white font-semibold text-xs text-center transition-colors cursor-pointer"
+              >
+                + Create New Collection Page
+              </button>
+            </div>
+          ),
+        },
         heading: { type: 'text', label: 'Section Heading' },
         collections: {
           type: 'array',

@@ -250,7 +250,7 @@ export default function BulkUploadModal({
                 value={selectedSubcategory}
                 disabled={uploading || subcategories.length === 0}
                 onChange={(e) => setSelectedSubcategory(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-xs font-semibold text-neutral-800 focus:ring-2 focus:ring-[#195799]/30 disabled:opacity-50"
+                className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-base sm:text-xs font-semibold text-neutral-800 focus:ring-2 focus:ring-[#195799]/30 disabled:opacity-50"
               >
                 <option value="">(All in {currentCategoryData?.name || 'Category'})</option>
                 {subcategories.map((s) => (

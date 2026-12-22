@@ -173,51 +173,76 @@ export default async function CollectionPage({
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
           {/* Category / Subcategory Quick Navigation Pills */}
           <CollectionNavPills pills={navPills} ariaLabel={`${category.name} subcategories`} />
-          {/* VIEW 1: Main Category with Subcategories -> Subcategories Grid */}
+          {/* VIEW 1: Main Category with Subcategories -> Subcategories Grid (+ optional direct gallery below) */}
           {type === 'category-with-subs' && category.subcategories && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-5">
-              {category.subcategories.map((sub, idx) => (
-                <Link
-                  key={sub.slug}
-                  href={`/collections/${category.slug}/${sub.slug}`}
-                  className="fade-in-stagger group block rounded-2xl overflow-hidden bg-white border-2 border-[#D4C7B4] hover:border-[#C4B7A4] shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.1)] transition-all duration-300 card-hover-lift"
-                  style={{
-                    animationDelay: `${idx * 45}ms`,
-                    WebkitTapHighlightColor: 'transparent',
-                  }}
-                >
-                  {/* Image Container 4:5 aspect ratio */}
-                  <div className="relative aspect-[4/5] overflow-hidden bg-[#F7F4EE]">
-                    {sub.coverImage && (
-                      <img
-                        src={sub.coverImage}
-                        alt={sub.name}
-                        loading={idx < 4 ? 'eager' : 'lazy'}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    )}
-                  </div>
+            <div className="space-y-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-5">
+                {category.subcategories.map((sub, idx) => (
+                  <Link
+                    key={sub.slug}
+                    href={`/collections/${category.slug}/${sub.slug}`}
+                    className="fade-in-stagger group block rounded-2xl overflow-hidden bg-white border-2 border-[#D4C7B4] hover:border-[#C4B7A4] shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.1)] transition-all duration-300 card-hover-lift"
+                    style={{
+                      animationDelay: `${idx * 45}ms`,
+                      WebkitTapHighlightColor: 'transparent',
+                    }}
+                  >
+                    {/* Image Container 4:5 aspect ratio */}
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#F7F4EE]">
+                      {sub.coverImage && (
+                        <img
+                          src={sub.coverImage}
+                          alt={sub.name}
+                          loading={idx < 4 ? 'eager' : 'lazy'}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      )}
+                    </div>
 
-                  {/* Clean Subcategory Name Box */}
-                  <div className="p-3.5 sm:p-4 text-center bg-white border-t-2 border-[#D4C7B4]">
-                    <h2
-                      style={{ fontFamily: 'Georgia, serif' }}
-                      className="text-[14px] sm:text-[16px] font-bold text-[#121212] transition-colors leading-tight line-clamp-2"
-                    >
-                      {sub.name}
-                    </h2>
-                  </div>
-                </Link>
-              ))}
+                    {/* Clean Subcategory Name Box */}
+                    <div className="p-3.5 sm:p-4 text-center bg-white border-t-2 border-[#D4C7B4]">
+                      <h2
+                        style={{ fontFamily: 'Georgia, serif' }}
+                        className="text-[14px] sm:text-[16px] font-bold text-[#121212] transition-colors leading-tight line-clamp-2"
+                      >
+                        {sub.name}
+                      </h2>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              {category.images && category.images.length > 0 && (
+                <div className="pt-4 border-t border-[#E6E0D6]">
+                  <CatalogImageGallery
+                    images={category.images}
+                    categoryName={category.name}
+                  />
+                </div>
+              )}
             </div>
           )}
 
           {/* VIEW 2: Direct Category (No Subcategories) -> 2-in-one-row Images Grid */}
-          {type === 'category-direct' && category.images && (
-            <CatalogImageGallery
-              images={category.images}
-              categoryName={category.name}
-            />
+          {type === 'category-direct' && (
+            category.images && category.images.length > 0 ? (
+              <CatalogImageGallery
+                images={category.images}
+                categoryName={category.name}
+              />
+            ) : (
+              <div className="py-16 text-center bg-white rounded-2xl border border-[#E6E0D6] p-6">
+                <p
+                  style={{ fontFamily: 'Georgia, serif' }}
+                  className="text-lg font-bold text-[#121212]"
+                >
+                  {category.name}
+                </p>
+                <p className="text-xs sm:text-sm text-[#555] mt-1">
+                  New wholesale designs coming soon. Message us on WhatsApp for live catalogue.
+                </p>
+              </div>
+            )
           )}
 
           {/* VIEW 3: Direct Subcategory Page -> 2-in-one-row Images Grid */}

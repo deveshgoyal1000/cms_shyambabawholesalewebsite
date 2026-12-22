@@ -225,6 +225,51 @@ export default function EditorPage() {
   // Live Publish State
   const [isPublishing, setIsPublishing] = useState<boolean>(false)
 
+  // Dynamic Collection Options (all top-level pages + subcategory mapping)
+  const [catalogOptions, setCatalogOptions] = useState<
+    { slug: string; name: string; subSlugs: string[]; subCount: number; totalItems: number }[]
+  >([
+    { slug: 'premium-jewellery', name: 'Premium Jewellery', subSlugs: [], subCount: 12, totalItems: 491 },
+    { slug: 'normal-jewellery', name: 'Normal Jewellery', subSlugs: [], subCount: 8, totalItems: 308 },
+    { slug: 'necklaces', name: 'Necklaces', subSlugs: [], subCount: 6, totalItems: 201 },
+    { slug: 'earrings', name: 'Earrings', subSlugs: [], subCount: 8, totalItems: 337 },
+    { slug: 'bangles', name: 'Bangles', subSlugs: [], subCount: 2, totalItems: 49 },
+    { slug: 'bracelets', name: 'Bracelets', subSlugs: [], subCount: 3, totalItems: 138 },
+    { slug: 'rings', name: 'Finger Rings', subSlugs: [], subCount: 2, totalItems: 134 },
+    { slug: 'mangalsutra', name: 'Mangalsutra', subSlugs: [], subCount: 0, totalItems: 30 },
+    { slug: 'kundan-pendants', name: 'Kundan Pendants', subSlugs: [], subCount: 0, totalItems: 86 },
+    { slug: 'kundan-tika', name: 'Kundan Tika', subSlugs: [], subCount: 0, totalItems: 55 },
+    { slug: 'kanchain', name: 'Kanchain (Ear Chains)', subSlugs: [], subCount: 0, totalItems: 11 },
+    { slug: 'tika-earrings-combo', name: 'Tika & Earrings Combo', subSlugs: [], subCount: 0, totalItems: 19 },
+  ])
+  const catalogOptionsRef = useRef(catalogOptions)
+  catalogOptionsRef.current = catalogOptions
+
+  // New Top-Level Collection Modal State
+  const [isNewCollectionOpen, setIsNewCollectionOpen] = useState(false)
+  const [newCollectionName, setNewCollectionName] = useState('')
+  const [newCollectionDesc, setNewCollectionDesc] = useState('')
+  const [creatingCollection, setCreatingCollection] = useState(false)
+  const [newCollectionError, setNewCollectionError] = useState('')
+
+  const fetchCatalogOptions = async () => {
+    try {
+      const res = await fetchWithRetry('/api/catalog?limit=1')
+      const json = await parseApiResponse(res)
+      if (res.ok && json.success && Array.isArray(json.categories)) {
+        setCatalogOptions(
+          json.categories.map((c: any) => ({
+            slug: c.slug,
+            name: c.name,
+            subSlugs: Array.isArray(c.subcategories) ? c.subcategories.map((s: any) => s.slug) : [],
+            subCount: Array.isArray(c.subcategories) ? c.subcategories.length : 0,
+            totalItems: typeof c.totalItems === 'number' ? c.totalItems : 0,
+          }))
+        )
+      }
+    } catch {}
+  }
+
   const navigateToHome = () => {
     writeEditorUrlState({ view: 'home', tab: 'preview' })
     setCurrentView('home')
@@ -236,8 +281,14 @@ export default function EditorPage() {
     setCurrentView('country')
   }
 
-  const navigateToCollection = (slug: string) => {
-    writeEditorUrlState({ view: 'collection', collection: slug, sub: undefined, gallery: false, tab: 'preview' })
+  const navigateToCollection = (slug: string, subSlug?: string) => {
+    writeEditorUrlState({
+      view: 'collection',
+      collection: slug,
+      sub: subSlug,
+      gallery: false,
+      tab: 'preview',
+    })
     setActiveCollectionSlug(slug)
     setCurrentView('collection')
   }
@@ -259,8 +310,32 @@ export default function EditorPage() {
   // Global Listeners for In-Editor Navigation, Country Pages, Bulk Upload & 401 Session Recovery
   useEffect(() => {
     const handleOpenCollection = (e: any) => {
-      const slug = e.detail?.slug || 'premium-jewellery'
-      navigateToCollection(slug)
+      const rawSlug = (e.detail?.slug || 'premium-jewellery').toLowerCase().trim()
+      const opts = catalogOptionsRef.current
+      const directMatch = opts.find((c) => c.slug.toLowerCase() === rawSlug)
+      if (directMatch) {
+        navigateToCollection(directMatch.slug)
+        return
+      }
+      const parentMatch = opts.find((c) =>
+        c.subSlugs.some((s) => s.toLowerCase() === rawSlug)
+      )
+      if (parentMatch) {
+        navigateToCollection(parentMatch.slug, rawSlug)
+        return
+      }
+      navigateToCollection(rawSlug)
+    }
+
+    const handleCreateCollection = () => {
+      setNewCollectionError('')
+      setNewCollectionName('')
+      setNewCollectionDesc('')
+      setIsNewCollectionOpen(true)
+    }
+
+    const handleCatalogUpdated = () => {
+      fetchCatalogOptions()
     }
 
     const handleOpenCountry = (e: any) => {
@@ -279,12 +354,16 @@ export default function EditorPage() {
     }
 
     window.addEventListener('sb_open_collection_editor', handleOpenCollection)
+    window.addEventListener('sb_create_collection_page', handleCreateCollection)
+    window.addEventListener('sb_catalog_updated', handleCatalogUpdated)
     window.addEventListener('sb_open_country_editor', handleOpenCountry)
     window.addEventListener('sb_open_bulk_upload', handleOpenBulk)
     window.addEventListener('sb_editor_unauthorized', handleUnauthorized)
 
     return () => {
       window.removeEventListener('sb_open_collection_editor', handleOpenCollection)
+      window.removeEventListener('sb_create_collection_page', handleCreateCollection)
+      window.removeEventListener('sb_catalog_updated', handleCatalogUpdated)
       window.removeEventListener('sb_open_country_editor', handleOpenCountry)
       window.removeEventListener('sb_open_bulk_upload', handleOpenBulk)
       window.removeEventListener('sb_editor_unauthorized', handleUnauthorized)
@@ -423,7 +502,42 @@ export default function EditorPage() {
   useEffect(() => {
     if (authStatus !== 'authenticated') return
     loadEditorData()
+    fetchCatalogOptions()
   }, [authStatus])
+
+  const handleCreateTopLevelCollection = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const cleanName = newCollectionName.trim()
+    if (!cleanName) {
+      setNewCollectionError('Please enter a collection name.')
+      return
+    }
+    setCreatingCollection(true)
+    setNewCollectionError('')
+    try {
+      const res = await fetchWithRetry('/api/catalog/category', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create-category',
+          name: cleanName,
+          description: newCollectionDesc.trim(),
+        }),
+      })
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success || !json.slug) {
+        setNewCollectionError(json.error || 'Failed to create collection page')
+        return
+      }
+      await fetchCatalogOptions()
+      setIsNewCollectionOpen(false)
+      navigateToCollection(json.slug)
+    } catch (err: any) {
+      setNewCollectionError(err?.message || 'Connection interrupted. Please try again.')
+    } finally {
+      setCreatingCollection(false)
+    }
+  }
 
   const handleLogout = async () => {
     try {
@@ -628,24 +742,20 @@ export default function EditorPage() {
               }
               onChange={(e) => {
                 const val = e.target.value
+                if (val === '__new_collection__') {
+                  setNewCollectionError('')
+                  setNewCollectionName('')
+                  setNewCollectionDesc('')
+                  setIsNewCollectionOpen(true)
+                  return
+                }
                 if (val === 'home') {
-                  writeEditorUrlState({ view: 'home', tab: 'preview' })
-                  setCurrentView('home')
+                  navigateToHome()
                 } else if (val.startsWith('country:')) {
                   const nextCountry = val.replace('country:', '')
-                  writeEditorUrlState({ view: 'country', country: nextCountry, tab: 'preview' })
-                  setActiveCountrySlug(nextCountry)
-                  setCurrentView('country')
+                  navigateToCountry(nextCountry)
                 } else {
-                  writeEditorUrlState({
-                    view: 'collection',
-                    collection: val,
-                    sub: undefined,
-                    gallery: false,
-                    tab: 'preview',
-                  })
-                  setActiveCollectionSlug(val)
-                  setCurrentView('collection')
+                  navigateToCollection(val)
                 }
               }}
               className="bg-transparent text-white font-semibold text-xs focus:outline-hidden cursor-pointer w-full truncate"
@@ -671,26 +781,15 @@ export default function EditorPage() {
                 </option>
               </optgroup>
               <optgroup label="Collections & Subcategories" className="bg-neutral-900 text-neutral-300">
-                <option value="premium-jewellery" className="bg-neutral-900 text-white">
-                  Premium Jewellery (12 Subcategories)
-                </option>
-                <option value="normal-jewellery" className="bg-neutral-900 text-white">
-                  Normal Jewellery (8 Subcategories)
-                </option>
-                <option value="bangles" className="bg-neutral-900 text-white">
-                  Bangles (2 Subcategories)
-                </option>
-                <option value="bracelets" className="bg-neutral-900 text-white">
-                  Bracelets (3 Subcategories)
-                </option>
-                <option value="earrings" className="bg-neutral-900 text-white">
-                  Earrings (8 Subcategories)
-                </option>
-                <option value="necklaces" className="bg-neutral-900 text-white">
-                  Necklaces (6 Subcategories)
-                </option>
-                <option value="rings" className="bg-neutral-900 text-white">
-                  Finger Rings (2 Subcategories)
+                {catalogOptions.map((cat) => (
+                  <option key={cat.slug} value={cat.slug} className="bg-neutral-900 text-white">
+                    {cat.name} (
+                    {cat.subCount > 0 ? `${cat.subCount} Sub · ` : ''}
+                    {cat.totalItems} Items)
+                  </option>
+                ))}
+                <option value="__new_collection__" className="bg-neutral-900 text-amber-300 font-semibold">
+                  + Create New Collection Page...
                 </option>
               </optgroup>
             </select>
@@ -953,6 +1052,76 @@ export default function EditorPage() {
         onClose={() => setIsBulkModalOpen(false)}
         initialCategorySlug={bulkCategorySlug}
       />
+
+      {/* Create New Collection Page Modal */}
+      {isNewCollectionOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white text-neutral-900 shadow-2xl border border-neutral-200 overflow-hidden">
+            <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between bg-[#FAF8F5]">
+              <div>
+                <h2 className="text-sm font-bold text-neutral-900">Create New Collection Page</h2>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  Add a new Jewellery Collection page with subcategories or direct gallery
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsNewCollectionOpen(false)}
+                className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 px-2 py-1"
+              >
+                Close
+              </button>
+            </div>
+            <form onSubmit={handleCreateTopLevelCollection} className="p-5 space-y-4">
+              {newCollectionError && (
+                <div className="px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                  {newCollectionError}
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  Collection Name *
+                </label>
+                <input
+                  type="text"
+                  value={newCollectionName}
+                  onChange={(e) => setNewCollectionName(e.target.value)}
+                  placeholder="e.g. Anklets & Payal"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base sm:text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  Short Description (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={newCollectionDesc}
+                  onChange={(e) => setNewCollectionDesc(e.target.value)}
+                  placeholder="Wholesale brass collection..."
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base sm:text-xs text-neutral-900 resize-none focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
+                />
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsNewCollectionOpen(false)}
+                  className="px-4 py-2 rounded-lg border border-neutral-300 text-neutral-700 text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingCollection}
+                  className="flex-1 py-2 px-4 rounded-lg bg-[#195799] hover:bg-[#124378] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {creatingCollection ? 'Creating...' : 'Create & Open Collection →'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

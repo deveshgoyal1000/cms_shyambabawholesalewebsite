@@ -188,8 +188,29 @@ export async function DELETE(request: NextRequest) {
     const id = searchParams.get('id')
     const code = searchParams.get('code')
     const clearSubcategory = searchParams.get('clearSubcategory') === 'true'
+    const clearCategoryImages = searchParams.get('clearCategoryImages') === 'true'
     const categorySlug = searchParams.get('category')
     const subcategorySlug = searchParams.get('subcategory')
+
+    if (clearCategoryImages && categorySlug) {
+      const categories = await getCatalogData()
+      const targetCat = categories.find((c: any) => c.slug === categorySlug)
+      if (targetCat) {
+        const removedCount = targetCat.images?.length || 0
+        targetCat.images = []
+        targetCat.totalItems = Math.max(0, (targetCat.totalItems || 0) - removedCount)
+        await saveCatalogData(categories)
+        try {
+          revalidatePath('/collections', 'layout')
+          revalidatePath('/', 'layout')
+        } catch {}
+        return NextResponse.json({
+          success: true,
+          message: `Cleared all ${removedCount} direct images from ${targetCat.name}`,
+        })
+      }
+      return NextResponse.json({ success: false, error: 'Category not found' }, { status: 404 })
+    }
 
     if (clearSubcategory && categorySlug && subcategorySlug) {
       const categories = await getCatalogData()
