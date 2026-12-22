@@ -217,7 +217,10 @@ export default async function HomePage() {
         {/* 4b. Jewellery Collections (3-Row Circle Grid) */}
         <JewelleryCollections />
 
-        {/* 5. Explore Gallery (The Art Of Adornment video cards) - Exactly following categories */}
+        {/* 4c. Our Store Location & Showroom Tour */}
+        <StoreLocation />
+
+        {/* 5. Explore Gallery (The Art Of Adornment video cards) - Exactly following store location */}
         <GallerySection />
 
         {/* 6. We Serve Retailers Worldwide + Maroon Trust Bar */}
@@ -231,9 +234,6 @@ export default async function HomePage() {
 
         {/* 10. What Our Retailers Say (Testimonials) */}
         <Testimonials />
-
-        {/* 10b. Our Store Location & Showroom Tour */}
-        <StoreLocation />
 
         {/* 11. Frequently Asked Questions (FAQ Accordion) */}
         <FAQSection />

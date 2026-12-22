@@ -510,7 +510,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 4. Trending Gallery / Instagram Reels Section
     GallerySectionBlock: {
-      label: '7. Instagram Reels & Video Showcase',
+      label: '8. Instagram Reels & Video Showcase',
       fields: {
         connectInstagram: {
           type: 'custom',
@@ -602,7 +602,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 5. International Wholesale
     InternationalWholesaleBlock: {
-      label: '8. International Wholesale (50+ Countries)',
+      label: '9. International Wholesale (50+ Countries)',
       fields: {
         enterCountryPages: {
           type: 'custom',
@@ -681,7 +681,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 6. Manufacturer vs Trader Comparison
     ManufacturerComparisonBlock: {
-      label: '9. Manufacturer vs Trader Comparison',
+      label: '10. Manufacturer vs Trader Comparison',
       fields: {
         heading: { type: 'text', label: 'Section Heading' },
         subheading: { type: 'text', label: 'Subheading' },
@@ -862,7 +862,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 9b. Influencer Collaborations (Kaushalya-style video carousel)
     InfluencerCollaborationsBlock: {
-      label: '10. Influencer Collaborations',
+      label: '11. Influencer Collaborations',
       fields: {
         eyebrow: { type: 'text', label: 'Optional Eyebrow (leave empty for heading only)' },
         heading: { type: 'text', label: 'Section Heading' },
@@ -907,7 +907,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 10. Customer Testimonials
     TestimonialsBlock: {
-      label: '11. Retailer Testimonials',
+      label: '12. Retailer Testimonials',
       fields: {
         heading: { type: 'text', label: 'Heading' },
       },
@@ -919,7 +919,7 @@ export const puckConfig: Config<ComponentProps> = {
 
     // 10b. Store Location & Showroom Tour
     StoreLocationBlock: {
-      label: '12. Our Store Location & Showroom',
+      label: '7. Our Store Location & Showroom',
       fields: {
         eyebrow: { type: 'text', label: 'Brand Eyebrow' },
         heading: { type: 'text', label: 'Section Heading' },
