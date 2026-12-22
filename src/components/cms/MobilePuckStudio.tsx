@@ -24,19 +24,19 @@ export default function MobilePuckStudio() {
     return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
-  const selectTab = (nextTab: 'preview' | 'sections' | 'edit') => {
+  const selectTab = (nextTab: 'preview' | 'sections' | 'edit', push = false) => {
     if (nextTab === 'edit' && activeTab !== 'edit') {
       prevTabRef.current = activeTab
     }
     setActiveTab(nextTab)
-    writeEditorUrlState({ tab: nextTab }, { push: true })
+    writeEditorUrlState({ tab: nextTab }, { push })
   }
 
   const handleStepBack = () => {
     if (activeTab === 'edit') {
-      selectTab(prevTabRef.current || 'preview')
+      selectTab(prevTabRef.current || 'preview', false)
     } else if (activeTab === 'sections') {
-      selectTab('preview')
+      selectTab('preview', false)
     }
   }
 

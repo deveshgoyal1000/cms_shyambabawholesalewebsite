@@ -119,7 +119,7 @@ export default function CollectionPageEditor({
     setTimeout(() => setToastMessage(null), isError ? 4500 : 3000)
   }
 
-  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit', push = true) => {
+  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit', push = false) => {
     if (nextTab === 'edit' && mobileTab !== 'edit') {
       prevTabRef.current = mobileTab
     }

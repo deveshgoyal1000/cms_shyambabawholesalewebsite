@@ -68,7 +68,7 @@ export default function CountryPageEditor({
     return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
-  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit', push = true) => {
+  const selectMobileTab = (nextTab: 'preview' | 'sections' | 'edit', push = false) => {
     if (nextTab === 'edit' && mobileTab !== 'edit') {
       prevTabRef.current = mobileTab
     }

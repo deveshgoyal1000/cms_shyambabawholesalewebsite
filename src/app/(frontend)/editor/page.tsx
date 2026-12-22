@@ -274,21 +274,27 @@ export default function EditorPage() {
     { view: 'home' },
   ])
 
+  const pushPageHistory = (entry: { view: 'home' | 'collection' | 'country'; slug?: string }) => {
+    const top = pageHistoryRef.current[pageHistoryRef.current.length - 1]
+    if (top && top.view === entry.view && top.slug === entry.slug) return
+    pageHistoryRef.current.push(entry)
+  }
+
   const navigateToHome = (push = true) => {
-    if (push) pageHistoryRef.current.push({ view: 'home' })
+    if (push) pushPageHistory({ view: 'home' })
     writeEditorUrlState({ view: 'home', tab: 'preview' }, { push })
     setCurrentView('home')
   }
 
   const navigateToCountry = (slug: string, push = true) => {
-    if (push) pageHistoryRef.current.push({ view: 'country', slug })
+    if (push) pushPageHistory({ view: 'country', slug })
     writeEditorUrlState({ view: 'country', country: slug, tab: 'preview' }, { push })
     setActiveCountrySlug(slug)
     setCurrentView('country')
   }
 
   const navigateToCollection = (slug: string, subSlug?: string, push = true) => {
-    if (push) pageHistoryRef.current.push({ view: 'collection', slug })
+    if (push) pushPageHistory({ view: 'collection', slug })
     writeEditorUrlState(
       {
         view: 'collection',
@@ -915,7 +921,10 @@ export default function EditorPage() {
             <CountryPageEditor
               countrySlug={activeCountrySlug}
               onBackToHome={handleStepBack}
-              onCountryChange={(slug) => setActiveCountrySlug(slug)}
+              onCountryChange={(slug) => {
+                pushPageHistory({ view: 'country', slug })
+                setActiveCountrySlug(slug)
+              }}
             />
           </div>
         ) : currentView === 'collection' ? (
