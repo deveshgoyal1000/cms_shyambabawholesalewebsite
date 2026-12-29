@@ -242,8 +242,26 @@ export default function EditorPage() {
   // Live Publish State & Unsaved Home Indicator
   const [isPublishing, setIsPublishing] = useState<boolean>(false)
   const [savedHomeSnapshot, setSavedHomeSnapshot] = useState<string | null>(null)
+  const serializeHomeContent = (d: Data<ComponentProps> | any) => {
+    const normalize = (val: unknown): unknown => {
+      if (Array.isArray(val)) return val.map(normalize)
+      if (val && typeof val === 'object') {
+        return Object.keys(val as Record<string, unknown>)
+          .sort()
+          .reduce<Record<string, unknown>>((acc, k) => {
+            const v = (val as Record<string, unknown>)[k]
+            if (v !== undefined) acc[k] = normalize(v)
+            return acc
+          }, {})
+      }
+      return val
+    }
+    return JSON.stringify(normalize(Array.isArray(d?.content) ? d.content : []))
+  }
   const hasUnsavedHomeChanges =
-    currentView === 'home' && savedHomeSnapshot !== null && JSON.stringify(data) !== savedHomeSnapshot
+    currentView === 'home' &&
+    savedHomeSnapshot !== null &&
+    serializeHomeContent(data) !== savedHomeSnapshot
 
   // Dynamic Collection Options (all top-level pages + subcategory mapping)
   const [catalogOptions, setCatalogOptions] = useState<
@@ -549,7 +567,7 @@ export default function EditorPage() {
         content: patchedContent,
       }
       setData(nextHomeData)
-      setSavedHomeSnapshot(JSON.stringify(nextHomeData))
+      setSavedHomeSnapshot(serializeHomeContent(nextHomeData))
     } catch (err: any) {
       console.error('Failed to load editor data:', err)
       setLoadError(err?.message || 'Unable to load saved website content.')
@@ -621,7 +639,7 @@ export default function EditorPage() {
 
       const json = await parseApiResponse(res)
       if (res.ok && json.success) {
-        setSavedHomeSnapshot(JSON.stringify(dataToPublish))
+        setSavedHomeSnapshot(serializeHomeContent(dataToPublish))
         setSaveStatus('Published to Live Website!')
         setSaveLink({
           url: 'https://shyambabawholesalewebsite.vercel.app',
@@ -968,6 +986,13 @@ export default function EditorPage() {
             <CollectionPageEditor
               collectionSlug={activeCollectionSlug}
               onBackToHome={handleStepBack}
+              onCollectionDeleted={(deletedSlug) => {
+                pageHistoryRef.current = pageHistoryRef.current.filter(
+                  (entry) => !(entry.view === 'collection' && entry.slug === deletedSlug)
+                )
+                fetchCatalogOptions()
+                navigateToHome(false)
+              }}
             />
           </div>
         ) : (
