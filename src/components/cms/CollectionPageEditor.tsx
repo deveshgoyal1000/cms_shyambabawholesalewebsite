@@ -66,12 +66,14 @@ interface CategoryData {
 interface CollectionPageEditorProps {
   collectionSlug: string
   onBackToHome: () => void
+  onCollectionDeleted?: (slug: string) => void
   onOpenLiveSite?: (path: string) => void
 }
 
 export default function CollectionPageEditor({
   collectionSlug,
   onBackToHome,
+  onCollectionDeleted,
 }: CollectionPageEditorProps) {
   const [category, setCategory] = useState<CategoryData | null>(null)
   const [resolvedSlug, setResolvedSlug] = useState<string>(collectionSlug)
@@ -611,7 +613,11 @@ export default function CollectionPageEditor({
       }
       notifyCatalogChanged()
       setConfirmDeleteCatOpen(false)
-      onBackToHome()
+      if (onCollectionDeleted) {
+        onCollectionDeleted(category.slug)
+      } else {
+        onBackToHome()
+      }
     } catch {
       showToast('Connection interrupted while deleting collection.', true)
     } finally {
