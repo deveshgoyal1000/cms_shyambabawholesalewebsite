@@ -239,8 +239,11 @@ export default function EditorPage() {
   const [isBulkModalOpen, setIsBulkModalOpen] = useState<boolean>(false)
   const [bulkCategorySlug, setBulkCategorySlug] = useState<string>('premium-jewellery')
 
-  // Live Publish State
+  // Live Publish State & Unsaved Home Indicator
   const [isPublishing, setIsPublishing] = useState<boolean>(false)
+  const [savedHomeSnapshot, setSavedHomeSnapshot] = useState<string | null>(null)
+  const hasUnsavedHomeChanges =
+    currentView === 'home' && savedHomeSnapshot !== null && JSON.stringify(data) !== savedHomeSnapshot
 
   // Dynamic Collection Options (all top-level pages + subcategory mapping)
   const [catalogOptions, setCatalogOptions] = useState<
@@ -541,10 +544,12 @@ export default function EditorPage() {
           props: mergedProps,
         }
       })
-      setData({
+      const nextHomeData = {
         ...json.data,
         content: patchedContent,
-      })
+      }
+      setData(nextHomeData)
+      setSavedHomeSnapshot(JSON.stringify(nextHomeData))
     } catch (err: any) {
       console.error('Failed to load editor data:', err)
       setLoadError(err?.message || 'Unable to load saved website content.')
@@ -596,7 +601,7 @@ export default function EditorPage() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/editor/auth', { method: 'DELETE' })
+      await fetchWithRetry('/api/editor/auth', { method: 'DELETE' })
     } catch {}
     setAuthStatus('unauthenticated')
   }
@@ -616,6 +621,7 @@ export default function EditorPage() {
 
       const json = await parseApiResponse(res)
       if (res.ok && json.success) {
+        setSavedHomeSnapshot(JSON.stringify(dataToPublish))
         setSaveStatus('Published to Live Website!')
         setSaveLink({
           url: 'https://shyambabawholesalewebsite.vercel.app',
@@ -654,10 +660,16 @@ export default function EditorPage() {
           setData(currentData)
           handleExecutePublish(currentData)
         }}
-        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white shadow-xs font-semibold text-xs transition-colors cursor-pointer"
+        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg disabled:opacity-60 text-white shadow-xs font-semibold text-xs transition-colors cursor-pointer ${
+          hasUnsavedHomeChanges
+            ? 'bg-amber-600 hover:bg-amber-700 ring-2 ring-amber-300/60'
+            : 'bg-emerald-600 hover:bg-emerald-700'
+        }`}
       >
         <Rocket className="w-3.5 h-3.5 text-white" />
-        <span>{isPublishing ? 'Publishing...' : 'Publish'}</span>
+        <span>
+          {isPublishing ? 'Publishing...' : hasUnsavedHomeChanges ? 'Publish*' : 'Publish'}
+        </span>
       </button>
     )
   }
@@ -876,10 +888,16 @@ export default function EditorPage() {
               type="button"
               disabled={isPublishing}
               onClick={() => handleExecutePublish()}
-              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
+              className={`sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg disabled:opacity-60 text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer shrink-0 ${
+                hasUnsavedHomeChanges
+                  ? 'bg-amber-600 hover:bg-amber-700 ring-2 ring-amber-300/60'
+                  : 'bg-emerald-600 hover:bg-emerald-700'
+              }`}
             >
               <Rocket className="w-3.5 h-3.5" />
-              <span>{isPublishing ? 'Saving...' : 'Publish'}</span>
+              <span>
+                {isPublishing ? 'Saving...' : hasUnsavedHomeChanges ? 'Publish*' : 'Publish'}
+              </span>
             </button>
           )}
 

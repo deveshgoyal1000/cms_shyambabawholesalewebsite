@@ -137,6 +137,35 @@ export default function MobilePuckStudio() {
       >
         {/* TAB 1: Live Interactive Preview (native iOS scrollable div, kept mounted to preserve scroll) */}
         <div
+          onClickCapture={(e) => {
+            const anchor = (e.target as HTMLElement | null)?.closest('a')
+            if (!anchor) return
+            const href = anchor.getAttribute('href') || ''
+            if (!href) return
+            if (href.startsWith('/collections/')) {
+              e.preventDefault()
+              const slug = href.replace('/collections/', '').split('/')[0]?.split('?')[0]
+              if (slug && slug !== 'all') {
+                window.dispatchEvent(
+                  new CustomEvent('sb_open_collection_editor', { detail: { slug } })
+                )
+              }
+              return
+            }
+            if (href.startsWith('/international/')) {
+              e.preventDefault()
+              const slug = href.replace('/international/', '').split('/')[0]?.split('?')[0]
+              if (slug) {
+                window.dispatchEvent(
+                  new CustomEvent('sb_open_country_editor', { detail: { slug } })
+                )
+              }
+              return
+            }
+            if (href.startsWith('/') || href.startsWith('#')) {
+              e.preventDefault()
+            }
+          }}
           className={
             activeTab === 'preview'
               ? 'w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y bg-white'

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
+import { cleanupOrphanedCmsMedia } from '@/lib/cmsStorage'
 
 function slugify(input: string): string {
   return input
@@ -155,7 +156,14 @@ export async function POST(request: NextRequest) {
       if (description !== undefined) sub.description = description
       if (coverImage !== undefined) sub.coverImage = coverImage
     } else {
-      if (name !== undefined) category.name = name
+      if (name !== undefined) {
+        category.name = name
+        if (Array.isArray(category.subcategories)) {
+          category.subcategories.forEach((s: any) => {
+            s.parentName = name
+          })
+        }
+      }
       if (description !== undefined) category.description = description
       if (coverImage !== undefined) category.coverImage = coverImage
     }
@@ -190,29 +198,72 @@ export async function DELETE(request: NextRequest) {
     const categorySlug = searchParams.get('category')
     const subcategorySlug = searchParams.get('subcategory')
 
-    if (!categorySlug || !subcategorySlug) {
+    if (!categorySlug) {
       return NextResponse.json(
-        { success: false, error: 'category and subcategory are required' },
+        { success: false, error: 'category is required' },
         { status: 400 }
       )
     }
 
     const catalog = await getCatalogData()
-    const category = catalog.find((c: any) => c.slug === categorySlug)
-    if (!category || !Array.isArray(category.subcategories)) {
+    const categoryIndex = catalog.findIndex((c: any) => c.slug === categorySlug)
+    if (categoryIndex === -1) {
       return NextResponse.json({ success: false, error: 'Category not found' }, { status: 404 })
     }
+    const category = catalog[categoryIndex] as any
 
-    const beforeLen = category.subcategories.length
-    category.subcategories = category.subcategories.filter((s: any) => s.slug !== subcategorySlug)
-    if (category.subcategories.length === beforeLen) {
+    // Delete top-level Collection page when subcategorySlug is omitted
+    if (!subcategorySlug) {
+      if (catalog.length <= 1) {
+        return NextResponse.json(
+          { success: false, error: 'Cannot delete the last remaining collection page.' },
+          { status: 400 }
+        )
+      }
+      const removedUrls: string[] = [
+        category.coverImage,
+        ...(category.images || []).map((i: any) => i?.src),
+        ...(category.subcategories || []).flatMap((s: any) => [
+          s?.coverImage,
+          ...(s?.images || []).map((i: any) => i?.src),
+        ]),
+      ]
+      catalog.splice(categoryIndex, 1)
+      await saveCatalogData(catalog)
+      await cleanupOrphanedCmsMedia(removedUrls, catalog)
+
+      try {
+        revalidatePath('/collections', 'layout')
+        revalidatePath('/collections/all', 'page')
+        revalidatePath(`/collections/${categorySlug}`, 'page')
+        revalidatePath('/', 'layout')
+      } catch {}
+
+      return NextResponse.json({
+        success: true,
+        message: `Collection "${category.name}" deleted.`,
+      })
+    }
+
+    if (!Array.isArray(category.subcategories)) {
       return NextResponse.json({ success: false, error: 'Subcategory not found' }, { status: 404 })
     }
 
+    const targetSub = category.subcategories.find((s: any) => s.slug === subcategorySlug)
+    if (!targetSub) {
+      return NextResponse.json({ success: false, error: 'Subcategory not found' }, { status: 404 })
+    }
+
+    const removedUrls: string[] = [
+      targetSub.coverImage,
+      ...(targetSub.images || []).map((i: any) => i?.src),
+    ]
+    category.subcategories = category.subcategories.filter((s: any) => s.slug !== subcategorySlug)
     category.hasSubcategories = category.subcategories.length > 0
     category.totalItems = computeTotalItems(category)
 
     await saveCatalogData(catalog)
+    await cleanupOrphanedCmsMedia(removedUrls, catalog)
 
     try {
       revalidatePath('/collections', 'layout')
@@ -225,7 +276,7 @@ export async function DELETE(request: NextRequest) {
       message: 'Subcategory removed from collection.',
     })
   } catch (err: any) {
-    console.error('Error deleting subcategory:', err)
+    console.error('Error deleting collection/subcategory:', err)
     return NextResponse.json({ success: false, error: err.message || 'Delete failed' }, { status: 500 })
   }
 }

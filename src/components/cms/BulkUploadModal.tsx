@@ -1,7 +1,12 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { prepareImageForUpload, parseApiResponse, fetchWithRetry } from '@/lib/clientUpload'
+import {
+  prepareImageForUpload,
+  parseApiResponse,
+  fetchWithRetry,
+  buildUploadBatches,
+} from '@/lib/clientUpload'
 import {
   Upload,
   X,
@@ -136,17 +141,23 @@ export default function BulkUploadModal({
     setMessage(null)
 
     try {
+      const preparedItems: { file: File; code: string }[] = []
+      for (const item of files) {
+        const prepared = await prepareImageForUpload(item.file)
+        preparedItems.push({ file: prepared, code: item.code.trim() })
+      }
+
+      const batches = buildUploadBatches(preparedItems)
       let uploaded = 0
-      for (let i = 0; i < files.length; i++) {
-        const prepared = await prepareImageForUpload(files[i].file)
+      for (const batch of batches) {
         const formData = new FormData()
         formData.append('categorySlug', selectedCategory)
         if (selectedSubcategory) {
           formData.append('subcategorySlug', selectedSubcategory)
         }
-        formData.append('files', prepared)
-        if (files[i].code.trim()) {
-          formData.append('customCodes', files[i].code.trim())
+        for (const entry of batch) {
+          formData.append('files', entry.file)
+          formData.append('customCodes', entry.code)
         }
 
         const res = await fetchWithRetry('/api/catalog/bulk', {
@@ -156,10 +167,10 @@ export default function BulkUploadModal({
 
         const json = await parseApiResponse(res)
         if (!res.ok || !json.success) {
-          throw new Error(json.error || `Failed to upload ${files[i].file.name}`)
+          throw new Error(json.error || 'Failed to upload batch')
         }
-        uploaded += json.count || 1
-        setProgress(Math.round(((i + 1) / files.length) * 100))
+        uploaded += json.count || batch.length
+        setProgress(Math.round((uploaded / preparedItems.length) * 100))
       }
 
       setMessage(`Successfully uploaded ${uploaded} product(s) live!`)

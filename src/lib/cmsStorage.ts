@@ -117,3 +117,69 @@ export async function readCmsMedia(
     return null
   }
 }
+
+export function extractCmsMediaId(url?: string | null): string | null {
+  if (!url || typeof url !== 'string') return null
+  const m = url.match(/\/api\/media\/([^?#]+)/)
+  if (!m?.[1]) return null
+  try {
+    return decodeURIComponent(m[1]).trim() || null
+  } catch {
+    return m[1].trim() || null
+  }
+}
+
+export function collectCatalogMediaIds(catalog: any[]): Set<string> {
+  const used = new Set<string>()
+  if (!Array.isArray(catalog)) return used
+
+  const addUrl = (u?: string) => {
+    const id = extractCmsMediaId(u)
+    if (id) used.add(id)
+  }
+
+  for (const cat of catalog) {
+    addUrl(cat?.coverImage)
+    if (Array.isArray(cat?.images)) {
+      for (const img of cat.images) addUrl(img?.src)
+    }
+    if (Array.isArray(cat?.subcategories)) {
+      for (const sub of cat.subcategories) {
+        addUrl(sub?.coverImage)
+        if (Array.isArray(sub?.images)) {
+          for (const img of sub.images) addUrl(img?.src)
+        }
+      }
+    }
+  }
+  return used
+}
+
+export async function cleanupOrphanedCmsMedia(
+  candidateUrls: (string | undefined | null)[],
+  remainingCatalog: any[]
+): Promise<number> {
+  try {
+    if (!Array.isArray(candidateUrls) || candidateUrls.length === 0) return 0
+    const sql = await ensureSchema()
+    if (!sql) return 0
+
+    const usedIds = collectCatalogMediaIds(remainingCatalog)
+    const toDelete = Array.from(
+      new Set(
+        candidateUrls
+          .map((u) => extractCmsMediaId(u))
+          .filter((id): id is string => Boolean(id && !usedIds.has(id)))
+      )
+    )
+    if (toDelete.length === 0) return 0
+
+    for (const mediaId of toDelete) {
+      await sql`DELETE FROM cms_media WHERE id = ${mediaId}`
+    }
+    return toDelete.length
+  } catch (err) {
+    console.warn('cleanupOrphanedCmsMedia warning:', err)
+    return 0
+  }
+}

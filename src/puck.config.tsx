@@ -39,9 +39,9 @@ import InfluencerCollaborations, {
   InfluencerCollabItem,
   DEFAULT_INFLUENCER_COLLABS,
 } from '@/components/InfluencerCollaborations'
-import Testimonials from '@/components/Testimonials'
+import Testimonials, { DEFAULT_GMB_REVIEWS, type ReviewItem } from '@/components/Testimonials'
 import StoreLocation, { StoreLocationProps } from '@/components/StoreLocation'
-import FAQSection from '@/components/FAQSection'
+import FAQSection, { DEFAULT_FAQS, type FAQItem } from '@/components/FAQSection'
 import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
 import Footer from '@/components/Footer'
 
@@ -142,10 +142,13 @@ export type ComponentProps = {
   }
   TestimonialsBlock: {
     heading: string
+    googleReviewsUrl?: string
+    reviews?: ReviewItem[]
   }
   StoreLocationBlock: StoreLocationProps
   FAQSectionBlock: {
     heading: string
+    faqs?: FAQItem[]
   }
   WholesaleLeadCTABlock: {
     title: string
@@ -910,11 +913,30 @@ export const puckConfig: Config<ComponentProps> = {
       label: '12. Retailer Testimonials',
       fields: {
         heading: { type: 'text', label: 'Heading' },
+        googleReviewsUrl: { type: 'text', label: 'Google Reviews Link' },
+        reviews: {
+          type: 'array',
+          label: 'Retailer Reviews Cards',
+          getItemSummary: (item: any, idx?: number) =>
+            item?.author || `Review ${(idx ?? 0) + 1}`,
+          defaultItemProps: {
+            author: 'Boutique Buyer',
+            text: 'Great wholesale jewellery collection and fast dispatch.',
+          },
+          arrayFields: {
+            author: { type: 'text', label: 'Reviewer Name' },
+            text: { type: 'textarea', label: 'Review Quote' },
+          },
+        },
       },
       defaultProps: {
         heading: 'Trusted by 10,000+ Retailers & Boutiques Worldwide',
+        googleReviewsUrl: 'https://share.google/1Vmkcw7nevbdjOI4I',
+        reviews: DEFAULT_GMB_REVIEWS.map(({ author, text }) => ({ author, text })),
       },
-      render: ({ heading }) => <Testimonials heading={heading} />,
+      render: ({ heading, googleReviewsUrl, reviews }) => (
+        <Testimonials heading={heading} googleReviewsUrl={googleReviewsUrl} reviews={reviews} />
+      ),
     },
 
     // 10b. Store Location & Showroom Tour
@@ -1006,11 +1028,26 @@ export const puckConfig: Config<ComponentProps> = {
       label: '13. Wholesale FAQ Section',
       fields: {
         heading: { type: 'text', label: 'Heading' },
+        faqs: {
+          type: 'array',
+          label: 'FAQ Questions & Answers',
+          getItemSummary: (item: any, idx?: number) =>
+            item?.question || `FAQ ${(idx ?? 0) + 1}`,
+          defaultItemProps: {
+            question: 'New Wholesale Question',
+            answer: 'Add your answer here...',
+          },
+          arrayFields: {
+            question: { type: 'text', label: 'Question' },
+            answer: { type: 'textarea', label: 'Answer' },
+          },
+        },
       },
       defaultProps: {
         heading: 'Frequently Asked Wholesale Questions',
+        faqs: DEFAULT_FAQS,
       },
-      render: ({ heading }) => <FAQSection heading={heading} />,
+      render: ({ heading, faqs }) => <FAQSection heading={heading} faqs={faqs} />,
     },
 
     // 12. Wholesale Lead CTA

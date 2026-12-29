@@ -1,6 +1,6 @@
-import { put, list } from '@vercel/blob'
 import { readFile, writeFile, mkdir } from 'fs/promises'
 import path from 'path'
+import { readCmsJson, writeCmsJson, hasCmsDatabase } from '@/lib/cmsStorage'
 import type { GalleryReelItem } from '@/components/GallerySection'
 
 export type InstagramConnectionMethod = 'handle' | 'api' | 'token'
@@ -98,17 +98,9 @@ export function validateExternalFeedUrl(rawUrl: string): URL {
 }
 
 export async function readInstagramConfig(): Promise<StoredInstagramConfig> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    try {
-      const { blobs } = await list({ prefix: 'instagram-config.json' })
-      if (blobs.length > 0) {
-        const res = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' })
-        if (res.ok) {
-          const parsed = await res.json()
-          return { ...DEFAULT_INSTAGRAM_CONFIG, ...parsed }
-        }
-      }
-    } catch {}
+  const dbCfg = await readCmsJson<Partial<StoredInstagramConfig>>('instagram-config')
+  if (dbCfg && typeof dbCfg === 'object') {
+    return { ...DEFAULT_INSTAGRAM_CONFIG, ...dbCfg }
   }
 
   try {
@@ -131,23 +123,18 @@ export async function writeInstagramConfig(cfg: StoredInstagramConfig): Promise<
   }
   const jsonString = JSON.stringify(safePayload, null, 2)
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    try {
-      await put('instagram-config.json', jsonString, {
-        access: 'public',
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        cacheControlMaxAge: 0,
-      })
-    } catch (err) {
-      console.warn('Blob save warning (instagram-config):', err)
-    }
-  }
+  const savedToDb = hasCmsDatabase() ? await writeCmsJson('instagram-config', safePayload) : false
 
+  let savedToFs = false
   try {
     await mkdir(path.dirname(localConfigPath), { recursive: true })
     await writeFile(localConfigPath, jsonString, 'utf-8')
+    savedToFs = true
   } catch {}
+
+  if (!savedToDb && !savedToFs) {
+    throw new Error('Database not configured to save Instagram settings in production.')
+  }
 }
 
 export async function fetchGraphInstagramMedia(

@@ -96,3 +96,36 @@ export async function parseApiResponse(res: Response): Promise<any> {
     }
   }
 }
+
+/**
+ * Groups prepared upload items into HTTP batches staying safely under
+ * Vercel's 4.5 MB Serverless Function payload ceiling while cutting catalog rewrites.
+ */
+export function buildUploadBatches<T extends { file: File }>(
+  items: T[],
+  maxBytes = 2_600_000,
+  maxItemsPerBatch = 4
+): T[][] {
+  const batches: T[][] = []
+  let current: T[] = []
+  let currentBytes = 0
+
+  for (const item of items) {
+    const size = item.file.size || 0
+    if (
+      current.length > 0 &&
+      (current.length >= maxItemsPerBatch || currentBytes + size > maxBytes)
+    ) {
+      batches.push(current)
+      current = []
+      currentBytes = 0
+    }
+    current.push(item)
+    currentBytes += size
+  }
+
+  if (current.length > 0) {
+    batches.push(current)
+  }
+  return batches
+}

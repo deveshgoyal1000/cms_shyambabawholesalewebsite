@@ -1,7 +1,12 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import { prepareImageForUpload, parseApiResponse, fetchWithRetry } from '@/lib/clientUpload'
+import {
+  prepareImageForUpload,
+  parseApiResponse,
+  fetchWithRetry,
+  buildUploadBatches,
+} from '@/lib/clientUpload'
 import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 import {
   GALLERY_SORT_OPTIONS,
@@ -100,6 +105,15 @@ export default function CollectionPageEditor({
   const [newSubCover, setNewSubCover] = useState<string>('')
   const [creatingSub, setCreatingSub] = useState<boolean>(false)
   const newSubCoverInputRef = useRef<HTMLInputElement>(null)
+
+  // Top-level Collection metadata + delete state
+  const [catNameInput, setCatNameInput] = useState<string>('')
+  const [catDescInput, setCatDescInput] = useState<string>('')
+  const [catCoverInput, setCatCoverInput] = useState<string>('')
+  const [savingCat, setSavingCat] = useState<boolean>(false)
+  const [confirmDeleteCatOpen, setConfirmDeleteCatOpen] = useState<boolean>(false)
+  const [deletingCat, setDeletingCat] = useState<boolean>(false)
+  const catCoverInputRef = useRef<HTMLInputElement>(null)
 
   // Selected product in gallery view + rename/delete state
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
@@ -256,6 +270,10 @@ export default function CollectionPageEditor({
       if (found) {
         setCategory(found)
         setResolvedSlug(found.slug)
+        setCatNameInput(found.name || '')
+        setCatDescInput(found.description || '')
+        setCatCoverInput(found.coverImage || '')
+        setConfirmDeleteCatOpen(false)
 
         const subs = found.subcategories || []
         const targetSubSlug = restoreSubSlug || matchedSubFromSlug?.slug || selectedSubcategory?.slug || null
@@ -536,9 +554,74 @@ export default function CollectionPageEditor({
     }
   }
 
+  const handleSaveCollection = async () => {
+    if (!category || !catNameInput.trim()) {
+      showToast('Collection title cannot be empty.', true)
+      return
+    }
+    setSavingCat(true)
+    try {
+      const res = await fetchWithRetry('/api/catalog/category', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          categorySlug: category.slug,
+          name: catNameInput.trim(),
+          description: catDescInput,
+          coverImage: catCoverInput.trim(),
+        }),
+      })
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success) {
+        showToast(json.error || 'Failed to save collection info', true)
+        return
+      }
+      setCategory((prev) =>
+        prev
+          ? {
+              ...prev,
+              name: catNameInput.trim(),
+              description: catDescInput,
+              coverImage: catCoverInput.trim(),
+            }
+          : prev
+      )
+      notifyCatalogChanged()
+      showToast('Collection details saved & live!')
+    } catch {
+      showToast('Connection interrupted while saving collection.', true)
+    } finally {
+      setSavingCat(false)
+    }
+  }
+
+  const handleDeleteCollection = async () => {
+    if (!category) return
+    setDeletingCat(true)
+    try {
+      const res = await fetchWithRetry(
+        `/api/catalog/category?category=${encodeURIComponent(category.slug)}`,
+        { method: 'DELETE' }
+      )
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success) {
+        showToast(json.error || 'Failed to delete collection', true)
+        return
+      }
+      notifyCatalogChanged()
+      setConfirmDeleteCatOpen(false)
+      onBackToHome()
+    } catch {
+      showToast('Connection interrupted while deleting collection.', true)
+    } finally {
+      setDeletingCat(false)
+    }
+  }
+
   const handleCoverUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    target: 'sub' | 'new-sub'
+    target: 'sub' | 'new-sub' | 'cat'
   ) => {
     const rawFile = e.target.files?.[0]
     if (!rawFile) return
@@ -548,6 +631,9 @@ export default function CollectionPageEditor({
       if (target === 'sub') {
         setSubImageInput(url)
         showToast('Cover photo uploaded! Tap Save to publish.')
+      } else if (target === 'cat') {
+        setCatCoverInput(url)
+        showToast('Collection cover uploaded! Tap Save to publish.')
       } else {
         setNewSubCover(url)
         showToast('New subcategory cover ready!')
@@ -566,18 +652,26 @@ export default function CollectionPageEditor({
 
     let uploadedCount = 0
     try {
+      const preparedItems: { file: File; code: string }[] = []
       for (let i = 0; i < uploadItems.length; i++) {
-        const currentItem = uploadItems[i]
-        setUploadSuccess(`Uploading ${i + 1} of ${uploadItems.length}...`)
-        const prepared = await prepareImageForUpload(currentItem.file)
+        setUploadSuccess(`Preparing ${i + 1} of ${uploadItems.length}...`)
+        const prepared = await prepareImageForUpload(uploadItems[i].file)
+        preparedItems.push({ file: prepared, code: uploadItems[i].code.trim() })
+      }
+
+      const batches = buildUploadBatches(preparedItems)
+      for (const batch of batches) {
+        setUploadSuccess(
+          `Uploading ${Math.min(uploadedCount + batch.length, preparedItems.length)} of ${preparedItems.length}...`
+        )
         const formData = new FormData()
         formData.append('categorySlug', category.slug)
         if (activeSubcategory) {
           formData.append('subcategorySlug', activeSubcategory.slug)
         }
-        formData.append('files', prepared)
-        if (currentItem.code.trim()) {
-          formData.append('customCodes', currentItem.code.trim())
+        for (const entry of batch) {
+          formData.append('files', entry.file)
+          formData.append('customCodes', entry.code)
         }
 
         const res = await fetchWithRetry('/api/catalog/bulk', {
@@ -587,9 +681,9 @@ export default function CollectionPageEditor({
 
         const json = await parseApiResponse(res)
         if (!res.ok || !json.success) {
-          throw new Error(json.error || `Failed on ${currentItem.file.name}`)
+          throw new Error(json.error || 'Failed to upload photos')
         }
-        uploadedCount += json.count || 1
+        uploadedCount += json.count || batch.length
       }
 
       showToast(`Uploaded ${uploadedCount} photos live!`)
@@ -627,6 +721,8 @@ export default function CollectionPageEditor({
         body: JSON.stringify({
           id: selectedProduct.id,
           code: editCodeInput.trim(),
+          categorySlug: category?.slug,
+          subcategorySlug: activeSubcategory?.slug,
         }),
       })
       const json = await parseApiResponse(res)
@@ -650,7 +746,10 @@ export default function CollectionPageEditor({
 
   const handleDeleteProduct = async (productId: string, code: string) => {
     try {
-      const res = await fetchWithRetry(`/api/catalog?id=${encodeURIComponent(productId)}`, {
+      const scopeParams = new URLSearchParams({ id: productId })
+      if (category?.slug) scopeParams.set('category', category.slug)
+      if (activeSubcategory?.slug) scopeParams.set('subcategory', activeSubcategory.slug)
+      const res = await fetchWithRetry(`/api/catalog?${scopeParams.toString()}`, {
         method: 'DELETE',
       })
       const json = await parseApiResponse(res)
@@ -1163,12 +1262,12 @@ export default function CollectionPageEditor({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-3.5">
-                  {galleryImages.map((item) => {
+                  {galleryImages.map((item, imgIdx) => {
                     const isSelected = selectedProduct?.id === item.id
 
                     return (
                       <div
-                        key={item.id}
+                        key={`${resolvedSlug}-${activeSubcategory?.slug || 'direct'}-${item.id}-${imgIdx}`}
                         onClick={() => selectProductForEditing(item)}
                         className={`group cursor-pointer bg-white rounded-xl border overflow-hidden transition-all flex flex-col justify-between ${
                           isSelected
@@ -1678,6 +1777,118 @@ export default function CollectionPageEditor({
                       Create Subcategory Only
                     </button>
                   </div>
+                </div>
+
+                {/* Top-Level Collection Page Settings & Delete */}
+                <div className="pt-5 border-t border-neutral-200 space-y-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                      Collection Page Settings
+                    </span>
+                    <h3 className="text-sm font-bold text-neutral-900 mt-0.5">{category.name}</h3>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                      Collection Title
+                    </label>
+                    <input
+                      type="text"
+                      value={catNameInput}
+                      onChange={(e) => setCatNameInput(e.target.value)}
+                      className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                      Collection Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={catDescInput}
+                      onChange={(e) => setCatDescInput(e.target.value)}
+                      className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-base md:text-xs font-normal text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799] resize-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                      Collection Cover Image
+                    </label>
+                    <div className="flex items-center gap-3 mb-2">
+                      {catCoverInput ? (
+                        <img
+                          src={catCoverInput}
+                          alt="collection cover"
+                          className="w-12 h-12 rounded-lg object-cover border border-neutral-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-400 shrink-0">
+                          <ImageIcon className="w-5 h-5" />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => catCoverInputRef.current?.click()}
+                        className="flex-1 py-1.5 px-3 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-neutral-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5 text-neutral-500" />
+                        <span>Upload Cover</span>
+                      </button>
+                      <input
+                        ref={catCoverInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleCoverUpload(e, 'cat')}
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={savingCat}
+                    onClick={handleSaveCollection}
+                    className="w-full py-2 px-3 rounded-lg bg-neutral-900 hover:bg-black disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {savingCat ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                    <span>Save Collection Info</span>
+                  </button>
+
+                  {!confirmDeleteCatOpen ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteCatOpen(true)}
+                      className="w-full py-2 px-3 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete Collection Page</span>
+                    </button>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 space-y-2">
+                      <p className="text-xs text-red-800 font-medium">
+                        Delete &ldquo;{category.name}&rdquo; and all of its photos/subcategories?
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={deletingCat}
+                          onClick={handleDeleteCollection}
+                          className="flex-1 py-1.5 px-2 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer"
+                        >
+                          {deletingCat ? 'Deleting...' : 'Yes, Delete'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteCatOpen(false)}
+                          className="px-3 py-1.5 rounded-lg border border-neutral-300 bg-white text-neutral-700 text-xs font-medium cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

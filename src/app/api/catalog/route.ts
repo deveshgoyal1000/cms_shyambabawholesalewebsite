@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
+import { cleanupOrphanedCmsMedia } from '@/lib/cmsStorage'
 import { isValidGallerySortMode, sortGalleryImages } from '@/lib/gallerySort'
 
 export const dynamic = 'force-dynamic'
@@ -198,6 +199,10 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json()
     const id = typeof body?.id === 'string' ? body.id.trim() : ''
     const code = typeof body?.code === 'string' ? body.code.trim() : ''
+    const categorySlug =
+      typeof body?.categorySlug === 'string' ? body.categorySlug.trim() : ''
+    const subcategorySlug =
+      typeof body?.subcategorySlug === 'string' ? body.subcategorySlug.trim() : ''
 
     if (!id || !code) {
       return NextResponse.json(
@@ -209,33 +214,47 @@ export async function PATCH(request: NextRequest) {
     const categories = await getCatalogData()
     let updatedProduct: any = null
 
-    for (const cat of categories as any[]) {
-      if (Array.isArray(cat.images)) {
-        const hit = cat.images.find((img: any) => img.id === id)
-        if (hit) {
-          hit.code = code
-          if (isValidGallerySortMode(cat.sortBy) && cat.sortBy !== 'custom') {
-            cat.images = sortGalleryImages(cat.images, cat.sortBy)
+    const renameInImages = (images: any[], sortBy: unknown) => {
+      if (!Array.isArray(images)) return images
+      const hit = images.find((img: any) => img.id === id)
+      if (!hit) return images
+      hit.code = code
+      updatedProduct = hit
+      if (isValidGallerySortMode(sortBy) && sortBy !== 'custom') {
+        return sortGalleryImages(images, sortBy)
+      }
+      return images
+    }
+
+    if (categorySlug) {
+      const targetCat = (categories as any[]).find((c) => c.slug === categorySlug)
+      if (targetCat) {
+        if (subcategorySlug) {
+          const targetSub = (targetCat.subcategories || []).find(
+            (s: any) => s.slug === subcategorySlug
+          )
+          if (targetSub && Array.isArray(targetSub.images)) {
+            targetSub.images = renameInImages(targetSub.images, targetSub.sortBy)
           }
-          updatedProduct = hit
-          break
+        } else if (Array.isArray(targetCat.images)) {
+          targetCat.images = renameInImages(targetCat.images, targetCat.sortBy)
         }
       }
-      if (Array.isArray(cat.subcategories)) {
-        for (const sub of cat.subcategories) {
-          if (Array.isArray(sub.images)) {
-            const hit = sub.images.find((img: any) => img.id === id)
-            if (hit) {
-              hit.code = code
-              if (isValidGallerySortMode(sub.sortBy) && sub.sortBy !== 'custom') {
-                sub.images = sortGalleryImages(sub.images, sub.sortBy)
-              }
-              updatedProduct = hit
-              break
+    } else {
+      for (const cat of categories as any[]) {
+        if (Array.isArray(cat.images)) {
+          cat.images = renameInImages(cat.images, cat.sortBy)
+          if (updatedProduct) break
+        }
+        if (Array.isArray(cat.subcategories)) {
+          for (const sub of cat.subcategories) {
+            if (Array.isArray(sub.images)) {
+              sub.images = renameInImages(sub.images, sub.sortBy)
+              if (updatedProduct) break
             }
           }
+          if (updatedProduct) break
         }
-        if (updatedProduct) break
       }
     }
 
@@ -280,10 +299,17 @@ export async function DELETE(request: NextRequest) {
       const categories = await getCatalogData()
       const targetCat = categories.find((c: any) => c.slug === categorySlug)
       if (targetCat) {
+        const removedUrls = (targetCat.images || []).map((img: any) => img?.src)
         const removedCount = targetCat.images?.length || 0
         targetCat.images = []
-        targetCat.totalItems = Math.max(0, (targetCat.totalItems || 0) - removedCount)
+        targetCat.totalItems = Array.isArray(targetCat.subcategories)
+          ? targetCat.subcategories.reduce(
+              (sum: number, s: any) => sum + (Array.isArray(s.images) ? s.images.length : s.itemCount || 0),
+              0
+            )
+          : 0
         await saveCatalogData(categories)
+        await cleanupOrphanedCmsMedia(removedUrls, categories)
         try {
           revalidatePath('/collections', 'layout')
           revalidatePath('/', 'layout')
@@ -302,11 +328,18 @@ export async function DELETE(request: NextRequest) {
       if (targetCat && targetCat.subcategories) {
         const targetSub = targetCat.subcategories.find((s: any) => s.slug === subcategorySlug)
         if (targetSub) {
+          const removedUrls = (targetSub.images || []).map((img: any) => img?.src)
           const removedCount = targetSub.images?.length || 0
           targetSub.images = []
           targetSub.itemCount = 0
-          targetCat.totalItems = Math.max(0, (targetCat.totalItems || 0) - removedCount)
+          const directLen = Array.isArray(targetCat.images) ? targetCat.images.length : 0
+          const subsLen = targetCat.subcategories.reduce(
+            (sum: number, s: any) => sum + (Array.isArray(s.images) ? s.images.length : s.itemCount || 0),
+            0
+          )
+          targetCat.totalItems = directLen + subsLen
           await saveCatalogData(categories)
+          await cleanupOrphanedCmsMedia(removedUrls, categories)
           try {
             revalidatePath('/collections', 'layout')
             revalidatePath('/', 'layout')
@@ -329,38 +362,73 @@ export async function DELETE(request: NextRequest) {
 
     const categories = await getCatalogData()
     let found = false
+    const removedUrls: string[] = []
 
-    categories.forEach((cat: any) => {
-      if (cat.images && Array.isArray(cat.images)) {
-        const initialLength = cat.images.length
-        cat.images = cat.images.filter((img: any) => img.id !== id && img.code !== code)
-        if (cat.images.length !== initialLength) {
-          cat.totalItems = Math.max(0, (cat.totalItems || 0) - (initialLength - cat.images.length))
+    const matchesTarget = (img: any) => (id ? img.id === id : img.code === code)
+
+    const filterImages = (images: any[]) =>
+      images.filter((img: any) => {
+        if (matchesTarget(img)) {
+          if (img?.src) removedUrls.push(img.src)
           found = true
+          return false
         }
-      }
+        return true
+      })
 
-      if (cat.subcategories && Array.isArray(cat.subcategories)) {
-        cat.subcategories.forEach((sub: any) => {
-          if (sub.images && Array.isArray(sub.images)) {
-            const initialLength = sub.images.length
-            sub.images = sub.images.filter((img: any) => img.id !== id && img.code !== code)
-            if (sub.images.length !== initialLength) {
-              const diff = initialLength - sub.images.length
-              sub.itemCount = Math.max(0, (sub.itemCount || 0) - diff)
-              cat.totalItems = Math.max(0, (cat.totalItems || 0) - diff)
-              found = true
-            }
+    if (categorySlug) {
+      const targetCat = (categories as any[]).find((c) => c.slug === categorySlug)
+      if (targetCat) {
+        if (subcategorySlug) {
+          const targetSub = (targetCat.subcategories || []).find(
+            (s: any) => s.slug === subcategorySlug
+          )
+          if (targetSub && Array.isArray(targetSub.images)) {
+            targetSub.images = filterImages(targetSub.images)
+            targetSub.itemCount = targetSub.images.length
           }
-        })
+        } else if (Array.isArray(targetCat.images)) {
+          targetCat.images = filterImages(targetCat.images)
+        }
+        const directLen = Array.isArray(targetCat.images) ? targetCat.images.length : 0
+        const subsLen = Array.isArray(targetCat.subcategories)
+          ? targetCat.subcategories.reduce(
+              (sum: number, s: any) => sum + (Array.isArray(s.images) ? s.images.length : s.itemCount || 0),
+              0
+            )
+          : 0
+        targetCat.totalItems = directLen + subsLen
       }
-    })
+    } else {
+      categories.forEach((cat: any) => {
+        if (cat.images && Array.isArray(cat.images)) {
+          cat.images = filterImages(cat.images)
+        }
+        if (cat.subcategories && Array.isArray(cat.subcategories)) {
+          cat.subcategories.forEach((sub: any) => {
+            if (sub.images && Array.isArray(sub.images)) {
+              sub.images = filterImages(sub.images)
+              sub.itemCount = sub.images.length
+            }
+          })
+        }
+        const directLen = Array.isArray(cat.images) ? cat.images.length : 0
+        const subsLen = Array.isArray(cat.subcategories)
+          ? cat.subcategories.reduce(
+              (sum: number, s: any) => sum + (Array.isArray(s.images) ? s.images.length : s.itemCount || 0),
+              0
+            )
+          : 0
+        cat.totalItems = directLen + subsLen
+      })
+    }
 
     if (!found) {
       return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 })
     }
 
     await saveCatalogData(categories)
+    await cleanupOrphanedCmsMedia(removedUrls, categories)
 
     try {
       revalidatePath('/collections', 'layout')
