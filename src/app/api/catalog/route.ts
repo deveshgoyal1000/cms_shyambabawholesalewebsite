@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
+import { isValidGallerySortMode, sortGalleryImages } from '@/lib/gallerySort'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -78,6 +79,7 @@ export async function GET(request: NextRequest) {
       description: c.description,
       coverImage: c.coverImage,
       totalItems: c.totalItems,
+      sortBy: isValidGallerySortMode(c.sortBy) ? c.sortBy : 'custom',
       images: c.images || [],
       subcategories: (c.subcategories || []).map((s: any) => ({
         slug: s.slug,
@@ -85,6 +87,7 @@ export async function GET(request: NextRequest) {
         description: s.description,
         coverImage: s.coverImage,
         itemCount: s.itemCount || s.images?.length || 0,
+        sortBy: isValidGallerySortMode(s.sortBy) ? s.sortBy : 'custom',
         images: s.images || [],
       })),
     }))
@@ -133,11 +136,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const now = Date.now()
     const newProduct = {
-      id: `prod-${Date.now()}`,
+      id: `prod-${now}`,
       code: code.trim(),
       rawFilename: `${code.trim()}.jpg`,
       src: src.trim(),
+      createdAt: now,
     }
 
     if (subcategorySlug && targetCat.subcategories) {
@@ -145,6 +150,9 @@ export async function POST(request: NextRequest) {
       if (targetSub) {
         if (!targetSub.images) targetSub.images = []
         targetSub.images.unshift(newProduct)
+        if (isValidGallerySortMode(targetSub.sortBy) && targetSub.sortBy !== 'custom') {
+          targetSub.images = sortGalleryImages(targetSub.images, targetSub.sortBy)
+        }
         targetSub.itemCount = (targetSub.itemCount || 0) + 1
         targetCat.totalItems = (targetCat.totalItems || 0) + 1
       } else {
@@ -156,6 +164,9 @@ export async function POST(request: NextRequest) {
     } else {
       if (!targetCat.images) targetCat.images = []
       targetCat.images.unshift(newProduct)
+      if (isValidGallerySortMode(targetCat.sortBy) && targetCat.sortBy !== 'custom') {
+        targetCat.images = sortGalleryImages(targetCat.images, targetCat.sortBy)
+      }
       targetCat.totalItems = (targetCat.totalItems || 0) + 1
     }
 
@@ -203,6 +214,9 @@ export async function PATCH(request: NextRequest) {
         const hit = cat.images.find((img: any) => img.id === id)
         if (hit) {
           hit.code = code
+          if (isValidGallerySortMode(cat.sortBy) && cat.sortBy !== 'custom') {
+            cat.images = sortGalleryImages(cat.images, cat.sortBy)
+          }
           updatedProduct = hit
           break
         }
@@ -213,6 +227,9 @@ export async function PATCH(request: NextRequest) {
             const hit = sub.images.find((img: any) => img.id === id)
             if (hit) {
               hit.code = code
+              if (isValidGallerySortMode(sub.sortBy) && sub.sortBy !== 'custom') {
+                sub.images = sortGalleryImages(sub.images, sub.sortBy)
+              }
               updatedProduct = hit
               break
             }
