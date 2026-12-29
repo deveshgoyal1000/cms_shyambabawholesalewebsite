@@ -3,94 +3,15 @@
 import React, { useState } from 'react'
 import { Star, ExternalLink } from 'lucide-react'
 import ScrollReveal from '@/components/ScrollReveal'
+import { DEFAULT_GMB_REVIEWS, type ReviewItem } from '@/data/testimonialsAndFaqs'
 
-export interface ReviewItem {
-  id?: string | number
-  author: string
-  text: string
-  date?: string
-}
+export type { ReviewItem }
 
 export interface TestimonialsProps {
   heading?: string
   googleReviewsUrl?: string
   reviews?: ReviewItem[]
 }
-
-export const DEFAULT_GMB_REVIEWS: ReviewItem[] = [
-  {
-    id: 1,
-    author: 'shashwat jaiswal',
-    date: '2 months ago',
-    text: 'They are having great collection of jewellery and the best thing is they are the manufacturer and exporter of these jewellery love their collections🫶',
-  },
-  {
-    id: 2,
-    author: 'Saira chudesara',
-    date: '2 months ago',
-    text: 'Was referred to this shop by someone but this is the must visit place for jewelry awesome collection friendly staff n very satisfying experience',
-  },
-  {
-    id: 3,
-    author: 'Avy Baccha',
-    date: 'a year ago',
-    text: 'The shop has exclusive collection genuine metal ,very humble. Rahul is very patient in showing the collection. I will recommend to buy from here.',
-  },
-  {
-    id: 4,
-    author: 'Manisha Singh',
-    date: 'a year ago',
-    text: 'Nice experience,even nice collection....mostly wholesaler can purchase from here',
-  },
-  {
-    id: 5,
-    author: 'Deepanjali Jain',
-    date: '2 years ago',
-    text: 'Very friendly staff, they have beautiful collections and they also customise. What else a happy customer needs! Love all the stuff',
-  },
-  {
-    id: 6,
-    author: 'Ayushi Jain',
-    date: 'a year ago',
-    text: 'Nice collection & nice behaviour of all staff . Best experience in johri bazar.',
-  },
-  {
-    id: 7,
-    author: 'Chanchal Sharma',
-    date: 'a year ago',
-    text: 'Excellent jwellery design and nice behaviour of staff @Ajay sharma ji and Komal ji🙏',
-  },
-  {
-    id: 8,
-    author: 'Priyanka Gupta',
-    date: 'a year ago',
-    text: 'Amazing experience ... Jewellery collections are fabulous... Customer services are very good... I am very satisfied with their services. 😍😍☺️☺️',
-  },
-  {
-    id: 9,
-    author: 'Sanjay Bangarulingam',
-    date: '2 months ago',
-    text: 'Very nice collection. Extremely helpful and respectful',
-  },
-  {
-    id: 10,
-    author: 'Anju sharma',
-    date: 'a year ago',
-    text: 'Very good collection, great sales people too. had a lovely experience',
-  },
-  {
-    id: 11,
-    author: 'Vilina',
-    date: 'a year ago',
-    text: 'Amazing store with great staff! Loved the pieces here and got everything for myself and my mom',
-  },
-  {
-    id: 12,
-    author: 'Satish Kumar singh',
-    date: '2 months ago',
-    text: 'Very nice collection. Must visit',
-  },
-]
 
 function GoogleGIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (

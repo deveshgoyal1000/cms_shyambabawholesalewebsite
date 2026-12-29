@@ -39,9 +39,15 @@ import InfluencerCollaborations, {
   InfluencerCollabItem,
   DEFAULT_INFLUENCER_COLLABS,
 } from '@/components/InfluencerCollaborations'
-import Testimonials, { DEFAULT_GMB_REVIEWS, type ReviewItem } from '@/components/Testimonials'
+import Testimonials from '@/components/Testimonials'
 import StoreLocation, { StoreLocationProps } from '@/components/StoreLocation'
-import FAQSection, { DEFAULT_FAQS, type FAQItem } from '@/components/FAQSection'
+import FAQSection from '@/components/FAQSection'
+import {
+  DEFAULT_GMB_REVIEWS,
+  DEFAULT_FAQS,
+  type ReviewItem,
+  type FAQItem,
+} from '@/data/testimonialsAndFaqs'
 import WholesaleLeadCTA from '@/components/WholesaleLeadCTA'
 import Footer from '@/components/Footer'
 
