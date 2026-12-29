@@ -1,10 +1,12 @@
 import catalogData from '@/data/catalog.json'
+import type { GallerySortMode } from '@/lib/gallerySort'
 
 export interface ProductImage {
   id: string
   code: string
   rawFilename: string
   src: string
+  createdAt?: number | string
 }
 
 export interface Subcategory {
@@ -15,6 +17,7 @@ export interface Subcategory {
   parentName: string
   coverImage: string
   itemCount: number
+  sortBy?: GallerySortMode
   images: ProductImage[]
 }
 
@@ -26,6 +29,7 @@ export interface Category {
   hasSubcategories: boolean
   coverImage: string
   totalItems: number
+  sortBy?: GallerySortMode
   subcategories?: Subcategory[]
   images?: ProductImage[]
 }

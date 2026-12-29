@@ -4,6 +4,11 @@ import React, { useState, useEffect, useRef } from 'react'
 import { prepareImageForUpload, parseApiResponse, fetchWithRetry } from '@/lib/clientUpload'
 import { readEditorUrlState, writeEditorUrlState } from '@/lib/editorUrl'
 import {
+  GALLERY_SORT_OPTIONS,
+  isValidGallerySortMode,
+  type GallerySortMode,
+} from '@/lib/gallerySort'
+import {
   ChevronLeft,
   Upload,
   Plus,
@@ -14,6 +19,8 @@ import {
   Check,
   FolderOpen,
   ArrowRight,
+  ArrowLeft,
+  ArrowUpDown,
   AlertTriangle,
   Layers,
   Eye,
@@ -25,6 +32,7 @@ interface ProductItem {
   code: string
   src: string
   rawFilename?: string
+  createdAt?: number | string
 }
 
 interface SubcategoryData {
@@ -35,6 +43,7 @@ interface SubcategoryData {
   parentName?: string
   coverImage?: string
   itemCount?: number
+  sortBy?: GallerySortMode
   images?: ProductItem[]
 }
 
@@ -44,6 +53,7 @@ interface CategoryData {
   description?: string
   coverImage?: string
   totalItems?: number
+  sortBy?: GallerySortMode
   subcategories?: SubcategoryData[]
   images?: ProductItem[]
 }
@@ -95,6 +105,7 @@ export default function CollectionPageEditor({
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
   const [editCodeInput, setEditCodeInput] = useState<string>('')
   const [renamingProduct, setRenamingProduct] = useState<boolean>(false)
+  const [sortingGallery, setSortingGallery] = useState<boolean>(false)
   const [confirmDeleteProdId, setConfirmDeleteProdId] = useState<string | null>(null)
   const [subFilter, setSubFilter] = useState<string>('')
   const prevTabRef = useRef<'preview' | 'sections'>('preview')
@@ -660,6 +671,76 @@ export default function CollectionPageEditor({
     }
   }
 
+  const handleSortGallery = async (
+    action: 'sort' | 'reverse' | 'move-first' | 'move-prev' | 'move-next',
+    nextMode?: GallerySortMode,
+    productId?: string
+  ) => {
+    if (!category || (!activeSubcategory && !isDirectGalleryMode)) return
+    setSortingGallery(true)
+    try {
+      const res = await fetchWithRetry('/api/catalog/sort', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          categorySlug: category.slug,
+          subcategorySlug: activeSubcategory ? activeSubcategory.slug : undefined,
+          action,
+          sortBy: nextMode,
+          productId,
+        }),
+      })
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success) {
+        showToast(json.error || 'Failed to update gallery order', true)
+        return
+      }
+
+      const nextImages: ProductItem[] = Array.isArray(json.images) ? json.images : galleryImages
+      const nextSortBy: GallerySortMode = isValidGallerySortMode(json.sortBy)
+        ? json.sortBy
+        : 'custom'
+
+      if (activeSubcategory) {
+        const updatedSub: SubcategoryData = {
+          ...activeSubcategory,
+          sortBy: nextSortBy,
+          images: nextImages,
+          itemCount: nextImages.length,
+        }
+        setActiveSubcategory(updatedSub)
+        setSelectedSubcategory((prev) =>
+          prev && prev.slug === updatedSub.slug ? updatedSub : prev
+        )
+        setCategory((prev) =>
+          prev
+            ? {
+                ...prev,
+                subcategories: prev.subcategories?.map((s) =>
+                  s.slug === updatedSub.slug ? updatedSub : s
+                ),
+              }
+            : prev
+        )
+      } else {
+        setCategory((prev) =>
+          prev
+            ? {
+                ...prev,
+                sortBy: nextSortBy,
+                images: nextImages,
+              }
+            : prev
+        )
+      }
+      showToast(json.message || 'Gallery sorted & saved live!')
+    } catch (e: any) {
+      showToast('Error sorting gallery: ' + (e?.message || 'Connection interrupted'), true)
+    } finally {
+      setSortingGallery(false)
+    }
+  }
+
   const handleClearAllGalleryImages = async () => {
     if (!category) return
     if (!activeSubcategory && !isDirectGalleryMode) return
@@ -745,6 +826,11 @@ export default function CollectionPageEditor({
   const inGallery = Boolean(activeSubcategory || isDirectGalleryMode)
   const galleryTitle = activeSubcategory ? activeSubcategory.name : `${category.name} Direct Gallery`
   const galleryImages = activeSubcategory ? activeSubcategory.images || [] : category.images || []
+  const gallerySortBy: GallerySortMode = isValidGallerySortMode(
+    activeSubcategory ? activeSubcategory.sortBy : category.sortBy
+  )
+    ? ((activeSubcategory ? activeSubcategory.sortBy : category.sortBy) as GallerySortMode)
+    : 'custom'
   const subcategories = category.subcategories || []
   const directImages = category.images || []
 
@@ -1000,7 +1086,7 @@ export default function CollectionPageEditor({
           {/* VIEW 2: Product Gallery (Subcategory OR Direct Category Gallery) */}
           {inGallery && (
             <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-neutral-200 pb-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-neutral-200 pb-3.5">
                 <div className="min-w-0">
                   <h2 className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight flex flex-wrap items-baseline gap-2">
                     <span className="truncate">{galleryTitle}</span>
@@ -1009,18 +1095,54 @@ export default function CollectionPageEditor({
                     </span>
                   </h2>
                   <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
-                    Wholesale product codes and catalog photos. Tap Upload or Edit to add or remove items.
+                    Wholesale product codes and catalog photos. Sort below or tap any item to edit.
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => exitGallery(false)}
-                  className="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-100 text-neutral-700 text-xs font-medium items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>All {category.name}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {galleryImages.length > 1 && (
+                    <div className="flex items-center gap-1.5 bg-white border border-neutral-300 rounded-lg px-2 py-1 shadow-2xs">
+                      <ArrowUpDown className="w-3.5 h-3.5 text-[#195799] shrink-0" />
+                      <label htmlFor="gallery-sort-select" className="text-[11px] font-semibold text-neutral-500 shrink-0">
+                        Sort:
+                      </label>
+                      <select
+                        id="gallery-sort-select"
+                        aria-label="Sort gallery items"
+                        disabled={sortingGallery}
+                        value={gallerySortBy}
+                        onChange={(e) =>
+                          handleSortGallery('sort', e.target.value as GallerySortMode)
+                        }
+                        className="bg-transparent text-base md:text-xs font-semibold text-neutral-800 focus:outline-hidden cursor-pointer disabled:opacity-50"
+                      >
+                        {GALLERY_SORT_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={sortingGallery}
+                        onClick={() => handleSortGallery('reverse')}
+                        title="Reverse current order"
+                        className="ml-0.5 px-1.5 py-0.5 rounded border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-[11px] font-semibold text-neutral-700 cursor-pointer disabled:opacity-50"
+                      >
+                        {sortingGallery ? '...' : 'Flip'}
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => exitGallery(false)}
+                    className="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-neutral-300 hover:bg-neutral-100 text-neutral-700 text-xs font-medium items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span>All {category.name}</span>
+                  </button>
+                </div>
               </div>
 
               {galleryImages.length === 0 ? (
@@ -1563,6 +1685,50 @@ export default function CollectionPageEditor({
             {/* PANEL STATE 2: Product Gallery & Bulk Upload */}
             {inGallery && (
               <div className="space-y-6">
+                {galleryImages.length > 1 && (
+                  <div className="p-3 rounded-xl border border-neutral-200 bg-neutral-50/80 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="gallery-sort-inspector"
+                        className="text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5"
+                      >
+                        <ArrowUpDown className="w-3.5 h-3.5 text-[#195799]" />
+                        <span>Sort Gallery Items</span>
+                      </label>
+                      {sortingGallery && <Loader2 className="w-3.5 h-3.5 text-[#195799] animate-spin" />}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <select
+                        id="gallery-sort-inspector"
+                        disabled={sortingGallery}
+                        value={gallerySortBy}
+                        onChange={(e) =>
+                          handleSortGallery('sort', e.target.value as GallerySortMode)
+                        }
+                        className="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-neutral-300 bg-white text-base md:text-xs font-semibold text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-[#195799]/30 focus:border-[#195799]"
+                      >
+                        {GALLERY_SORT_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={sortingGallery}
+                        onClick={() => handleSortGallery('reverse')}
+                        title="Reverse current order"
+                        className="px-2.5 py-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-700 text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50"
+                      >
+                        Flip
+                      </button>
+                    </div>
+                    <p className="text-[10.5px] text-neutral-500">
+                      Applies &amp; saves live display order for this gallery on the website.
+                    </p>
+                  </div>
+                )}
+
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold uppercase tracking-wider text-neutral-700">
@@ -1728,6 +1894,42 @@ export default function CollectionPageEditor({
                               {renamingProduct ? '...' : 'Save'}
                             </button>
                           </div>
+                        </div>
+                      </div>
+                      <div className="pt-2 border-t border-neutral-200 space-y-2">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                          Reorder Position
+                        </span>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <button
+                            type="button"
+                            disabled={sortingGallery || galleryImages[0]?.id === selectedProduct.id}
+                            onClick={() => handleSortGallery('move-first', undefined, selectedProduct.id)}
+                            className="py-1.5 px-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-100 disabled:opacity-40 text-neutral-800 text-[11px] font-semibold cursor-pointer"
+                          >
+                            Move 1st
+                          </button>
+                          <button
+                            type="button"
+                            disabled={sortingGallery || galleryImages[0]?.id === selectedProduct.id}
+                            onClick={() => handleSortGallery('move-prev', undefined, selectedProduct.id)}
+                            className="py-1.5 px-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-100 disabled:opacity-40 text-neutral-800 text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3 h-3" />
+                            <span>Earlier</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={
+                              sortingGallery ||
+                              galleryImages[galleryImages.length - 1]?.id === selectedProduct.id
+                            }
+                            onClick={() => handleSortGallery('move-next', undefined, selectedProduct.id)}
+                            className="py-1.5 px-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-100 disabled:opacity-40 text-neutral-800 text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <span>Later</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
                         </div>
                       </div>
                       {confirmDeleteProdId === selectedProduct.id ? (

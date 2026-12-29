@@ -5,6 +5,7 @@ import path from 'path'
 import { getEditorSessionFromRequest, unauthorizedEditorResponse } from '@/lib/editorAuth'
 import { getCatalogData, saveCatalogData } from '@/lib/catalogServer'
 import { saveCmsMedia, hasCmsDatabase } from '@/lib/cmsStorage'
+import { isValidGallerySortMode, sortGalleryImages } from '@/lib/gallerySort'
 
 export async function POST(request: NextRequest) {
   if (!getEditorSessionFromRequest(request).valid) {
@@ -42,13 +43,15 @@ export async function POST(request: NextRequest) {
 
     const newProducts: any[] = []
 
+    const baseTimestamp = Date.now()
+
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
       const bytes = await file.arrayBuffer()
       const buffer = Buffer.from(bytes)
 
       const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
-      const fileName = `${Date.now()}-${i}-${cleanFileName}`
+      const fileName = `${baseTimestamp}-${i}-${cleanFileName}`
 
       let fileUrl = `/uploads/${fileName}`
       if (hasCmsDatabase()) {
@@ -66,10 +69,11 @@ export async function POST(request: NextRequest) {
         : baseName || `SB-${Date.now().toString(36).toUpperCase().slice(-4)}${i}`
 
       const newProductItem = {
-        id: `${targetSub ? targetSub.slug : targetCategory.slug}-${Date.now()}-${i}`,
+        id: `${targetSub ? targetSub.slug : targetCategory.slug}-${baseTimestamp}-${i}`,
         code: derivedCode,
         rawFilename: file.name,
         src: fileUrl,
+        createdAt: baseTimestamp + i,
       }
 
       if (targetSub) {
@@ -82,6 +86,15 @@ export async function POST(request: NextRequest) {
       }
 
       newProducts.push(newProductItem)
+    }
+
+    if (targetSub) {
+      if (isValidGallerySortMode(targetSub.sortBy) && targetSub.sortBy !== 'custom') {
+        targetSub.images = sortGalleryImages(targetSub.images, targetSub.sortBy)
+      }
+      targetSub.itemCount = targetSub.images?.length || 0
+    } else if (isValidGallerySortMode(targetCategory.sortBy) && targetCategory.sortBy !== 'custom') {
+      targetCategory.images = sortGalleryImages(targetCategory.images || [], targetCategory.sortBy)
     }
 
     const directCount = Array.isArray(targetCategory.images) ? targetCategory.images.length : 0
