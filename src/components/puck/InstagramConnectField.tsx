@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { usePuck } from '@measured/puck'
 import { Check, Plus, RefreshCw, Unlink, KeyRound, Link2, Loader2, Webhook } from 'lucide-react'
+import { fetchWithRetry, parseApiResponse } from '@/lib/clientUpload'
 
 function InstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -56,8 +57,8 @@ export default function InstagramConnectField() {
   const [addingItem, setAddingItem] = useState(false)
 
   useEffect(() => {
-    fetch('/api/instagram')
-      .then((r) => r.json())
+    fetchWithRetry('/api/instagram')
+      .then((r) => parseApiResponse(r))
       .then((json) => {
         if (json.success && json.config) {
           setConnected(Boolean(json.config.connected))
@@ -110,13 +111,13 @@ export default function InstagramConnectField() {
     setStatusMsg(null)
 
     try {
-      const res = await fetch('/api/instagram', {
+      const res = await fetchWithRetry('/api/instagram', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'connect', handle: clean }),
       })
-      const json = await res.json()
-      if (!json.success) {
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success) {
         setStatusMsg({ type: 'err', text: json.error || 'Could not update profile' })
         return
       }
@@ -150,13 +151,13 @@ export default function InstagramConnectField() {
     setSyncingAuto(true)
     setStatusMsg(null)
     try {
-      const res = await fetch('/api/instagram', {
+      const res = await fetchWithRetry('/api/instagram', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'syncApi', feedUrl: targetUrl }),
       })
-      const json = await res.json()
-      if (!json.success || !Array.isArray(json.fetchedItems)) {
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success || !Array.isArray(json.fetchedItems)) {
         setStatusMsg({ type: 'err', text: json.error || 'API Feed sync failed' })
         return
       }
@@ -196,13 +197,13 @@ export default function InstagramConnectField() {
     setSyncingAuto(true)
     setStatusMsg(null)
     try {
-      const res = await fetch('/api/instagram', {
+      const res = await fetchWithRetry('/api/instagram', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'sync', accessToken: accessToken.trim() }),
       })
-      const json = await res.json()
-      if (!json.success || !Array.isArray(json.fetchedItems)) {
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success || !Array.isArray(json.fetchedItems)) {
         setStatusMsg({ type: 'err', text: json.error || 'Token sync failed' })
         return
       }
@@ -236,18 +237,27 @@ export default function InstagramConnectField() {
   }
 
   const handleDisconnect = async () => {
-    await fetch('/api/instagram', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'disconnect' }),
-    })
-    setConnected(false)
-    setActiveMethod('handle')
-    setSavedFeedUrl('')
-    setFeedUrlInput('')
-    setHasSavedToken(false)
-    setMaskedToken('')
-    setStatusMsg({ type: 'ok', text: 'Instagram disconnected' })
+    try {
+      const res = await fetchWithRetry('/api/instagram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'disconnect' }),
+      })
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success) {
+        setStatusMsg({ type: 'err', text: json.error || 'Could not disconnect' })
+        return
+      }
+      setConnected(false)
+      setActiveMethod('handle')
+      setSavedFeedUrl('')
+      setFeedUrlInput('')
+      setHasSavedToken(false)
+      setMaskedToken('')
+      setStatusMsg({ type: 'ok', text: 'Instagram disconnected' })
+    } catch {
+      setStatusMsg({ type: 'err', text: 'Network error while disconnecting' })
+    }
   }
 
   const handleQuickAdd = async () => {
@@ -258,7 +268,7 @@ export default function InstagramConnectField() {
     setAddingItem(true)
     setStatusMsg(null)
     try {
-      const res = await fetch('/api/instagram', {
+      const res = await fetchWithRetry('/api/instagram', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -268,8 +278,8 @@ export default function InstagramConnectField() {
           postType: quickType,
         }),
       })
-      const json = await res.json()
-      if (!json.success || !json.item) {
+      const json = await parseApiResponse(res)
+      if (!res.ok || !json.success || !json.item) {
         setStatusMsg({ type: 'err', text: json.error || 'Invalid URL' })
         return
       }

@@ -4,12 +4,20 @@ import React, { useState } from 'react'
 import { Star, ExternalLink } from 'lucide-react'
 import ScrollReveal from '@/components/ScrollReveal'
 
+export interface ReviewItem {
+  id?: string | number
+  author: string
+  text: string
+  date?: string
+}
+
 export interface TestimonialsProps {
   heading?: string
   googleReviewsUrl?: string
+  reviews?: ReviewItem[]
 }
 
-const GMB_REVIEWS = [
+export const DEFAULT_GMB_REVIEWS: ReviewItem[] = [
   {
     id: 1,
     author: 'shashwat jaiswal',
@@ -110,14 +118,16 @@ function GoogleGIcon({ className = 'w-5 h-5' }: { className?: string }) {
 export default function Testimonials({
   heading,
   googleReviewsUrl = 'https://share.google/1Vmkcw7nevbdjOI4I',
+  reviews,
 }: TestimonialsProps = {}) {
   const [isTouchPaused, setIsTouchPaused] = useState(false)
+  const displayReviews = reviews && reviews.length > 0 ? reviews : DEFAULT_GMB_REVIEWS
 
   const renderGroup = (suffix: string, ariaHidden: boolean) => (
     <div className="flex shrink-0 items-stretch" aria-hidden={ariaHidden}>
-      {GMB_REVIEWS.map((r) => (
+      {displayReviews.map((r, rIdx) => (
         <div
-          key={`${r.id}-${suffix}`}
+          key={`${r.id ?? rIdx}-${suffix}`}
           className="mr-4 sm:mr-5 w-[74vw] max-w-[290px] sm:w-[315px] md:w-[335px] min-h-[250px] sm:min-h-[270px] shrink-0 bg-white rounded-2xl p-5 sm:p-6 border border-[#E5DAC1] shadow-[0_3px_14px_rgba(0,0,0,0.05)] flex flex-col justify-between select-none"
         >
           <div className="flex-1 flex flex-col">

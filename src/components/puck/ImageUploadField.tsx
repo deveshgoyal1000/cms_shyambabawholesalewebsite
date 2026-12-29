@@ -19,14 +19,24 @@ export default function ImageUploadField({
 }: ImageUploadFieldProps) {
   const [uploading, setUploading] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
 
-    setUploading(true)
+    setUploadError(null)
     setUploadSuccess(false)
 
+    if (mediaType === 'video' && file.size > 4.2 * 1024 * 1024) {
+      setUploadError(
+        `Video is ${(file.size / (1024 * 1024)).toFixed(1)} MB. Direct CMS upload supports up to 4.2 MB; for larger videos paste an HTTPS MP4 URL below.`
+      )
+      return
+    }
+
+    setUploading(true)
     try {
       const prepared = mediaType === 'image' ? await prepareImageForUpload(file) : file
       const formData = new FormData()
@@ -43,11 +53,11 @@ export default function ImageUploadField({
         setUploadSuccess(true)
         setTimeout(() => setUploadSuccess(false), 3000)
       } else {
-        alert(json.error || 'Failed to upload file')
+        setUploadError(json.error || 'Failed to upload file')
       }
     } catch (err: any) {
       console.error('Upload error:', err)
-      alert('Error uploading file')
+      setUploadError(err?.message || 'Error uploading file')
     } finally {
       setUploading(false)
     }
@@ -64,21 +74,21 @@ export default function ImageUploadField({
 
       {/* Preview Thumbnail */}
       {value ? (
-        <div className="relative w-full h-24 rounded-lg overflow-hidden border border-neutral-700 bg-neutral-900 flex items-center justify-center">
+        <div className="relative w-full h-24 rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100 flex items-center justify-center">
           {mediaType === 'video' ? (
             <video
               src={videoPreviewSrc}
               muted
               playsInline
               preload="metadata"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain bg-black"
             />
           ) : (
             <img src={value} alt="Preview" className="w-full h-full object-contain" />
           )}
         </div>
       ) : (
-        <div className="w-full h-16 rounded-lg border border-dashed border-neutral-700 bg-neutral-900/50 flex items-center justify-center text-neutral-500 text-xs gap-1.5">
+        <div className="w-full h-16 rounded-lg border border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-center text-neutral-500 text-xs gap-1.5">
           <ImageIcon className="w-4 h-4" />
           <span>{mediaType === 'video' ? 'No video uploaded' : 'No image selected'}</span>
         </div>
@@ -113,13 +123,22 @@ export default function ImageUploadField({
         </label>
       </div>
 
+      {uploadError && (
+        <p className="text-[11px] font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
+          {uploadError}
+        </p>
+      )}
+
       {/* Direct URL input fallback */}
       <input
         type="text"
         value={value || ''}
         placeholder={mediaType === 'video' ? '/videos/reel.mp4 or https://' : '/images/example.jpg or https://'}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full text-base sm:text-xs px-2.5 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 focus:outline-none focus:border-[#195799]"
+        onChange={(e) => {
+          setUploadError(null)
+          onChange(e.target.value)
+        }}
+        className="w-full text-base sm:text-xs px-2.5 py-1.5 rounded-lg bg-neutral-50 border border-neutral-300 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-[#195799] focus:bg-white"
       />
     </div>
   )
